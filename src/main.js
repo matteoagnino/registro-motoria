@@ -1,6 +1,6 @@
 // Avvio: carica lo stato da IndexedDB (o dai seed al primo avvio) e monta l'interfaccia.
 import './ui/stile.css';
-import { apriPersistenza } from './dati/persistenza.js';
+import { apriPersistenza, apriDocumenti } from './dati/persistenza.js';
 import { creaStore } from './dati/store.js';
 import { creaStatoIniziale } from './dati/seed.js';
 import { migra, validaStato } from './dati/schema.js';
@@ -78,7 +78,7 @@ async function avvia() {
     erroreAvvio = e;
     stato = creaStatoIniziale();
   }
-  const ctx = { persistenza, statoSalvataggio: 'ok', ultimoArchivio: null };
+  const ctx = { persistenza, documenti: apriDocumenti(), statoSalvataggio: 'ok', ultimoArchivio: null };
   let timerArchivio;
   const salvaArchivio = (s) => {
     clearTimeout(timerArchivio);

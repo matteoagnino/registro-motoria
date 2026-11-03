@@ -34,6 +34,7 @@ export function creaPacchetto(stato, codiciClassi, ora = new Date()) {
     scala: stato.impostazioni.scala,
     codiciStato: stato.didattica.codiciStato,
     registrazioni: stato.registrazioni.filter((r) => ids.has(r.alunnoId)),
+    attivita: stato.attivita,
     giochi: {
       anno: stato.anno.id,
       penalita: stato.giochi.penalitaSupergym,

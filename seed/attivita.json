@@ -1,0 +1,215 @@
+{
+ "_nota": "Schede in sintesi e disegni dei Giochi 2025/26 (FGI delibera 18/SN 27/1/2026, FIDAL, FIPAV). Misure in metri, origine in alto a sinistra. Tutto modificabile da interfaccia.",
+ "attivita": [
+  {
+   "id": "supergym", "nome": "Super Gym School", "tipo": "circuito", "gruppo": "Giochi della Gioventù", "proveGiochi": "supergym",
+   "scheda": {
+    "fonte": "FGI, scheda ginnastica primaria 2025/26, delibera PF 18/SN del 27/1/2026, Allegati 1 e 2.",
+    "spazio": "Rettangolo con base 16–18 m e altezza 6–9 m. Quattro corsie adiacenti e parallele, separate da nastro, segnalatori o conetti.",
+    "materiale": "12 cerchi Ø 60–90 cm (per la stazione 11 meglio da ritmica)\n1 tappeto ideale 200 × 100 × 5 cm\n1 funicella\n5 bacchette da 90–120 cm\n4 palline da tennis o padel\n4 cinesini\n2 ostacoli bassi (10–20 cm) e 2 alti (50–60 cm)\n1 box o cubone stabile, alto 50–80 cm\n1 pallone da volley\n1 palla da ritmica (o pallamano/volley)\n4 conetti medi (20–50 cm) e 1 grande (50–60 cm)",
+    "allestimento": "1 Catena: 5 compagni per mano, sempre diversi per ogni alunno.\n2 Cerchi: 7 in tutto, schema singolo-coppia-singolo-coppia-singolo; il primo lo porta l'alunno dalla stazione 1.\n3 Tappeto per la capovolta.\n4 Funicella a terra.\n5 Una bacchetta a terra, lungo il percorso.\n6 Cinesini a 40–50 cm uno dall'altro, una pallina accanto a ciascuno.\n7 Ostacoli a 1,5 m uno dall'altro.\n8 Box o cubone.\n9 Cerchio con il pallone, poi 4 conetti: 1 m dal bordo del cerchio al primo, 1 m tra i conetti, 1 m dall'ultimo al cerchio finale.\n10 Cono grande con cerchio sopra, a 2 m dal centro del cerchio finale della stazione 9.\n11 Un cerchio per il prillo.\n12 4 bacchette trasversali a 60 cm una dall'altra.\n13 Cerchio con la palla; traguardo a 3 m dal bordo.",
+    "svolgimento": "Circuito individuale a tempo: parte al segnale, ferma al traguardo.\n1 Passa il cerchio lungo la catena senza che si rompa la presa, lo riprende e lo posa come primo della stazione 2.\n2 Saltelli in avanti: piedi uniti nei singoli, divaricati nelle coppie.\n3 Capovolta avanti (in alternativa 2 rotolamenti da supino a supino).\n4 10 saltelli in forma libera, poi rimette a posto la funicella.\n5 4 saltelli laterali a piedi uniti sopra la bacchetta, tornando al lato di partenza.\n6 Seduto, con i soli piedi mette ogni pallina sul cinesino; si sposta con i glutei a terra.\n7 Sopra i bassi, sotto gli alti, senza toccarli.\n8 Scavalca in forma libera.\n9 Slalom in palleggio con una mano: può cambiarla, non può bloccare né usarne due.\n10 Dal cerchio lancia il pallone nel cerchio sul cono.\n11 Prillo: fa un giro di almeno 360° attorno al cerchio e lo riprende al volo, poi lo posa.\n12 Mani nello spazio, poi piedi insieme con un saltello, a gambe divaricate, per tutte le bacchette.\n13 Due lanci con battito di mani sotto la gamba, una volta destra e una sinistra; posa la palla e corre al traguardo.",
+    "punteggio": "Tempo individuale + penalità in secondi. Punteggio di classe: media dei tempi. Vince il valore più basso.",
+    "adattamenti": "Visiva: con un compagno guida. Uditiva: partenza e arrivo con segnale visivo. Motoria: circuiti modificati dell'allegato tecnico. Intellettiva: compagno guida, se serve.",
+    "note": "L'ordine delle stazioni e le quattro corsie sono quelli del disegno federale. Le misure quotate sono prescritte; dove la scheda non dà una misura, la posizione lungo la corsia è indicativa e si può correggere nel disegno."
+   },
+   "disegno": {
+    "larghezza": 18, "altezza": 9,
+    "elementi": [
+     {"tipo": "linea", "x": 0, "y": 2.25, "x2": 18, "y2": 2.25, "tratteggio": true},
+     {"tipo": "linea", "x": 0, "y": 4.5, "x2": 18, "y2": 4.5, "tratteggio": true},
+     {"tipo": "linea", "x": 0, "y": 6.75, "x2": 18, "y2": 6.75, "tratteggio": true},
+     {"tipo": "persona", "x": 0.5, "y": 1.125, "etichetta": "Via"},
+     {"tipo": "stazione", "x": 2.3, "y": 0.35, "n": 1},
+     {"tipo": "persona", "x": 1.4, "y": 1.2}, {"tipo": "persona", "x": 1.85, "y": 1.2}, {"tipo": "persona", "x": 2.3, "y": 1.2}, {"tipo": "persona", "x": 2.75, "y": 1.2}, {"tipo": "persona", "x": 3.2, "y": 1.2},
+     {"tipo": "testo", "x": 2.3, "y": 1.75, "testo": "catena di 5"},
+     {"tipo": "stazione", "x": 5.8, "y": 0.35, "n": 2},
+     {"tipo": "cerchio", "x": 4.4, "y": 1.2, "d": 0.7},
+     {"tipo": "cerchio", "x": 5.1, "y": 0.83, "d": 0.7}, {"tipo": "cerchio", "x": 5.1, "y": 1.57, "d": 0.7},
+     {"tipo": "cerchio", "x": 5.8, "y": 1.2, "d": 0.7},
+     {"tipo": "cerchio", "x": 6.5, "y": 0.83, "d": 0.7}, {"tipo": "cerchio", "x": 6.5, "y": 1.57, "d": 0.7},
+     {"tipo": "cerchio", "x": 7.2, "y": 1.2, "d": 0.7},
+     {"tipo": "freccia", "x": 7.7, "y": 1.2, "x2": 8.6, "y2": 1.2},
+     {"tipo": "stazione", "x": 9.7, "y": 0.35, "n": 3},
+     {"tipo": "tappeto", "x": 9.7, "y": 1.3, "l": 2, "a": 1},
+     {"tipo": "freccia", "x": 10.8, "y": 1.2, "x2": 12, "y2": 1.2},
+     {"tipo": "stazione", "x": 12.6, "y": 0.35, "n": 4},
+     {"tipo": "funicella", "x": 12.6, "y": 1.2},
+     {"tipo": "freccia", "x": 13.2, "y": 1.2, "x2": 16.6, "y2": 1.2},
+     {"tipo": "freccia", "x": 16.6, "y": 1.2, "x2": 16.6, "y2": 3.4, "curva": 2},
+     {"tipo": "freccia", "x": 16.6, "y": 3.4, "x2": 15.85, "y2": 3.4},
+     {"tipo": "stazione", "x": 15.2, "y": 2.6, "n": 5},
+     {"tipo": "bacchetta", "x": 15.2, "y": 3.4, "l": 1, "rot": 0},
+     {"tipo": "freccia", "x": 14.6, "y": 3.4, "x2": 13.8, "y2": 3.4},
+     {"tipo": "stazione", "x": 12.62, "y": 2.6, "n": 6},
+     {"tipo": "cinesino", "x": 13.3, "y": 3.3}, {"tipo": "cinesino", "x": 12.85, "y": 3.3}, {"tipo": "cinesino", "x": 12.4, "y": 3.3}, {"tipo": "cinesino", "x": 11.95, "y": 3.3},
+     {"tipo": "pallina", "x": 13.3, "y": 3.7}, {"tipo": "pallina", "x": 12.85, "y": 3.7}, {"tipo": "pallina", "x": 12.4, "y": 3.7}, {"tipo": "pallina", "x": 11.95, "y": 3.7},
+     {"tipo": "quota", "x": 12.4, "y": 4.3, "x2": 11.95, "y2": 4.3, "testo": "0,40–0,50 m"},
+     {"tipo": "freccia", "x": 11.5, "y": 3.4, "x2": 10.1, "y2": 3.4},
+     {"tipo": "stazione", "x": 5.85, "y": 2.6, "n": 7},
+     {"tipo": "ostacolo", "x": 9.6, "y": 3.4, "l": 1, "rot": 90, "etichetta": "basso"},
+     {"tipo": "ostacolo", "x": 8.1, "y": 3.4, "l": 1, "rot": 90, "alto": true, "etichetta": "alto"},
+     {"tipo": "ostacolo", "x": 6.6, "y": 3.4, "l": 1, "rot": 90, "etichetta": "basso"},
+     {"tipo": "ostacolo", "x": 5.1, "y": 3.4, "l": 1, "rot": 90, "alto": true, "etichetta": "alto"},
+     {"tipo": "quota", "x": 9.6, "y": 3.05, "x2": 8.1, "y2": 3.05},
+     {"tipo": "freccia", "x": 4.6, "y": 3.4, "x2": 1.3, "y2": 3.4},
+     {"tipo": "freccia", "x": 1.3, "y": 3.4, "x2": 1.3, "y2": 5.6, "curva": -2},
+     {"tipo": "freccia", "x": 1.3, "y": 5.6, "x2": 1.8, "y2": 5.6},
+     {"tipo": "stazione", "x": 2.4, "y": 4.85, "n": 8},
+     {"tipo": "box", "x": 2.4, "y": 5.6, "l": 0.9, "a": 0.9},
+     {"tipo": "freccia", "x": 3, "y": 5.6, "x2": 3.65, "y2": 5.6},
+     {"tipo": "stazione", "x": 6.95, "y": 4.85, "n": 9},
+     {"tipo": "cerchio", "x": 4.1, "y": 5.6, "d": 0.7}, {"tipo": "palla", "x": 4.1, "y": 5.6},
+     {"tipo": "cono", "x": 5.45, "y": 5.6}, {"tipo": "cono", "x": 6.45, "y": 5.6}, {"tipo": "cono", "x": 7.45, "y": 5.6}, {"tipo": "cono", "x": 8.45, "y": 5.6},
+     {"tipo": "quota", "x": 4.45, "y": 6.2, "x2": 5.45, "y2": 6.2}, {"tipo": "quota", "x": 6.45, "y": 6.2, "x2": 7.45, "y2": 6.2}, {"tipo": "quota", "x": 8.45, "y": 6.2, "x2": 9.45, "y2": 6.2},
+     {"tipo": "cerchio", "x": 9.8, "y": 5.6, "d": 0.7},
+     {"tipo": "stazione", "x": 10.8, "y": 4.85, "n": 10},
+     {"tipo": "cono", "x": 11.8, "y": 5.6, "grande": true}, {"tipo": "cerchio", "x": 11.8, "y": 5.6, "d": 0.7},
+     {"tipo": "quota", "x": 9.8, "y": 6.45, "x2": 11.8, "y2": 6.45},
+     {"tipo": "freccia", "x": 12.35, "y": 5.6, "x2": 16.6, "y2": 5.6},
+     {"tipo": "freccia", "x": 16.6, "y": 5.6, "x2": 16.6, "y2": 7.85, "curva": 2},
+     {"tipo": "freccia", "x": 16.6, "y": 7.85, "x2": 15.55, "y2": 7.85},
+     {"tipo": "stazione", "x": 15, "y": 7.1, "n": 11},
+     {"tipo": "cerchio", "x": 15, "y": 7.85, "d": 0.7},
+     {"tipo": "freccia", "x": 14.5, "y": 7.85, "x2": 13.1, "y2": 7.85},
+     {"tipo": "stazione", "x": 11.5, "y": 7.1, "n": 12},
+     {"tipo": "bacchetta", "x": 12.4, "y": 7.85, "l": 1, "rot": 90}, {"tipo": "bacchetta", "x": 11.8, "y": 7.85, "l": 1, "rot": 90}, {"tipo": "bacchetta", "x": 11.2, "y": 7.85, "l": 1, "rot": 90}, {"tipo": "bacchetta", "x": 10.6, "y": 7.85, "l": 1, "rot": 90},
+     {"tipo": "quota", "x": 11.8, "y": 8.78, "x2": 11.2, "y2": 8.78},
+     {"tipo": "freccia", "x": 10.1, "y": 7.85, "x2": 7, "y2": 7.85},
+     {"tipo": "stazione", "x": 6.5, "y": 7.1, "n": 13},
+     {"tipo": "cerchio", "x": 6.5, "y": 7.85, "d": 0.7}, {"tipo": "palla", "x": 6.5, "y": 7.85},
+     {"tipo": "freccia", "x": 6, "y": 7.85, "x2": 3.3, "y2": 7.85},
+     {"tipo": "quota", "x": 6.15, "y": 8.55, "x2": 3.15, "y2": 8.55},
+     {"tipo": "linea", "x": 3.15, "y": 7.25, "x2": 3.15, "y2": 8.75, "etichetta": "Traguardo"}
+    ]
+   }
+  },
+  {
+   "id": "ostacoli", "nome": "Superiamo gli ostacoli", "tipo": "percorso", "gruppo": "Giochi della Gioventù", "proveGiochi": "ostacoli",
+   "scheda": {
+    "fonte": "FIDAL, scheda atletica (Triathlon) primaria 2025/26.",
+    "spazio": "Area rettangolare 18 × 9 m.",
+    "materiale": "Linea di partenza (anche scotch)\n3 ostacoli da 30–40 cm che cadono facilmente, meglio di plastica o protetti da gomma\n2 coni\nCronometro, metro, scotch",
+    "allestimento": "Primo ostacolo a 5 m dalla linea, secondo 7 m dopo. Un cono 3 m dopo il secondo ostacolo, in linea con il suo lato destro; il secondo cono 2 m a sinistra del primo. Ostacolo del ritorno 5 m dopo il cono. Gli ostacoli devono poter cadere nella direzione di corsa.",
+    "svolgimento": "Uno alla volta, una sola prova. Al via supera i 2 ostacoli, gira a sinistra passando all'esterno dei coni senza toccarli e torna superando l'ultimo. Il tempo si ferma al primo appoggio dopo l'ultimo ostacolo.",
+    "punteggio": "Tempi al centesimo; punteggio di classe: media dei tempi. 1ª classe 8 punti, poi 7, 6…; dall'8ª in giù 1 punto. Abbattere un ostacolo non dà penalità.",
+    "adattamenti": "Correttivi d'esempio della scheda: riduzione del tempo (−30%/−50%) e punti nella classifica della prova (+0,5/+1). Cecità o ipovisione grave: accompagnato per mano.",
+    "note": "La larghezza dell'ostacolo non è prescritta: nel disegno è 1 m, e da quella dipende il cono «in linea con il lato destro»."
+   },
+   "disegno": {
+    "larghezza": 18, "altezza": 9,
+    "elementi": [
+     {"tipo": "linea", "x": 1.5, "y": 5, "x2": 1.5, "y2": 7, "etichetta": "Partenza"},
+     {"tipo": "persona", "x": 0.9, "y": 6},
+     {"tipo": "ostacolo", "x": 6.5, "y": 6, "l": 1, "rot": 90},
+     {"tipo": "ostacolo", "x": 13.5, "y": 6, "l": 1, "rot": 90},
+     {"tipo": "cono", "x": 16.5, "y": 6.5},
+     {"tipo": "cono", "x": 16.5, "y": 4.5},
+     {"tipo": "ostacolo", "x": 11.5, "y": 4.5, "l": 1, "rot": 90},
+     {"tipo": "quota", "x": 1.5, "y": 7.6, "x2": 6.5, "y2": 7.6},
+     {"tipo": "quota", "x": 6.5, "y": 7.6, "x2": 13.5, "y2": 7.6},
+     {"tipo": "quota", "x": 13.5, "y": 7.6, "x2": 16.5, "y2": 7.6},
+     {"tipo": "quota", "x": 11.5, "y": 3.2, "x2": 16.5, "y2": 3.2},
+     {"tipo": "quota", "x": 15.2, "y": 4.5, "x2": 15.2, "y2": 6.5},
+     {"tipo": "freccia", "x": 2, "y": 6, "x2": 6, "y2": 6},
+     {"tipo": "freccia", "x": 7, "y": 6, "x2": 13, "y2": 6},
+     {"tipo": "freccia", "x": 14, "y": 6, "x2": 16, "y2": 7.1},
+     {"tipo": "freccia", "x": 16, "y": 7.1, "x2": 16, "y2": 3.9, "curva": -3},
+     {"tipo": "freccia", "x": 16, "y": 3.9, "x2": 12, "y2": 4.5},
+     {"tipo": "freccia", "x": 11, "y": 4.5, "x2": 9.6, "y2": 4.5},
+     {"tipo": "testo", "x": 9.1, "y": 3.95, "testo": "stop al primo appoggio"}
+    ]
+   }
+  },
+  {
+   "id": "lancia", "nome": "Lancia, colpisci e corri", "tipo": "gioco", "gruppo": "Giochi della Gioventù", "proveGiochi": "lancia",
+   "scheda": {
+    "fonte": "FIDAL, scheda atletica (Triathlon) primaria 2025/26.",
+    "spazio": "Almeno 4 m per la fila prima della linea, 4 m fino al cerchio, almeno 8 m liberi dopo il cerchio. Larghezza non meno di 6 m.",
+    "materiale": "Linea di partenza lunga almeno 2 m (scotch o gesso)\n1 palla di spugna\n1 cerchio Ø 70 cm (se diverso, uguale per tutte le classi dell'istituto), fissato a terra\nCronometro, metro, scotch",
+    "allestimento": "Il bordo vicino del cerchio è a 4 m dalla linea. La classe è divisa in 2 gruppi, anche dispari, in fila dietro la linea.",
+    "svolgimento": "Ogni metà classe gioca una volta per 3'. Il capofila lancia nel cerchio, supera la linea, recupera la palla, torna e la consegna a mano al nuovo capofila, poi si rimette in fila.",
+    "punteggio": "1 punto se la palla entra nel cerchio o ne tocca il bordo al volo; 1 punto per ogni consegna al nuovo capofila. Punteggio di classe: somma dei 2 gruppi.",
+    "adattamenti": "Correttivo di classifica d'esempio della scheda: +0,5/+1 nella classifica della prova.",
+    "note": "Durata indicata: 10–15' per le due prove."
+   },
+   "disegno": {
+    "larghezza": 17, "altezza": 6,
+    "elementi": [
+     {"tipo": "linea", "x": 4, "y": 2, "x2": 4, "y2": 4, "etichetta": "Linea di lancio"},
+     {"tipo": "persona", "x": 0.8, "y": 3}, {"tipo": "persona", "x": 1.5, "y": 3}, {"tipo": "persona", "x": 2.2, "y": 3}, {"tipo": "persona", "x": 2.9, "y": 3},
+     {"tipo": "persona", "x": 3.6, "y": 3},
+     {"tipo": "testo", "x": 2.8, "y": 2.45, "testo": "capofila"},
+     {"tipo": "palla", "x": 3.6, "y": 2.65},
+     {"tipo": "cerchio", "x": 8.35, "y": 3, "d": 0.7},
+     {"tipo": "freccia", "x": 3.9, "y": 2.8, "x2": 8.1, "y2": 2.85, "curva": 1.6, "etichetta": "Lancio"},
+     {"tipo": "freccia", "x": 8.1, "y": 3.2, "x2": 4.15, "y2": 3.2, "curva": 1.6, "etichetta": "Consegna"},
+     {"tipo": "quota", "x": 0, "y": 5.3, "x2": 4, "y2": 5.3},
+     {"tipo": "quota", "x": 4, "y": 5.3, "x2": 8, "y2": 5.3},
+     {"tipo": "quota", "x": 8.7, "y": 5.3, "x2": 16.7, "y2": 5.3, "testo": "almeno 8 m liberi"}
+    ]
+   }
+  },
+  {
+   "id": "staffetta", "nome": "Staffetta infinita", "tipo": "gioco", "gruppo": "Giochi della Gioventù", "proveGiochi": "staffetta",
+   "scheda": {
+    "fonte": "FIDAL, scheda atletica (Triathlon) primaria 2025/26.",
+    "spazio": "Rettangolo 18 × 9 m con almeno 2 m liberi all'esterno. Se non ci sono i 2 m esterni, rettangolo 16 × 7 m.",
+    "materiale": "8 coni alti almeno 20 cm\n1 funicella piegata in 4 e legata (testimone)\nCronometro, metro, scotch",
+    "allestimento": "4 coni ai vertici e altri 4 a 2 m da questi verso il centro del rettangolo. Un quadratino di scotch sotto ogni cono per ritrovare la posizione. Non serve tracciare i lati.",
+    "svolgimento": "Ogni metà classe si divide in 4 gruppi, in fila all'esterno dietro i coni dei vertici. Il testimone parte da un capofila all'inizio di un lato lungo. Si corre in senso antiorario fino al capofila successivo: gli si consegna la corda e ci si mette in quella fila. Chi riceve parte solo con la corda in mano. 3' per ogni metà classe.",
+    "punteggio": "1 punto per ogni giro completo. Allo stop, +0,25 se chi corre è sul secondo lato, +0,50 sul terzo, +0,75 sul quarto. Punteggio di classe: somma dei 2 gruppi.",
+    "adattamenti": "Correttivi d'esempio: +0,5/+1 nella classifica della prova; nei casi più complessi il risultato può restare fuori dal calcolo.",
+    "note": "Prima del via i capofila possono stare tra i 2 coni. Il campo del disegno comprende i 2 m esterni: 22 × 13 m in tutto."
+   },
+   "disegno": {
+    "larghezza": 22, "altezza": 13,
+    "elementi": [
+     {"tipo": "linea", "x": 2, "y": 2, "x2": 20, "y2": 2, "tratteggio": true},
+     {"tipo": "linea", "x": 20, "y": 2, "x2": 20, "y2": 11, "tratteggio": true},
+     {"tipo": "linea", "x": 20, "y": 11, "x2": 2, "y2": 11, "tratteggio": true},
+     {"tipo": "linea", "x": 2, "y": 11, "x2": 2, "y2": 2, "tratteggio": true},
+     {"tipo": "cono", "x": 2, "y": 2}, {"tipo": "cono", "x": 20, "y": 2}, {"tipo": "cono", "x": 20, "y": 11}, {"tipo": "cono", "x": 2, "y": 11},
+     {"tipo": "cono", "x": 3.79, "y": 2.89}, {"tipo": "cono", "x": 18.21, "y": 2.89}, {"tipo": "cono", "x": 18.21, "y": 10.11}, {"tipo": "cono", "x": 3.79, "y": 10.11},
+     {"tipo": "persona", "x": 1.2, "y": 1.2}, {"tipo": "persona", "x": 0.7, "y": 0.7},
+     {"tipo": "persona", "x": 20.8, "y": 1.2}, {"tipo": "persona", "x": 21.3, "y": 0.7},
+     {"tipo": "persona", "x": 20.8, "y": 11.8}, {"tipo": "persona", "x": 21.3, "y": 12.3},
+     {"tipo": "persona", "x": 1.2, "y": 11.8}, {"tipo": "testo", "x": 3.6, "y": 11.7, "testo": "partenza"}, {"tipo": "persona", "x": 0.7, "y": 12.3},
+     {"tipo": "freccia", "x": 4.4, "y": 10.1, "x2": 17.6, "y2": 10.1, "etichetta": "Senso antiorario"},
+     {"tipo": "freccia", "x": 18.2, "y": 9.5, "x2": 18.2, "y2": 3.5},
+     {"tipo": "freccia", "x": 17.6, "y": 2.9, "x2": 4.4, "y2": 2.9},
+     {"tipo": "freccia", "x": 3.8, "y": 3.5, "x2": 3.8, "y2": 9.5},
+     {"tipo": "quota", "x": 2, "y": 12.3, "x2": 20, "y2": 12.3},
+     {"tipo": "quota", "x": 0.7, "y": 2, "x2": 0.7, "y2": 11},
+     {"tipo": "quota", "x": 2, "y": 2, "x2": 3.79, "y2": 2.89, "testo": "2 m"}
+    ]
+   }
+  },
+  {
+   "id": "spikeball", "nome": "Spikeball", "tipo": "gioco", "gruppo": "Giochi della Gioventù", "proveGiochi": "spikeball",
+   "scheda": {
+    "fonte": "FIPAV, scheda Spikeball primaria (copia diffusa con le schede 2025/26; testo risalente al 2025).",
+    "spazio": "Campo 9 × 4,5 m diviso a metà dalla rete. Bersagli a 3–4 m dalla rete.",
+    "materiale": "Pallone da volley S3, 200–250 g\nRete regolabile, oppure filo o nastro\nGesso o nastro carta (oppure 4 cinesini agli angoli)\nCinesini o altri oggetti, anche più grandi, come bersagli",
+    "allestimento": "Rete all'altezza delle spalle dei bambini. Gruppi da 3, 4 o 5 alunni, in fila indiana vicino alla rete.",
+    "svolgimento": "Come una staffetta: uno alla volta schiaccia verso i bersagli oltre la rete, da autolancio oppure con la palla sostenuta da una mano. Chi colpisce rimette a posto il bersaglio, recupera il pallone e torna in fondo alla fila, consegnandolo a chi segue se ce n'è uno solo. Con più palloni, il successivo aspetta che il compagno sia tornato in fila.",
+    "punteggio": "1 punto per ogni bersaglio colpito. Vince la classe con più punti alla fine dei 20' complessivi, divisi tra i gruppi (es. 4 gruppi: 5' ciascuno).",
+    "adattamenti": "Solo adattamenti del gioco: versione sitting, palle sonore, linee in rilievo con cordicella e scotch a contrasto.",
+    "note": "La scheda non fissa il numero dei bersagli: nel disegno sono 3 a 3,5 m dalla rete. Decidi un numero e tienilo uguale per tutte le classi."
+   },
+   "disegno": {
+    "larghezza": 9, "altezza": 4.5,
+    "elementi": [
+     {"tipo": "rete", "x": 4.5, "y": 0, "x2": 4.5, "y2": 4.5, "etichetta": "Rete"},
+     {"tipo": "cinesino", "x": 8, "y": 1}, {"tipo": "cinesino", "x": 8, "y": 2.25}, {"tipo": "cinesino", "x": 8, "y": 3.5},
+     {"tipo": "testo", "x": 8, "y": 0.6, "testo": "bersagli"},
+     {"tipo": "persona", "x": 3.9, "y": 2.25, "etichetta": "Fila"}, {"tipo": "persona", "x": 3.3, "y": 2.25}, {"tipo": "persona", "x": 2.7, "y": 2.25}, {"tipo": "persona", "x": 2.1, "y": 2.25}, {"tipo": "persona", "x": 1.5, "y": 2.25},
+     {"tipo": "palla", "x": 3.9, "y": 1.85},
+     {"tipo": "freccia", "x": 4.05, "y": 1.8, "x2": 7.8, "y2": 2.2, "curva": 1.2},
+     {"tipo": "quota", "x": 4.5, "y": 4.1, "x2": 8, "y2": 4.1, "testo": "3–4 m"},
+     {"tipo": "quota", "x": 0, "y": 4.1, "x2": 4.5, "y2": 4.1}
+    ]
+   }
+  }
+ ]
+}

@@ -135,5 +135,17 @@ STATO: VERSIONE GREZZA COMPLETATA
 - Vista src/ui/viste/agenda.js (#/gestionale/agenda), contatore rosso nel menu (app.js).
 - Test: 190 unitari (agenda.test.js), 12 E2E («Agenda: segno la mia assenza…»).
 
+## 0.12.0 (2026-11-03) — penalità per stazione, schede e disegni
+- Richiesta di Matteo dopo la prova del cronometro. «Prova» nel senso di stazione del circuito sull'iPad e di
+  prova dei Giochi sul Mac: coperti entrambi (ipotesi in DOMANDE.md).
+- `stazioniPenalita` (giochi.js); cronometro: una stazione alla volta, totale sempre sull'intero circuito.
+  Giochi (Mac): selettore prova (`?prova=`), calcolatore con filtro stazione.
+- Schema v5: raccolta `attivita` (migrate_4_to_5, seed/attivita.json). `src/attivita/disegno.js` (dati → SVG, testi
+  con escape), `attivita.js` (validazione), viste `viste/attivita.js`, `viste/editorDisegno.js`, `campo/attivita.js`.
+- Documenti in un database IndexedDB a parte (`apriDocumenti`): non entrano in archivio né pacchetto.
+- Disegni ricontrollati sui PDF federali; il test confronta il materiale Super Gym con l'elenco FGI. Dove la scheda non dà
+  una misura la posizione è indicativa (scritto nelle note). La stazione 12 ha 4 bacchette (non 5): 5 è il totale con la 5.
+- Test e2e Agenda: data fissata, falliva da quando il 02/11 è passato. Test: 210 unitari, 13 E2E.
+
 ## Prossimo passo
 Fase F: Matteo prova l'app con dati finti e scrive in FEEDBACK.md. App su iPad: aprire https://matteoagnino.github.io/registro-motoria/ in Safari → Aggiungi a Home.

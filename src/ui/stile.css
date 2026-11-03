@@ -342,6 +342,9 @@ td.msg-riga.as { color: var(--rosso); }
 .penalita { padding: 0 18px 12px; }
 .penalita h3 { margin: 8px 0; }
 .griglia-pen { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.stazioni { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.stazioni .stazione { min-height: 48px; padding: 6px 12px; border-radius: 12px; font: 600 14px var(--font); touch-action: manipulation; }
+.stazione-sec { margin-left: 6px; font: 700 13px var(--mono); }
 .pen { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 12px; background: var(--fill); }
 .pen-nome { flex: 1; font-size: 14px; }
 .pen-azioni { display: flex; align-items: center; gap: 6px; }
@@ -521,6 +524,26 @@ body[data-modo="campo"] .banner-aggiorna { bottom: 108px; }
 
 /* ---------- Stampa (sempre chiara) ---------- */
 .solo-stampa { display: none; }
+/* Schede e disegni */
+.blueprint { display: block; width: 100%; height: auto; border-radius: 8px; }
+.tavola { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.griglia-attivita { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.tessera-attivita { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 16px; background: var(--content); box-shadow: var(--shadow); color: var(--label); }
+.tessera-attivita:hover { text-decoration: none; }
+.tessera-attivita strong { font: 600 16px var(--font); }
+.scheda-tecnica h3 { margin: 14px 0 4px; }
+.scheda-tecnica p { white-space: pre-line; margin: 0; }
+.elenco-documenti { list-style: none; margin: 8px 0; padding: 0; }
+.elenco-documenti li { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.editor-disegno { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 12px; }
+.editor-tela { touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.editor-tela.sposta { cursor: default; }
+.editor-tela [data-i] { cursor: move; }
+.editor-strumenti { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 10px; }
+.editor-strumenti button { padding: 4px 9px; }
+.editor-proprieta label.campo { margin: 0 0 6px; }
+.editor-proprieta input { width: 100%; }
+
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
   :root { color-scheme: light; --content: #fff; --alt: #fff; --label: #000; --sec: #333; }

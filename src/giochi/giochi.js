@@ -6,6 +6,16 @@ const numero = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 /** Prove individuali a tempo: chiave nel risultato dell'alunno. */
 export const PROVE_TEMPO = ['supergym', 'ostacoli'];
 
+/** Penalità raggruppate per stazione, nell'ordine del circuito; `indice` è la posizione nell'elenco completo. */
+export function stazioniPenalita(penalita) {
+  const gruppi = new Map();
+  penalita.forEach((p, indice) => {
+    if (!gruppi.has(p.stazione)) gruppi.set(p.stazione, []);
+    gruppi.get(p.stazione).push({ ...p, indice });
+  });
+  return [...gruppi].map(([nome, voci]) => ({ nome, voci }));
+}
+
 /**
  * Tempo di gara = (tempo + penalità) × (1 − riduzione). Al centesimo.
  * La riduzione (es. 0,3 = −30%) è il «correttivo sul risultato» delle schede FIDAL per alunni con disabilità.

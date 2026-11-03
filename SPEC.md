@@ -122,6 +122,9 @@ dell'alunno nel gestionale.
    rubrica di processo, avvisi, colonna "da riportare"; spiegazione del calcolo al tocco.
 6. **Verifica voti** (stile Argo): riga per alunno, colonna per giornata con i voti raggruppati.
 7. **Rubriche**: consultazione per livello di classe e sotto-obiettivo.
+7bis. **Schede e disegni** (`seed/attivita.json`, sezione «Schede e disegni»): per ogni percorso, circuito, gioco o
+   esercizio scheda tecnica e disegno quotato in stile progetto, modificabili e stampabili; documenti originali
+   (PDF, immagini) allegati sul singolo dispositivo; consultazione anche sull'iPad tramite il pacchetto classe.
 8. **Giochi della Gioventù**: inserimento per classe e rilevazione, calcoli da schede tecniche
    (`seed/giochi_gioventu.json`), statistiche (media ufficiale, troncata, mediana, dev. std, confronto
    rilevazioni), classifica tra classi (per prova e generale, spareggio fair play), **database

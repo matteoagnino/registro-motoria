@@ -1,12 +1,13 @@
 // Cronometro dei Giochi sull'iPad: Super Gym (tempo + penalità) e Superiamo gli ostacoli, salvati per alunno.
 import { h, avviso } from '../dom.js';
 import { campoTempo, trovaTempo } from '../../dati/campo.js';
-import { tempoGara } from '../../giochi/giochi.js';
+import { tempoGara, stazioniPenalita } from '../../giochi/giochi.js';
 
 const PROVE = { supergym: 'Super Gym School', ostacoli: 'Superiamo gli ostacoli' };
 
 // Stato del cronometro fuori dallo store: non si salva finché non tocchi «Salva».
-const crono = { chiave: null, inizio: null, trascorsoMs: 0, conteggi: {}, wakeLock: null, raf: null };
+const TUTTE = 'tutte';
+const crono = { chiave: null, inizio: null, trascorsoMs: 0, conteggi: {}, stazione: null, wakeLock: null, raf: null };
 
 const secondi = () => (crono.trascorsoMs + (crono.inizio != null ? performance.now() - crono.inizio : 0)) / 1000;
 const mostra = (s) => {
@@ -19,7 +20,7 @@ const fmt = (n) => (Number.isFinite(n) ? n.toFixed(2) : String(n)).replace('.', 
 
 function azzera(chiave) {
   ferma();
-  Object.assign(crono, { chiave, inizio: null, trascorsoMs: 0, conteggi: {} });
+  Object.assign(crono, { chiave, inizio: null, trascorsoMs: 0, conteggi: {}, stazione: null });
 }
 
 function aggiornaDisplay() {
@@ -63,6 +64,7 @@ export function vistaCronometro(ctx, codice, prova = 'supergym', ril = '1', test
   return h('div',
     testa(`${codice} · ${PROVE[prova]}`, `${rilevazione}ª rilevazione · ${anno} · tempi ${fatti}/${alunni.length}`,
       indietro(`#/campo/classe/${codice}`, 'Giornate'),
+      h('a.bottone.grande', { href: `#/campo/attivita/${prova}` }, 'Scheda e disegno'),
       ...Object.entries(PROVE).map(([p, n]) => h(`a.bottone.grande${p === prova ? '.primario' : ''}`, { href: link(p, rilevazione), 'aria-current': p === prova ? 'page' : null }, n)),
       ...[1, 2].map((r) => h(`a.bottone.grande${r === rilevazione ? '.primario' : ''}`, { href: link(prova, r) }, `${r}ª ril.`))),
     !scelto ? h('div.campo-corpo', h('div.vuoto', 'Nessun alunno in questa classe.')) :
@@ -106,14 +108,33 @@ function pannello(ctx, { cl, scelto, prova, pen, salvato, chiave, alunni, salvat
           h('button.grande', { onclick: toggle }, 'Riparti (continua il tempo)'),
           h('button.grande', { onclick: () => { azzera(null); ctx.ridisegna(); } }, 'Azzera')))
       : h(`button.crono-via${inCorso ? '.stop' : ''}`, { onclick: toggle, 'aria-label': inCorso ? 'Stop' : 'Via' }, inCorso ? 'STOP' : 'VIA'),
-    prova === 'supergym' && pen.length ? h('div.penalita',
-      h('h3', 'Penalità ', h('strong', `+${tot} s`)),
-      h('div.griglia-pen', pen.map((p, i) => h('div.pen',
-        h('span.pen-nome', h('b', p.stazione.split(' ')[0]), ` ${p.errore}`),
-        h('span.pen-azioni',
-          h('button', { 'aria-label': `Togli ${p.stazione} ${p.errore}`, disabled: !crono.conteggi[i], onclick: () => { crono.conteggi[i] = Math.max(0, (crono.conteggi[i] ?? 0) - 1); ctx.ridisegna(); } }, '−'),
-          h('span.pen-n', crono.conteggi[i] ?? 0),
-          h('button.primario', { 'aria-label': `Aggiungi ${p.stazione} ${p.errore}`, onclick: () => { crono.conteggi[i] = (crono.conteggi[i] ?? 0) + 1; ctx.ridisegna(); } }, `+${p.secondi}″`)))))) : null,
+    prova === 'supergym' && pen.length ? pannelloPenalita(ctx, pen, tot)
+      : h('p.tenue', { style: { padding: '0 18px' } }, 'Questa prova non ha penalità: abbattere un ostacolo non aggiunge tempo.'),
     alunni.length && !fermo && !inCorso ? h('p.tenue', { style: { padding: '0 18px 12px' } },
       `Tocca VIA alla partenza e STOP all'arrivo. ${alunni.filter((a) => salvatoDi(a)?.tempo != null).length} tempi salvati su ${alunni.length}.`) : null);
+}
+
+/** Una stazione alla volta: si vedono solo le sue penalità, il totale resta quello di tutto il circuito. */
+function pannelloPenalita(ctx, pen, tot) {
+  const stazioni = stazioniPenalita(pen);
+  const scelta = crono.stazione ?? stazioni[0].nome;
+  const visibili = scelta === TUTTE ? stazioni.flatMap((s) => s.voci) : stazioni.find((s) => s.nome === scelta)?.voci ?? [];
+  const scegli = (nome) => { crono.stazione = nome; ctx.ridisegna(); };
+  const secondiDi = (s) => s.voci.reduce((a, p) => a + p.secondi * (crono.conteggi[p.indice] ?? 0), 0);
+  const cambia = (i, delta) => { crono.conteggi[i] = Math.max(0, (crono.conteggi[i] ?? 0) + delta); ctx.ridisegna(); };
+  return h('div.penalita',
+    h('h3', 'Penalità ', h('strong', `+${tot} s`)),
+    h('div.stazioni', { role: 'group', 'aria-label': 'Scegli la stazione' },
+      stazioni.map((s) => {
+        const sec = secondiDi(s);
+        return h(`button.stazione${s.nome === scelta ? '.primario' : ''}`, { 'aria-pressed': String(s.nome === scelta), onclick: () => scegli(s.nome) },
+          s.nome, sec ? h('span.stazione-sec', `+${sec}″`) : null);
+      }),
+      h(`button.stazione${scelta === TUTTE ? '.primario' : ''}`, { 'aria-pressed': String(scelta === TUTTE), onclick: () => scegli(TUTTE) }, 'Tutte')),
+    h('div.griglia-pen', visibili.map((p) => h('div.pen',
+      h('span.pen-nome', scelta === TUTTE ? h('b', `${p.stazione.split(' ')[0]} `) : null, p.errore),
+      h('span.pen-azioni',
+        h('button', { 'aria-label': `Togli ${p.stazione} ${p.errore}`, disabled: !crono.conteggi[p.indice], onclick: () => cambia(p.indice, -1) }, '−'),
+        h('span.pen-n', crono.conteggi[p.indice] ?? 0),
+        h('button.primario', { 'aria-label': `Aggiungi ${p.stazione} ${p.errore}`, onclick: () => cambia(p.indice, 1) }, `+${p.secondi}″`))))));
 }

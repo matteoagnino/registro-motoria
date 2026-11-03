@@ -146,6 +146,17 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
   await expect(page.locator('#crono-display')).not.toHaveText('00:00,00');
   await page.getByRole('button', { name: 'Aggiungi 1 Catena umana Rottura della presa tra i compagni (ogni volta)' }).click();
   await expect(page.locator('.penalita h3')).toContainText('+5 s');
+  // Una stazione alla volta: si vedono solo le sue penalità, il totale resta di tutto il circuito
+  await expect(page.locator('.pen')).toHaveCount(1);
+  await page.getByRole('button', { name: '3 Capovolta' }).click();
+  await expect(page.locator('.pen')).toHaveCount(3);
+  await expect(page.locator('.griglia-pen')).not.toContainText('Rottura della presa');
+  await page.getByRole('button', { name: 'Aggiungi 3 Capovolta Uscita dal tappeto' }).click();
+  await expect(page.locator('.penalita h3')).toContainText('+7 s');
+  await page.getByRole('button', { name: 'Togli 3 Capovolta Uscita dal tappeto' }).click();
+  await page.getByRole('button', { name: 'Tutte' }).click();
+  await expect(page.locator('.pen').first()).toContainText('Rottura della presa');
+  await expect(page.locator('.pen')).toHaveCount(30);
   await page.getByRole('button', { name: 'SALVA E AVANTI' }).click();
   await expect(page.getByRole('link', { name: 'Alunno 1' })).toHaveClass(/completo/);
   await apri(page, '#/campo/esporta');

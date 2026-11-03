@@ -7,6 +7,7 @@ import { vistaRiepilogo } from './riepilogo.js';
 import { vistaVerifica } from './verifica.js';
 import { vistaRubriche } from './rubriche.js';
 import { vistaGiochi } from './giochi.js';
+import { vistaAttivita } from './attivita.js';
 import { vistaScambio } from './scambio.js';
 import { vistaImpostazioni } from './impostazioni.js';
 import { vistaGuida } from './guida.js';
@@ -21,6 +22,7 @@ export const viste = {
   verifica: vistaVerifica,
   rubriche: vistaRubriche,
   giochi: vistaGiochi,
+  attivita: vistaAttivita,
   scambio: vistaScambio,
   impostazioni: vistaImpostazioni,
   guida: vistaGuida

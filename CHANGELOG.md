@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 0.12.0 — penalità per stazione, schede e disegni (2026-11-03)
+- Cronometro sull'iPad: scegli la stazione del circuito e vedi solo le sue penalità. Il totale resta quello dell'intero
+  circuito e ogni stazione mostra i secondi già segnati; «Tutte» riporta l'elenco completo.
+- Giochi sul Mac: selettore della prova, che lascia a schermo solo quella; calcolatore delle penalità filtrabile per stazione.
+- Nuova voce «Schede e disegni»: scheda tecnica e disegno quotato in stile progetto delle 5 prove dei Giochi, rifatti sulle
+  schede federali. Si stampano, si modificano e se ne aggiungono altri con «Nuova attività» (percorsi, circuiti, giochi, esercizi).
+- Si possono allegare i PDF ufficiali: restano sul dispositivo. Schede e disegni arrivano sull'iPad con il pacchetto classe.
+
 ## 0.11.0 — agenda del docente (2026-10-28)
 - Nuova voce di menu «Agenda»: la tua settimana, giorno per giorno, con tutte le lezioni. Per ognuna: «Svolta»,
   «Assente io», «Classe assente» o «Entrambi» (un secondo tocco toglie la scelta). Le assenze si segnano anche

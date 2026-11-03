@@ -211,6 +211,7 @@ test('Settimana: le lezioni con lo stesso orario stanno sulla stessa riga', asyn
 });
 
 test('Agenda: segno la mia assenza su una lezione e la programmazione si aggiorna', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-28T10:00:00')); // la lezione del 02/11 deve restare futura
   await apri(page, '#/gestionale/agenda?settimana=2026-11-02');
   const esiti = page.getByRole('group', { name: 'Esito 4BM 2026-11-02' });
   await expect(esiti.getByRole('button', { name: 'Svolta' })).toBeDisabled(); // lezione futura
@@ -225,4 +226,56 @@ test('Agenda: segno la mia assenza su una lezione e la programmazione si aggiorn
   await page.getByRole('group', { name: 'Esito 4BM 2026-11-02' }).getByRole('button', { name: 'Assente io' }).click();
   await apri(page, '#/gestionale/calendario?classe=4BM');
   await expect(page.locator('tr', { hasText: 'Q1-G03' }).first()).toContainText('02/11/2026');
+});
+
+test('Schede e disegni: consulto la scheda, creo un\'attività, disegno e allego un documento', async ({ page }) => {
+  const esterne = sorvegliaRete(page);
+  await apri(page, '#/gestionale/attivita');
+  await expect(page.locator('.tessera-attivita')).toHaveCount(5);
+  await page.locator('.tessera-attivita', { hasText: 'Super Gym School' }).click();
+  await expect(page.getByRole('heading', { name: 'Super Gym School' })).toBeVisible();
+  await expect(page.locator('svg.blueprint')).toBeVisible();
+  await expect(page.locator('svg.blueprint [data-tipo="stazione"]')).toHaveCount(13);
+  await expect(page.locator('.scheda-tecnica')).toContainText('Rottura della presa');
+
+  // Dalla pagina dei Giochi: scelgo la prova e vedo solo quella
+  await apri(page, '#/gestionale/giochi?classe=4BM');
+  await page.getByLabel('Prova', { exact: true }).selectOption('ostacoli');
+  await expect(page.getByRole('heading', { name: 'Prove di squadra' })).toHaveCount(0);
+  await expect(page.getByRole('columnheader', { name: 'Super Gym tempo (s)' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Scheda e disegno' }).click();
+  await expect(page.getByRole('heading', { name: 'Superiamo gli ostacoli' })).toBeVisible();
+
+  // Nuova attività con un cono posato sul campo e spostato
+  await apri(page, '#/gestionale/attivita');
+  await page.getByRole('button', { name: 'Nuova attività' }).click();
+  const dialogo = page.getByRole('dialog');
+  await dialogo.getByLabel('Nome').fill('Percorso Prova');
+  await dialogo.getByLabel('Tipo').selectOption('percorso');
+  await dialogo.getByRole('button', { name: 'Salva' }).click();
+  await expect(page.getByRole('heading', { name: 'Percorso Prova' })).toBeVisible();
+  await page.getByRole('button', { name: 'Modifica il disegno' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cono' }).click();
+  const tela = page.locator('.editor-tela svg');
+  const box = await tela.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 3);
+  await expect(page.locator('.editor-tela [data-tipo="cono"]')).toHaveCount(1);
+  await expect(page.locator('.editor-proprieta')).toContainText('X (m)');
+  await expect(page.locator('.editor-proprieta')).not.toContainText('[object');
+  await page.getByRole('dialog').getByRole('button', { name: 'Direzione' }).click();
+  await page.mouse.move(box.x + box.width / 3, box.y + 90);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + 90, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.locator('.editor-tela [data-tipo="freccia"]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Salva il disegno' }).click();
+  await expect(page.locator('.tavola svg [data-tipo="cono"]')).toHaveCount(1);
+
+  // Documento allegato: resta dopo il ricaricamento
+  await page.getByLabel('Allega PDF o immagine').setInputFiles({ name: 'scheda-prova.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 prova') });
+  await expect(page.getByRole('link', { name: 'scheda-prova.pdf' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('link', { name: 'scheda-prova.pdf' })).toBeVisible();
+  await expect(page.locator('.tavola svg [data-tipo="cono"]')).toHaveCount(1);
+  expect(esterne).toEqual([]);
 });

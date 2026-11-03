@@ -3,6 +3,7 @@ import didattica from '../../seed/didattica.json';
 import calendario from '../../seed/calendario_2026-27.json';
 import orario from '../../seed/orario.json';
 import giochi from '../../seed/giochi_gioventu.json';
+import semeAttivita from '../../seed/attivita.json';
 import { SCHEMA_VERSION } from './schema.js';
 
 const mapIndicatore = (i) => ({
@@ -92,6 +93,7 @@ export function creaStatoIniziale(deviceId = 'gestionale') {
     progetti: progettiIniziali(),
     eventi: [],
     lezioniSvolte: [],
+    attivita: structuredClone(semeAttivita.attivita),
     registrazioni: [],
     rubricheProcesso: [],
     giudiziDefinitivi: [],

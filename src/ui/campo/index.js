@@ -14,6 +14,7 @@ import { icona } from '../icone.js';
 import { STATI_GIORNATA, DURATE_INFORTUNIO, descriviInfortunio } from '../../dati/infortunio.js';
 import { vistaCronometro } from './cronometro.js';
 import { vistaSincro, chiudiSincro } from './sincro.js';
+import { vistaAttivitaCampo } from './attivita.js';
 import { evidenzia, evidenziaOvunque, vaiAllaScheda, seguiScorrimento, avanzaDopo, appenaCompletata, schedaFatta, pausaTraccia } from './alunnoAttivo.js';
 
 const LIVELLI = [10, 9, 8, 7, 6, 5];
@@ -38,6 +39,7 @@ export function vistaCampo(ctx, rotta) {
   else if (rotta.vista === 'classe') corpo = sceltaGiornata(ctx, classe);
   else if (rotta.vista === 'registra') corpo = registra(ctx, classe, giornataId);
   else if (rotta.vista === 'esporta') corpo = esporta(ctx);
+  else if (rotta.vista === 'attivita') corpo = vistaAttivitaCampo(ctx, classe, testa, indietro);
   else if (rotta.vista === 'giochi') corpo = vistaCronometro(ctx, classe, rotta.resto[1], rotta.resto[2], testa, indietro) ?? home(ctx);
   else corpo = home(ctx);
   return h('div.campo-app', corpo);
@@ -165,6 +167,7 @@ function sceltaGiornata(ctx, codice) {
   const rec = recuperiInSospeso(c, codice);
   return h('div',
     testa(`${cl.codice} · scegli la giornata`, 'La giornata più vicina a oggi è evidenziata', indietro('#/campo/home', 'Classi'),
+      h('a.bottone.grande', { href: '#/campo/attivita' }, 'Schede e disegni'),
       h('a.bottone.grande', { href: `#/campo/giochi/${cl.codice}/supergym/1` }, 'Giochi: cronometro')),
     classiRapide(c, cl.codice),
     rec.length ? h('div.campo-corpo', h('div.banner-campo.attenzione',

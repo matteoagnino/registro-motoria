@@ -1,9 +1,10 @@
 // Versionamento dello schema dati e migrazioni (migrate_n_to_n+1).
+import semeAttivita from '../../seed/attivita.json';
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 export const FORMATO_ARCHIVIO = 'registro-motoria-archivio';
 
-const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte'];
+const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita'];
 
 /** v0 → v1: archivi precedenti senza schemaVersion; aggiunge le raccolte mancanti. */
 function migrate_0_to_1(s) {
@@ -58,7 +59,12 @@ function migrate_3_to_4(s) {
   return { ...s, schemaVersion: 4, lezioniSvolte: Array.isArray(s.lezioniSvolte) ? s.lezioniSvolte : [] };
 }
 
-export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4 };
+/** v4 → v5: archivio delle attività (scheda tecnica e disegno), con le prove dei Giochi già pronte. */
+function migrate_4_to_5(s) {
+  return { ...s, schemaVersion: 5, attivita: s.attivita?.length ? s.attivita : structuredClone(semeAttivita.attivita) };
+}
+
+export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5 };
 
 export function migra(stato) {
   let s = { ...stato };

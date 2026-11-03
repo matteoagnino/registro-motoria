@@ -22,33 +22,41 @@ export function vistaGiochi(ctx, { params }) {
       select([['1', '1ª rilevazione'], ['2', '2ª rilevazione']], ril, { 'aria-label': 'Rilevazione', onchange: (e) => conParametri({ ril: e.target.value }) })),
     h('div.barra', [['inserimento', 'Inserimento per classe'], ['classifiche', 'Classifiche e proposta'], ['storico', 'Storico pluriennale']].map(([id, n]) =>
       h(`button${tab === id ? '.primario' : ''}`, { onclick: () => conParametri({ tab: id }) }, n))),
-    tab === 'inserimento' ? inserimento(ctx, cl, anno, ril) : tab === 'classifiche' ? classifiche(ctx, anno, ril) : storico(ctx),
+    tab === 'inserimento' ? inserimento(ctx, cl, anno, ril, params.prova || '') : tab === 'classifiche' ? classifiche(ctx, anno, ril) : storico(ctx),
     h('p.tenue', 'Il tempo non è un voto. Adattamenti e correttivi solo per alunni con disabilità, come nelle schede tecniche 2025/26: riduzione del tempo (FIDAL), esclusione del risultato dalla media nei casi più complessi, circuito adattato (FGI). Non scrivere diagnosi.'));
 }
 
-function inserimento(ctx, cl, anno, ril) {
+function inserimento(ctx, cl, anno, ril, provaScelta) {
   const stato = ctx.store.get();
   const chiave = { anno, classe: cl.codice, rilevazione: ril };
   const ris = G.trovaRisultato(stato, anno, cl.codice, ril) ?? G.risultatoVuoto(anno, cl.codice, ril);
   const agg = (fn) => prova(() => ctx.store.aggiorna((s) => G.aggiornaRisultato(s, chiave, fn)));
   const stat = G.statisticheClasse(ris);
   const alunni = alunniDi(stato, cl.codice).filter((a) => a.stato !== 'Ritirato');
+  const vede = (id) => !provaScelta || provaScelta === id;
+  const [vedeSG, vedeOst] = [vede('supergym'), vede('ostacoli')];
+  const proveSquadra = stato.giochi.prove.filter((p) => p.tipo === 'squadra_punti' && vede(p.id));
   const inp = (valore, onchange, label, step = '0.01') => h('input', { type: 'number', step, min: 0, value: valore ?? '', style: { width: '6rem' }, 'aria-label': label, onchange });
   return h('div',
     h('div.barra', selettoreClasse(stato, cl.codice)),
-    alunni.length === 0 ? h('div.vuoto', 'Nessun alunno in questa classe.') : h('div.tabella-scorri', h('table',
-      h('thead', h('tr', ['N°', 'Alunno', 'Super Gym tempo (s)', 'Penalità (s)', 'Tempo gara', 'Ostacoli tempo (s)', 'Tempo gara', 'Adattamenti'].map((t) => h('th', t)))),
+    h('div.barra',
+      select([['', 'Tutte le prove'], ...stato.giochi.prove.map((p) => [p.id, p.nome])], provaScelta, { 'aria-label': 'Prova', onchange: (e) => conParametri({ prova: e.target.value }) }),
+      provaScelta && stato.attivita.some((a) => a.id === provaScelta) ? h('a.bottone', { href: `#/gestionale/attivita?id=${provaScelta}` }, 'Scheda e disegno') : null),
+    !vedeSG && !vedeOst ? null : alunni.length === 0 ? h('div.vuoto', 'Nessun alunno in questa classe.') : h('div.tabella-scorri', h('table',
+      h('thead', h('tr', ['N°', 'Alunno', ...(vedeSG ? ['Super Gym tempo (s)', 'Penalità (s)', 'Tempo gara'] : []), ...(vedeOst ? ['Ostacoli tempo (s)', 'Tempo gara'] : []), 'Adattamenti'].map((t) => h('th', t)))),
       h('tbody', alunni.map((a) => {
         const i = ris.individuali.find((x) => x.alunnoId === a.id) ?? { supergym: {}, ostacoli: {} };
         const set = (prova, campo) => (e) => agg((r) => G.impostaIndividuale(r, a.id, { [prova]: { [campo]: NUM(e.target.value) } }));
         return h('tr',
           h('td.num', a.numero), h('td', a.cognomeNome),
-          h('td', inp(i.supergym?.tempo, set('supergym', 'tempo'), `Super Gym ${a.numero}`)),
-          h('td', inp(i.supergym?.penalita, set('supergym', 'penalita'), `Penalità ${a.numero}`, '1'),
-            h('button', { title: 'Calcola dalle penalità', onclick: () => calcolatorePenalita(ctx, (sec) => agg((r) => G.impostaIndividuale(r, a.id, { supergym: { penalita: sec } }))) }, '+')),
-          h('td.calc', tempoMostrato(i, 'supergym')),
-          h('td', inp(i.ostacoli?.tempo, set('ostacoli', 'tempo'), `Ostacoli ${a.numero}`)),
-          h('td.calc', tempoMostrato(i, 'ostacoli')),
+          vedeSG ? [
+            h('td', inp(i.supergym?.tempo, set('supergym', 'tempo'), `Super Gym ${a.numero}`)),
+            h('td', inp(i.supergym?.penalita, set('supergym', 'penalita'), `Penalità ${a.numero}`, '1'),
+              h('button', { title: 'Calcola dalle penalità', onclick: () => calcolatorePenalita(ctx, (sec) => agg((r) => G.impostaIndividuale(r, a.id, { supergym: { penalita: sec } }))) }, '+')),
+            h('td.calc', tempoMostrato(i, 'supergym'))] : null,
+          vedeOst ? [
+            h('td', inp(i.ostacoli?.tempo, set('ostacoli', 'tempo'), `Ostacoli ${a.numero}`)),
+            h('td.calc', tempoMostrato(i, 'ostacoli'))] : null,
           h('td', h('button', { onclick: () => editorAdattamenti(ctx, chiave, a, i), 'aria-label': `Adattamenti ${a.numero}` }, riassuntoAdattamenti(i) || 'Nessuno')));
       })))),
     h('div.griglia-2',
@@ -58,15 +66,15 @@ function inserimento(ctx, cl, anno, ril) {
             ['mediana', 'Mediana'], ['devStd', 'Deviazione standard'], ['migliore', 'Migliore'], ['peggiore', 'Peggiore']].map(([k, n]) =>
             h('tr', h('th', n), h('td.num', fmt(stat.supergym[k])), h('td.num', fmt(stat.ostacoli[k])))))),
         confronto(stato, anno, cl.codice, ril)),
-      h('div.scheda', h('h2', 'Prove di squadra (totale classe = somma dei gruppi)'),
+      h('div.scheda', proveSquadra.length ? [h('h2', 'Prove di squadra (totale classe = somma dei gruppi)'),
         h('table', h('thead', h('tr', h('th', 'Prova'), [1, 2, 3, 4, 5].map((n) => h('th', `Gr. ${n}`)), h('th', 'Totale'))),
-          h('tbody', stato.giochi.prove.filter((p) => p.tipo === 'squadra_punti').map((p) => h('tr',
+          h('tbody', proveSquadra.map((p) => h('tr',
             h('th', p.nome),
             [0, 1, 2, 3, 4].map((k) => h('td', inp(ris.squadra[p.id]?.[k], (e) => agg((r) => G.impostaGruppo(r, p.id, k, NUM(e.target.value))), `${p.nome} gruppo ${k + 1}`, '0.25'))),
-            h('td.calc', fmt(stat[p.id])))))),
+            h('td.calc', fmt(stat[p.id]))))))] : null,
         h('h3', 'Correttivo di classifica (alunni con disabilità)'),
         h('p.tenue', 'Punti aggiunti alla classe nella classifica della singola prova (schede FIDAL: es. +0,5 o +1).'),
-        h('div.riga', stato.giochi.prove.map((p) => h('label.campo', h('span.etichetta', p.nome),
+        h('div.riga', stato.giochi.prove.filter((p) => vede(p.id)).map((p) => h('label.campo', h('span.etichetta', p.nome),
           inp(ris.bonus?.[p.id], (e) => agg((r) => G.impostaBonus(r, p.id, NUM(e.target.value))), `Correttivo classifica ${p.nome}`, '0.5')))),
         h('label.campo', h('span.etichetta', 'Spareggio: rispetto delle regole, comportamento e fair play della classe (1–10)'),
           inp(ris.fairPlay, (e) => agg((r) => ({ ...r, fairPlay: NUM(e.target.value) })), 'Regole, comportamento e fair play', '0.5')))));
@@ -128,10 +136,13 @@ function calcolatorePenalita(ctx, applica) {
   const conteggi = pen.map(() => 0);
   const totale = h('strong', '0 s');
   const aggiorna = () => { totale.textContent = `${pen.reduce((a, p, i) => a + p.secondi * conteggi[i], 0)} s`; };
+  const filtra = (e) => { for (const r of righe) r.hidden = Boolean(e.target.value) && r.dataset.stazione !== e.target.value; };
+  const righe = pen.map((p, i) => h('tr', { dataset: { stazione: p.stazione } }, h('td', p.stazione), h('td', p.errore), h('td', `+${p.secondi}`),
+      h('td', h('input', { type: 'number', min: 0, value: 0, style: { width: '4rem' }, 'aria-label': `${p.stazione} ${p.errore}`, oninput: (e) => { conteggi[i] = Number(e.target.value) || 0; aggiorna(); } }))));
   modale('Penalità Super Gym', h('div',
-    h('table', h('tbody', pen.map((p, i) => h('tr', h('td', p.stazione), h('td', p.errore), h('td', `+${p.secondi}`),
-      h('td', h('input', { type: 'number', min: 0, value: 0, style: { width: '4rem' }, 'aria-label': `${p.stazione} ${p.errore}`, oninput: (e) => { conteggi[i] = Number(e.target.value) || 0; aggiorna(); } })))))),
-    h('p', 'Totale: ', totale)), {
+    select([['', 'Tutte le stazioni'], ...G.stazioniPenalita(pen).map((s) => s.nome)], '', { 'aria-label': 'Stazione', onchange: filtra }),
+    h('table', h('tbody', righe)),
+    h('p', 'Totale di tutte le stazioni: ', totale)), {
     largo: true,
     azioni: [{ testo: 'Usa questo totale', primario: true, azione: () => applica(pen.reduce((a, p, i) => a + p.secondi * conteggi[i], 0)) }]
   });

@@ -13,6 +13,11 @@ const PASSI = [
     'Calendario: aggiungi le giornate di prova (max 4 sotto-obiettivi) e per gite o tue assenze usa l\'Agenda: una prova non svolta slitta al posto del suo recupero, il resto resta allineato.',
     'Agenda: ogni settimana conferma le lezioni svolte; per ogni lezione «Assente io», «Classe assente» o «Entrambi» (anche in anticipo); «Assenza di più giorni…» per periodi lunghi. La programmazione si aggiorna da sola.'
   ]],
+  ['Schede e disegni', [
+    'Schede e disegni: per ogni percorso, circuito, gioco o esercizio trovi scheda tecnica e disegno quotato. Le prove dei Giochi sono già pronte; «Nuova attività» aggiunge le tue.',
+    '«Modifica il disegno»: scegli un elemento, tocca il campo per posarlo, trascinalo per spostarlo. Le posizioni si agganciano ogni 25 cm. «Stampa» produce la tavola da portare in palestra.',
+    'Il PDF ufficiale si allega dalla scheda e resta su quel dispositivo: sull\'iPad va allegato a parte. Il resto arriva con il pacchetto classe.'
+  ]],
   ['In palestra (iPad)', [
     'Sul Mac: Import/Export → «Pacchetto classe per iPad» → AirDrop all\'iPad.',
     'Sull\'iPad (app aggiunta a Home da Safari): Campo → Importa pacchetto. Scegli classe e giornata, poi tocca i livelli 10–5 per ogni indicatore (tocco lungo = descrittore).',

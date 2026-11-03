@@ -14,6 +14,7 @@ export const VISTE_GESTIONALE = [
   ['verifica', 'Verifica voti'],
   ['rubriche', 'Rubriche'],
   ['giochi', 'Giochi'],
+  ['attivita', 'Schede e disegni'],
   ['scambio', 'Import/Export'],
   ['impostazioni', 'Impostazioni'],
   ['guida', 'Guida']
@@ -83,7 +84,7 @@ const VISTE_DENSE = ['registro', 'riepilogo', 'verifica'];
 const GRUPPI = [
   ['Didattica', ['oggi', 'agenda', 'calendario', 'classi']],
   ['Valutazione', ['registro', 'riepilogo', 'verifica', 'rubriche']],
-  ['Altro', ['giochi']],
+  ['Altro', ['giochi', 'attivita']],
   ['', ['scambio', 'impostazioni', 'guida']]
 ];
 const NOMI_VISTE = Object.fromEntries(VISTE_GESTIONALE);

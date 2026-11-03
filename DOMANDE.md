@@ -34,3 +34,7 @@ L'alunno infortunato (stato INF) recupera poi la prova come un assente? Ipotesi 
 INF significa «senza voto» per quella prova (come NV) e non compare tra i «da recuperare». Se rientra in
 tempo per recuperare, basta cambiare il suo stato in AS e indicare la data del recupero.
 **Risposta di Matteo (2026-10-28):** anche l'infortunato recupera la prova come l'assente (fatto nella 0.9.1).
+
+## 2026-11-03 · «Scegliere la prova» nella pagina dei Giochi
+Con 30 penalità sul cronometro, ho inteso «prova» come stazione del circuito: sull'iPad si sceglie la stazione e si vedono
+solo le sue penalità. Sul Mac la pagina Giochi ha anche il selettore della prova (Super Gym, Ostacoli…). Se intendevi altro, dimmelo.
