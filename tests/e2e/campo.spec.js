@@ -39,7 +39,7 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Registro Motoria · Campo' })).toBeVisible();
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa pacchetto classe' }).click(), pacchetto);
-  await expect(page.getByRole('heading', { name: 'Scegli la classe' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oggi in palestra' })).toBeVisible();
   await page.getByRole('link', { name: /4BM/ }).click();
   await page.getByRole('link', { name: /Q1-G03/ }).click();
   await expect(page.locator('.contatore')).toHaveText('Registrati 0/3 · mancano 3');
@@ -204,7 +204,8 @@ test('Presenze: appello sull\'iPad (assente = AS, ritardo con orario) → file �
   await expect(page.locator('.contatore')).toHaveText('Registrati 1/3 · mancano 2'); // l'assente conta come fatto
   await expect(page.locator('#alunno-2').getByRole('button', { name: 'AS' })).toHaveAttribute('aria-pressed', 'true');
   await apri(page, '#/campo/home');
-  await expect(page.getByRole('link', { name: 'Presenze: 1 assente · 1 ritardo' })).toBeVisible();
+  await expect(page.getByRole('link', { name: '✓ Presenze 1 assente · 1 ritardo' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Registra i voti Q1-G03' })).toHaveClass(/primario/);
 
   await apri(page, '#/campo/esporta');
   const voti = await scarica(page, () => page.getByRole('button', { name: 'Esporta e condividi (AirDrop)' }).click(), 'pres.rmvoti.json');
@@ -236,7 +237,7 @@ test('Attività sull\'iPad: creo un gioco con un tag, lo collego alla lezione e 
   const pacchetto = await scarica(page, () => page.getByRole('button', { name: 'Crea pacchetto classe' }).click(), 'att.rmpack.json');
   await apri(page, '#/campo/home');
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa pacchetto classe' }).click(), pacchetto);
-  await expect(page.getByRole('heading', { name: 'Scegli la classe' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oggi in palestra' })).toBeVisible();
   await apri(page, '#/campo/attivita');
   await page.getByRole('button', { name: 'Nuova attività' }).click();
   const dialogo = page.getByRole('dialog');

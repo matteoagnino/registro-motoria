@@ -218,4 +218,8 @@ pubblicazione alla fine (autorizzata).
   e ?nonSvolte=1 nel Calendario). Pacchetto classe e file voti in «Senza Wi-Fi» (details.riserva) sul Mac e
   nell'Esporta dell'iPad; tolto «Nuovo pacchetto» dalla home iPad. «Import/Export» → «Archivio e backup».
   Test: 256 unitari (ricerca.test.js), 21 E2E (aiuto `apriRiserva`).
-Prossimo batch: B9 (iPad ridisegnato).
+- B9 fatto: home iPad «Oggi in palestra» (campo/index.js `lezioneInCorso`): la lezione di adesso o la prossima in grande
+  con i passi in ordine (Fai l'appello → Registra i voti → Attività svolte → Cronometro → Tutte le prove), «✓» sui passi
+  fatti, recuperi in sospeso; poi tutte le classi. In alto «Attività e giochi» e «Sincronizza (n)» (evidenziato se c'è
+  qualcosa da mandare al Mac). Flusso di registrazione voti invariato. Test: 257 unitari, 21 E2E.
+Prossimo batch: B10 (design).

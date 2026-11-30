@@ -18,6 +18,7 @@ import { vistaAttivitaCampo, vistaAttivitaLezione } from './attivita.js';
 import { elencoAppello } from '../appello.js';
 import { campoAppello, appelloFattoCampo } from '../../dati/campo.js';
 import { presenzeLezione, riassuntoPresenze } from '../../dati/presenze.js';
+import { attivitaDellaLezione } from '../../attivita/attivita.js';
 import { evidenzia, evidenziaOvunque, vaiAllaScheda, seguiScorrimento, avanzaDopo, appenaCompletata, schedaFatta, pausaTraccia } from './alunnoAttivo.js';
 
 const LIVELLI = [10, 9, 8, 7, 6, 5];
@@ -105,12 +106,13 @@ function home(ctx) {
   const gs = giornoSettimana(oggi);
   const nEsp = nDaEsportare(c);
   return h('div',
-    testa('Scegli la classe', `Pacchetto del ${new Date(c.pacchetto.creatoIl).toLocaleString('it-IT')} · ${c.pacchetto.anno}`,
-      h('a.bottone.grande', { href: '#/campo/sincro' }, 'Sincronizza'),
-      h('a.bottone.grande.primario', { href: '#/campo/esporta' }, icona('esporta'), `Esporta voti${nEsp ? ` (${nEsp})` : ''}`)),
+    testa('Oggi in palestra', formatta(oggi, true),
+      h('a.bottone.grande', { href: '#/campo/attivita' }, 'Attività e giochi'),
+      h(`a.bottone.grande${nEsp ? '.primario' : ''}`, { href: '#/campo/sincro' }, nEsp ? `Sincronizza (${nEsp})` : 'Sincronizza')),
     h('div.campo-corpo',
       bannerPromemoria(c),
-      bannerAdesso(c, oggi),
+      lezioneInCorso(c, oggi),
+      h('h2.titolo-sezione-campo', 'Tutte le classi'),
       h('div.tessere', ordinaClassi(c.pacchetto.classi).map((cl) => {
         const diOggi = cl.calendario ? cl.calendario.some((l) => l.data === oggi) : cl.lezioni.some((l) => l.giorno === gs);
         const rec = recuperiInSospeso(c, cl.codice).length;
@@ -121,8 +123,38 @@ function home(ctx) {
             pre ? h('span.anello', { style: `--p: ${pct}`, title: `${pre.id}: ${pct}% registrati` }, h('span', `${pct}%`)) : null),
           h('span', `${cl.livello}ª · ${cl.plesso}`),
           diOggi ? h('span.ok-testo', '● lezione oggi') : null,
-          rec ? h('span', h('span.badge-rec', rec), ' da recuperare') : null);
-      }))));
+          rec ? h('span', h('b', rec), ' da recuperare') : null);
+      })),
+      h('p.tenue.link-gestionale', h('a', { href: '#/gestionale/oggi' }, 'Apri il gestionale'), ' · ', h('a', { href: '#/campo/esporta' }, 'Esporta su file'))));
+}
+
+/**
+ * La lezione di adesso (o la prossima) in grande, con i passi nell'ordine in cui si fanno in palestra:
+ * presenze, voti (se c'è una prova o un recupero), attività svolte, cronometro dei Giochi.
+ */
+function lezioneInCorso(c, oggi) {
+  const ora = new Date().toTimeString().slice(0, 5);
+  const lezioni = lezioniDiOggi(c.pacchetto, oggi, ora);
+  const l = lezioni.find((x) => x.adesso) ?? lezioni.find((x) => x.inizio > ora);
+  if (!l) return h('div.scheda.lezione-campo.vuota', h('h2', 'Nessuna lezione adesso'), h('p.tenue', 'Scegli una classe qui sotto.'));
+  const gId = giornataDellaLezione(l);
+  const rec = recuperiInSospeso(c, l.classe);
+  const tipo = l.giornataId ? `Prova ${l.giornataId}` : l.recuperoDi ? `Recupero di ${l.recuperoDi}` : 'Lezione';
+  const appello = appelloFattoCampo(c, l.classe, oggi);
+  const nAtt = attivitaDellaLezione(c, l.classe, oggi).length;
+  return h('section.scheda.lezione-campo', { 'aria-label': l.adesso ? 'Lezione di adesso' : 'Prossima lezione' },
+    h('div.testa-lezione',
+      h('span.tenue', l.adesso ? 'Adesso' : 'Prossima lezione'),
+      h('h2', l.classe),
+      h('span', `${l.inizio}–${l.fine} · ${tipo}`)),
+    rec.length ? h('p.da-recuperare-campo', h('b', 'Da recuperare: '), rec.map((x) => `n. ${x.alunno.numero} (${x.giornataId})`).join(', ')) : null,
+    h('div.passi-lezione',
+      h(`a.bottone.passo${appello ? '.fatto' : '.primario'}`, { href: `#/campo/presenze/${l.classe}/${oggi}` },
+        h('b', appello ? '✓ Presenze' : 'Fai l\'appello'), appello ? h('small', riassuntoPresenze(presenzeLezione(c, l.classe, oggi))) : null),
+      gId ? h(`a.bottone.passo${appello ? '.primario' : ''}`, { href: `#/campo/registra/${l.classe}/${gId}` }, h('b', 'Registra i voti'), h('small', gId)) : null,
+      h('a.bottone.passo', { href: `#/campo/lezione-attivita/${l.classe}/${oggi}` }, h('b', nAtt ? `✓ Attività svolte: ${nAtt}` : 'Attività svolte'), h('small', 'giochi ed esercizi proposti')),
+      h('a.bottone.passo', { href: `#/campo/giochi/${l.classe}/supergym/1` }, h('b', 'Cronometro'), h('small', 'Giochi della Gioventù')),
+      h('a.bottone.passo', { href: `#/campo/classe/${l.classe}` }, h('b', 'Tutte le prove'), h('small', `di ${l.classe}`))));
 }
 
 function bannerPromemoria(c) {
@@ -131,24 +163,6 @@ function bannerPromemoria(c) {
   return h('div.banner-campo.attenzione', { role: 'status' },
     h('span', h('b', `${p.n} registrazioni non ancora esportate`), ` (la prima del ${new Date(p.dal).toLocaleString('it-IT')}). Esportale per averle sul Mac.`),
     h('span.spazio'), h('a.bottone.grande.primario', { href: '#/campo/esporta' }, 'Esporta ora'));
-}
-
-function bannerAdesso(c, oggi) {
-  const ora = new Date().toTimeString().slice(0, 5);
-  const lezioni = lezioniDiOggi(c.pacchetto, oggi, ora);
-  const l = lezioni.find((x) => x.adesso) ?? lezioni.find((x) => x.inizio > ora);
-  if (!l) return null;
-  const gId = giornataDellaLezione(l);
-  const rec = recuperiInSospeso(c, l.classe);
-  const tipo = l.giornataId ? `Prova ${l.giornataId}` : l.recuperoDi ? `Recupero di ${l.recuperoDi}` : 'Lezione';
-  return h('div.banner-campo.adesso',
-    h('div', h('div.tenue', l.adesso ? 'Adesso' : 'Prossima lezione'), h('strong', `${l.classe} · ${l.inizio}–${l.fine} · ${tipo}`),
-      rec.length ? h('div', 'Da recuperare: ', rec.map((x) => `n. ${x.alunno.numero} (${x.giornataId})`).join(', ')) : null),
-    h('span.spazio'),
-    h(`a.bottone.grande${appelloFattoCampo(c, l.classe, oggi) ? '' : '.primario'}`, { href: `#/campo/presenze/${l.classe}/${oggi}` },
-      appelloFattoCampo(c, l.classe, oggi) ? `Presenze: ${riassuntoPresenze(presenzeLezione(c, l.classe, oggi))}` : 'Fai l\'appello'),
-    h('a.bottone.grande', { href: `#/campo/lezione-attivita/${l.classe}/${oggi}` }, 'Attività svolte'),
-    gId ? h('a.bottone.grande.primario', { href: `#/campo/registra/${l.classe}/${gId}` }, 'Apri registro') : h('a.bottone.grande', { href: `#/campo/classe/${l.classe}` }, 'Apri classe'));
 }
 
 /** Appello della lezione sull'iPad: tutti presenti, si toccano solo assenti, ritardi e uscite. */

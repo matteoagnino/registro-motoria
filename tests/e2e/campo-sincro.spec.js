@@ -55,7 +55,7 @@ test('Mac e iPad si sincronizzano nei due sensi con due QR', async ({ browser })
   // 2ª sincronizzazione: il voto arriva sul Mac, all'iPad tornano solo le sue classi
   await mac.getByRole('dialog').getByRole('button', { name: 'Chiudi', exact: true }).last().click();
   await ipad.goto('/#/campo/home');
-  await ipad.getByRole('link', { name: 'Sincronizza', exact: true }).click();
+  await ipad.getByRole('link', { name: /^Sincronizza/ }).click();
   await mac.getByRole('button', { name: 'Sincronizza con l\'iPad' }).click();
   await expect(qrMac).toBeVisible({ timeout: 15000 });
   await inserisciCodice(ipad, await qrMac.getAttribute('data-codice'));
