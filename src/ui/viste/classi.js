@@ -5,6 +5,7 @@ import * as A from '../../dati/azioni.js';
 import { leggiExcelArgo, analizzaArgo, applicaArgo } from '../../dati/argo.js';
 import { scegliFile } from '../../dati/archivio.js';
 import { intestazione, testataClasse, classeScelta } from './comuni.js';
+import { apriSchedaAlunno } from './schedaAlunno.js';
 
 export function vistaClassi(ctx, { params }) {
   const stato = ctx.store.get();
@@ -53,7 +54,9 @@ export function vistaClassi(ctx, { params }) {
             value: a.note || '', style: { width: '100%' }, 'aria-label': `Note alunno ${a.numero}`,
             onchange: (e) => agg((s) => A.modificaAlunno(s, a.id, { note: e.target.value }))
           })),
-          h('td', h('button.pericolo', { onclick: () => eliminaAlunno(ctx, a), title: 'Elimina definitivamente' }, 'Elimina'))))))),
+          h('td.azioni-alunno',
+            h('button', { onclick: () => apriSchedaAlunno(ctx, a.id), 'aria-label': `Scheda di ${a.numero} ${a.cognomeNome}` }, 'Scheda'),
+            h('button.pericolo', { onclick: () => eliminaAlunno(ctx, a), title: 'Elimina definitivamente' }, 'Elimina'))))))),
     h('p.tenue', 'Il numero è il codice dell\'alunno per tutto l\'anno. Chi lascia la classe: Stato = Ritirato (non si cancella). ES = esonerato.'));
 }
 

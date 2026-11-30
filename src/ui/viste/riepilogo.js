@@ -1,4 +1,5 @@
 // Riepilogo per classe e quadrimestre: medie, valore finale, giudizio da riportare (definitivo prevale), processo, avvisi.
+import { nomeAlunno } from './schedaAlunno.js';
 import { h, select, modale, campo, prova, avviso } from '../dom.js';
 import * as A from '../../dati/azioni.js';
 import { riepilogoClasse, sottoObiettiviDi, giudiziPerArgo, testoPerArgo } from '../../dati/selettori.js';
@@ -63,7 +64,7 @@ function riga(ctx, q, sos, a, r) {
   const classi = a.stato === 'Ritirato' ? '.ritirato' : a.stato === 'ES' ? '.es' : '';
   const testa = [
     h('td.num', a.numero),
-    h('td.nome', a.cognomeNome, a.op ? h('span.op', 'OP') : null, a.stato !== 'Attivo' ? h('span.op', a.stato) : null,
+    h('td.nome', nomeAlunno(ctx, a), a.op ? h('span.op', 'OP') : null, a.stato !== 'Attivo' ? h('span.op', a.stato) : null,
       a.stato === 'Attivo' ? sparkline(r) : null),
     sos.map((s, i) => {
       const v = a.stato === 'Attivo' ? r.perSotto[s.codice] : null;

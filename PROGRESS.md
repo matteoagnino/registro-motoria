@@ -194,4 +194,7 @@ pubblicazione alla fine (autorizzata).
   quadrimestre (`giudiziArgo` da riepilogo.js). Tabelle lunghe in `.tabella-scorri.alta` (intestazione e nomi
   sempre in vista), righe alterne e riga toccata evidenziata (`.righe-evidenziabili`, delega in app.js).
   Alunni con spiegazione dell'uso. Test: 249 unitari, 19 E2E.
-Prossimo batch: B5 (scheda alunno).
+- B5 fatto: scheda alunno (viste/schedaAlunno.js) aperta dal nome (`nomeAlunno`) in Registro, Riepilogo, Argo e dal
+  bottone «Scheda» in Alunni: giudizi Q1/Q2 con spiegazione del calcolo, voti per prova e obiettivo (con «Correggi»
+  verso il registro), presenze (totali e storico con orari), infortuni. Test: 250 unitari, 19 E2E.
+Prossimo batch: B6 (Calendario unico).

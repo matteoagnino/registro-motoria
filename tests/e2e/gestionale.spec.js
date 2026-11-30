@@ -397,8 +397,16 @@ test('Argo: scelgo la prova, il voto è subito accanto al nome, segno i copiati 
   const voto = await riga1.locator('td.voto-argo').first().boundingBox();
   expect(Math.abs(nome.y - voto.y)).toBeLessThan(2);
   expect(voto.x - (nome.x + nome.width)).toBeLessThan(200);
-  await riga1.locator('td.nome').click();
+  await riga1.locator('td.data-voto').click();
   await expect(riga1).toHaveClass(/riga-scelta/);
+  // il nome apre la scheda dell'alunno
+  await riga1.getByRole('button', { name: 'Scheda di 1 Alunno Prova 01' }).click();
+  const scheda = page.getByRole('dialog', { name: '1 · Alunno Prova 01' });
+  await expect(scheda.getByRole('region', { name: 'Voti delle prove' })).toContainText('Q1-G01');
+  await expect(scheda.getByRole('region', { name: 'Voti delle prove' })).toContainText('1.1 8 Buono');
+  await expect(scheda.getByRole('region', { name: 'Presenze' })).toContainText('Assenze 0');
+  await expect(scheda.getByRole('region', { name: 'Giudizi del quadrimestre' })).toBeVisible();
+  await scheda.getByRole('button', { name: 'Chiudi' }).first().click();
   await page.getByLabel('Copiato in Argo 1').check();
   await expect(page.locator('.copiati')).toHaveText('Copiati in Argo: 1 su 3');
   await page.reload();

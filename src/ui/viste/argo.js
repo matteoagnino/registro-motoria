@@ -1,4 +1,5 @@
 // Argo: i voti da copiare a mano nel registro elettronico, senza rischiare di sbagliare riga.
+import { nomeAlunno } from './schedaAlunno.js';
 // «Per prova»: si sceglie la prova; per ogni alunno, subito accanto al nome, data, voto per ogni obiettivo e la spunta
 // «copiato». Tipo, strumento e obiettivi (uguali per tutti) stanno una volta sola sopra la tabella.
 // «Tutte le prove»: il quadro di confronto di sempre. «Fine quadrimestre»: i giudizi.
@@ -86,7 +87,7 @@ function rigaArgo(ctx, stato, g, sos, a, copiati) {
     }
   },
     h('td.num', a.numero),
-    h('td.nome', a.cognomeNome),
+    h('td.nome', nomeAlunno(ctx, a)),
     voti.map((v, i) => cellaVoto(v, regs[i])),
     h('td.data-voto', data ? formatta(data) : stato_ ?? '—', recuperata ? h('small.tenue', ' recupero') : null),
     h('td.copiato-cella', h('label', h('input', {

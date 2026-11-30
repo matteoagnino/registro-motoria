@@ -1,4 +1,5 @@
 // Registro per classe e giornata: alunni × sotto-obiettivi × indicatori, voto e giudizio calcolati.
+import { nomeAlunno } from './schedaAlunno.js';
 import { h, select, modale, prova, avviso } from '../dom.js';
 import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
@@ -83,7 +84,7 @@ function rigaAlunno(ctx, cl, g, sos, a) {
   const attesaRecupero = STATI_CON_RECUPERO.includes(statoGiorno) && !recuperata;
   return h(`tr${a.stato === 'Ritirato' ? '.ritirato' : a.stato === 'ES' ? '.es' : ''}`,
     h('td.num', a.numero),
-    h('td.nome', a.cognomeNome, a.op ? h('span.op', 'OP') : null, a.stato !== 'Attivo' ? h('span.op', a.stato) : null),
+    h('td.nome', nomeAlunno(ctx, a), a.op ? h('span.op', 'OP') : null, a.stato !== 'Attivo' ? h('span.op', a.stato) : null),
     h('td', select(OPZIONI_STATO, statoGiorno, {
       class: 'sel-stato', 'data-v': statoGiorno, 'aria-label': `Stato ${a.numero}`, 'data-focus': `st-${a.id}`, disabled: escluso,
       title: LEGENDA_STATI,
