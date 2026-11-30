@@ -111,3 +111,31 @@ export function prova(fn, messaggioOk) {
     return undefined;
   }
 }
+
+/**
+ * Scelta di una data che si salva solo quando si conferma.
+ * Il campo data nativo non si usa con `change` immediato: su iPad Safari, all'apertura, riempie la data di oggi
+ * e lancia subito `change`, quindi il salvataggio ridisegnava la pagina e chiudeva il calendario.
+ * `suggerite`: [[iso, testo]] scelte a un tocco (es. le prossime lezioni della classe).
+ */
+export function sceltaData({ titolo, etichetta, valore = '', min, max, suggerite = [], onScegli }) {
+  const apri = () => {
+    const input = h('input', { type: 'date', value: valore || min || '', min: min || undefined, max: max || undefined, 'aria-label': etichetta });
+    const errore = h('p.errore-campo', { 'aria-live': 'polite' });
+    modale(titolo, h('div.scelta-data-modale', h('label', h('span', 'Giorno'), input), errore), {
+      azioni: [{
+        testo: 'Conferma la data', primario: true,
+        azione: () => {
+          const v = input.value;
+          if (!v) { errore.textContent = 'Scegli un giorno.'; return false; }
+          if (min && v < min) { errore.textContent = 'Il giorno non può essere prima della prova.'; return false; }
+          onScegli(v);
+          return true;
+        }
+      }]
+    });
+  };
+  return h('div.scelta-data', { role: 'group', 'aria-label': etichetta },
+    suggerite.map(([iso, testo]) => h('button.grande', { type: 'button', onclick: () => onScegli(iso) }, testo)),
+    h('button.grande', { type: 'button', onclick: apri }, 'Altro giorno…'));
+}

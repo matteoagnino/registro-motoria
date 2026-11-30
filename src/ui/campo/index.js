@@ -1,5 +1,5 @@
 // Modalità campo (iPad): scelta classe → giornata → registrazione rapida → export file voti.
-import { h, avviso, conferma } from '../dom.js';
+import { h, avviso, conferma, sceltaData } from '../dom.js';
 import { vai } from '../app.js';
 import { leggiPacchetto } from '../../dati/scambio.js';
 import { ordinaClassi } from '../../dati/azioni.js';
@@ -297,7 +297,7 @@ function schedaAlunno(ctx, cl, g, sos, a, st, attivo) {
         onclick: () => setStato(v), 'aria-pressed': String(statoGiorno === v), title: c.pacchetto.codiciStato?.[v] ?? ETICHETTE_BOTTONE[v] ?? v
       }, ETICHETTE_BOTTONE[v] ?? v)))),
     statoGiorno === 'INF' ? sceltaInfortunio(a, infortunio, setInfortunio) : null,
-    STATI_CON_RECUPERO.includes(statoGiorno) ? recuperoProva(a, g, statoGiorno, recuperata, setRecupero) : null,
+    STATI_CON_RECUPERO.includes(statoGiorno) ? recuperoProva(cl, a, g, statoGiorno, recuperata, setRecupero) : null,
     (statoGiorno && !STATI_CON_RECUPERO.includes(statoGiorno)) || (statoGiorno && !recuperata) ? null : sos.map((so, k) => {
       const r = regs[k];
       const voto = votoRegistrazione(r);
@@ -325,26 +325,32 @@ function schedaAlunno(ctx, cl, g, sos, a, st, attivo) {
     }));
 }
 
-/** Recupero della prova (assente o infortunato): oggi con un tocco, oppure un altro giorno. */
-function recuperoProva(a, g, statoGiorno, recuperata, setRecupero) {
+/** Recupero della prova (assente o infortunato): oggi con un tocco, le prossime lezioni, oppure un giorno a scelta. */
+function recuperoProva(cl, a, g, statoGiorno, recuperata, setRecupero) {
   const chi = statoGiorno === 'INF' ? 'Infortunato' : 'Assente';
+  const oggi = oggiISO();
+  const prossime = [...new Set((cl.calendario ?? []).map((l) => l.data).filter((d) => d > oggi && (!g.data || d >= g.data)))]
+    .sort().slice(0, 3).map((d) => [d, formatta(d, true).replace(/\/\d{4}$/, '')]);
   return h('div.recupero-campo',
     recuperata
       ? [h('span', `Prova recuperata il ${formatta(recuperata, true)}`), h('button', { onclick: () => setRecupero(null) }, 'Annulla recupero')]
       : [h('span.tenue', `${chi}: il voto si registra il giorno in cui recupera la prova.`),
-        h('button.primario.grande', { onclick: () => setRecupero(oggiISO()) }, 'Recupera oggi'),
-        h('label.data-recupero', h('span', 'oppure il giorno'), h('input', {
-          type: 'date', 'aria-label': `Data recupero ${a.numero}`, min: g.data || undefined,
-          onchange: (e) => e.target.value && setRecupero(e.target.value)
-        }))]);
+        h('button.primario.grande', { onclick: () => setRecupero(oggi) }, 'Recupera oggi'),
+        sceltaData({
+          titolo: `Recupero di n. ${a.numero}`, etichetta: `Data recupero ${a.numero}`, min: g.data || undefined,
+          suggerite: prossime, onScegli: setRecupero
+        })]);
 }
 
 /** Durata dell'infortunio: un tocco per gli scaglioni, date dal–al per il periodo personalizzato. */
 function sceltaInfortunio(a, inf, salva) {
-  const data = (campo) => h('label', h('span', campo), h('input', {
-    type: 'date', value: inf?.[campo] ?? '', 'aria-label': `Infortunio ${campo} ${a.numero}`,
-    onchange: (e) => salva({ ...inf, durata: 'periodo', [campo]: e.target.value || null })
-  }));
+  const data = (campo) => h('div.data-infortunio', h('span', campo === 'dal' ? 'Dal' : 'Al'),
+    inf?.[campo] ? h('b', formatta(inf[campo], true)) : h('span.tenue', 'da scegliere'),
+    sceltaData({
+      titolo: `Infortunio di n. ${a.numero}: ${campo === 'dal' ? 'dal giorno' : 'al giorno'}`, etichetta: `Infortunio ${campo} ${a.numero}`,
+      valore: inf?.[campo] ?? '', min: campo === 'al' ? inf?.dal ?? undefined : undefined,
+      onScegli: (v) => salva({ ...inf, durata: 'periodo', [campo]: v })
+    }));
   return h('div.infortunio-campo',
     h('span.tenue', 'Infortunio. Durata:'),
     h('div.durate', DURATE_INFORTUNIO.map(([k, testo]) => h(`button.grande${inf?.durata === k ? '.attivo' : ''}`, {

@@ -76,6 +76,15 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
   await expect(page.locator('#alunno-3 .livelli')).toHaveCount(0);
   await expect(page.locator('#alunno-3').getByRole('button', { name: 'Recupera oggi' })).toBeVisible();
   await expect(page.getByLabel('Data recupero 3')).toBeVisible();
+  // recupero in un giorno a scelta: il calendario resta aperto finché non si conferma (difetto dell'iPad)
+  await page.locator('#alunno-3').getByRole('button', { name: 'Altro giorno…' }).click();
+  const sceltaGiorno = page.getByRole('dialog', { name: 'Recupero di n. 3' });
+  await sceltaGiorno.getByLabel('Data recupero 3').fill('2026-12-15');
+  await expect(sceltaGiorno).toBeVisible();
+  await sceltaGiorno.getByRole('button', { name: 'Conferma la data' }).click();
+  await expect(page.locator('#alunno-3')).toContainText('Prova recuperata il martedì 15/12/2026');
+  await page.locator('#alunno-3').getByRole('button', { name: 'Annulla recupero' }).click();
+  await expect(page.locator('#alunno-3').getByRole('button', { name: 'Recupera oggi' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Cambia classe' }).getByRole('link', { name: '4BM' })).toHaveAttribute('aria-current', 'page');
   // elenco della classe a lato: si sceglie un alunno preciso e si resta lì (movimento libero)
   const elenco = page.getByRole('complementary', { name: 'Elenco della classe' });

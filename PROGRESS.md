@@ -162,4 +162,9 @@ un'azione un posto, ricerca rapida, percorso cliccabile), nell'ordine che scegli
 
 ## Riorganizzazione UX (dal 2026-11-30) — in corso
 Piano completo e decisioni di Matteo in `PIANO_UX.md` (batch B0…B11). Lavoro in loop autonomo, una sola
-pubblicazione alla fine (autorizzata). Prossimo batch: B0.
+pubblicazione alla fine (autorizzata).
+- B0 fatto: data del recupero sull'iPad. Causa: Safari iPad riempie la data di oggi all'apertura del campo data e
+  lancia `change` → salvataggio → ridisegno → calendario chiuso. Nuovo `sceltaData` (ui/dom.js): prossime 3
+  lezioni della classe a un tocco + «Altro giorno…» con conferma esplicita; usato anche per le date
+  dell'infortunio sull'iPad. Test e2e campo esteso.
+Prossimo batch: B1.
