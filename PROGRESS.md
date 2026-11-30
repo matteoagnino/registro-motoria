@@ -159,3 +159,7 @@ STATO: VERSIONE GREZZA COMPLETATA
 ## Prossimo passo
 Matteo prova «Oggi» e la classe ricordata. Poi le altre proposte UX in FEEDBACK.md (menu più corto, scheda alunno,
 un'azione un posto, ricerca rapida, percorso cliccabile), nell'ordine che sceglierà.
+
+## Riorganizzazione UX (dal 2026-11-30) — in corso
+Piano completo e decisioni di Matteo in `PIANO_UX.md` (batch B0…B11). Lavoro in loop autonomo, una sola
+pubblicazione alla fine (autorizzata). Prossimo batch: B0.
