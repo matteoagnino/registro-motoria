@@ -142,6 +142,7 @@ export function rivediFileVoti(ctx, nome, testo, dopo) {
       h('li', `${an.modifiche.length} modifiche da confermare`),
       an.sconosciute.length ? h('li.violazione', `${an.sconosciute.length} di alunni non presenti nel registro (non importate)`) : null,
       file.presenze.length || file.appelli.length ? h('li', `Presenze: ${file.presenze.length} tra assenze, ritardi e uscite · ${file.appelli.length} appelli`) : null,
+      file.attivita.length || file.attivitaSvolte.length ? h('li', `Attività: ${file.attivita.length} schede create o modificate sull'iPad · ${file.attivitaSvolte.length} collegamenti alle lezioni`) : null,
       file.tempi.length ? h('li', `Giochi: ${an.tempi.nuovi.length} tempi nuovi, ${an.tempi.uguali.length} già presenti, ${an.tempi.modifiche.length} diversi da confermare`) : null),
     an.tempi.modifiche.length ? h('table',
       h('thead', h('tr', ['Accetta', 'Alunno', 'Prova', 'Ril.', 'Sul Mac', 'Cronometro iPad'].map((t) => h('th', t)))),

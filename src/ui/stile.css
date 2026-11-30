@@ -731,3 +731,19 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .storico-presenze li { display: flex; gap: 12px; flex-wrap: wrap; }
 .presenza-A { color: var(--rosso); }
 .azioni-alunno { display: flex; gap: 8px; }
+
+/* Attività e giochi: tag e ricerca */
+.ricerca-attivita { display: grid; gap: 12px; margin-bottom: 16px; }
+.cerca-attivita { font-size: 16px; min-height: 44px; width: 100%; max-width: 560px; }
+.filtro-tag, .tag-scelta { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 4px; background: var(--fill); color: var(--label); text-decoration: none; font-weight: 500; }
+.tag.attivo { background: var(--accent); color: var(--onaccent, #fff); }
+.tag-attivita { color: var(--sec); font-size: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-attivita .tag { min-height: 0; padding: 2px 8px; background: none; color: var(--sec); }
+.campo-tag { display: grid; gap: 8px; }
+.campo-tag input { font-size: 16px; min-height: 44px; }
+.proposta-in { margin-top: 24px; }
+.lista-scelta-attivita { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 4px; max-height: 50vh; overflow: auto; }
+.spunta-attivita { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.spunta-attivita input { width: 22px; height: 22px; }
+[hidden] { display: none !important; }

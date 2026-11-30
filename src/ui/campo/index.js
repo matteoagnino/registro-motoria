@@ -14,7 +14,7 @@ import { icona } from '../icone.js';
 import { STATI_GIORNATA, DURATE_INFORTUNIO, descriviInfortunio } from '../../dati/infortunio.js';
 import { vistaCronometro } from './cronometro.js';
 import { vistaSincro, chiudiSincro } from './sincro.js';
-import { vistaAttivitaCampo } from './attivita.js';
+import { vistaAttivitaCampo, vistaAttivitaLezione } from './attivita.js';
 import { elencoAppello } from '../appello.js';
 import { campoAppello, appelloFattoCampo } from '../../dati/campo.js';
 import { presenzeLezione, riassuntoPresenze } from '../../dati/presenze.js';
@@ -43,7 +43,8 @@ export function vistaCampo(ctx, rotta) {
   else if (rotta.vista === 'registra') corpo = registra(ctx, classe, giornataId);
   else if (rotta.vista === 'esporta') corpo = esporta(ctx);
   else if (rotta.vista === 'presenze') corpo = presenze(ctx, classe, rotta.resto[1]);
-  else if (rotta.vista === 'attivita') corpo = vistaAttivitaCampo(ctx, classe, testa, indietro);
+  else if (rotta.vista === 'attivita') corpo = vistaAttivitaCampo(ctx, rotta, testa, indietro);
+  else if (rotta.vista === 'lezione-attivita') corpo = vistaAttivitaLezione(ctx, classe, rotta.resto[1], testa, indietro);
   else if (rotta.vista === 'giochi') corpo = vistaCronometro(ctx, classe, rotta.resto[1], rotta.resto[2], testa, indietro) ?? home(ctx);
   else corpo = home(ctx);
   return h('div.campo-app', corpo);
@@ -147,6 +148,7 @@ function bannerAdesso(c, oggi) {
     h('span.spazio'),
     h(`a.bottone.grande${appelloFattoCampo(c, l.classe, oggi) ? '' : '.primario'}`, { href: `#/campo/presenze/${l.classe}/${oggi}` },
       appelloFattoCampo(c, l.classe, oggi) ? `Presenze: ${riassuntoPresenze(presenzeLezione(c, l.classe, oggi))}` : 'Fai l\'appello'),
+    h('a.bottone.grande', { href: `#/campo/lezione-attivita/${l.classe}/${oggi}` }, 'Attività svolte'),
     gId ? h('a.bottone.grande.primario', { href: `#/campo/registra/${l.classe}/${gId}` }, 'Apri registro') : h('a.bottone.grande', { href: `#/campo/classe/${l.classe}` }, 'Apri classe'));
 }
 
@@ -198,7 +200,7 @@ function sceltaGiornata(ctx, codice) {
   return h('div',
     testa(`${cl.codice} · scegli la giornata`, 'La giornata più vicina a oggi è evidenziata', indietro('#/campo/home', 'Classi'),
       h('a.bottone.grande', { href: `#/campo/presenze/${cl.codice}/${oggiISO()}` }, 'Presenze di oggi'),
-      h('a.bottone.grande', { href: '#/campo/attivita' }, 'Schede e disegni'),
+      h('a.bottone.grande', { href: '#/campo/attivita' }, 'Attività e giochi'),
       h('a.bottone.grande', { href: `#/campo/giochi/${cl.codice}/supergym/1` }, 'Giochi: cronometro')),
     classiRapide(c, cl.codice),
     rec.length ? h('div.campo-corpo', h('div.banner-campo.attenzione',
@@ -419,17 +421,18 @@ function esporta(ctx) {
   const tutte = nDaEsportare(c, true);
   const fai = async (tutteLeModifiche) => {
     const { file, campo } = esportaVoti(c, { tutte: tutteLeModifiche });
-    const n = file.registrazioni.length + file.tempi.length;
+    const altro = file.presenze.length + file.appelli.length + file.attivita.length + file.attivitaSvolte.length;
+    const n = file.registrazioni.length + file.tempi.length + altro;
     if (!n) return avviso('Niente da esportare', 'errore');
     const esito = await condividiOScarica(`voti_${c.deviceId}_${marcaTemporale()}.rmvoti.json`, JSON.stringify(file));
     if (esito === 'annullato') return avviso('Esportazione annullata', 'errore');
     ctx.campoStore.aggiorna(() => campo);
-    avviso(`File voti esportato (${file.registrazioni.length} voti, ${file.tempi.length} tempi dei Giochi)`);
+    avviso(`File esportato: ${file.registrazioni.length} voti, ${file.tempi.length} tempi dei Giochi${altro ? `, ${altro} tra presenze e attività` : ''}`);
   };
   return h('div',
     testa('Esporta file voti', 'Condividi → Salva su File (cartella «voti-ipad») oppure AirDrop', indietro('#/campo/home', 'Classi')),
     h('div.campo-corpo', h('div.scheda',
-      h('p', h('strong', `${nuove} registrazioni`), ' (voti e tempi dei Giochi) nuove o modificate dall\'ultimo export',
+      h('p', h('strong', `${nuove} registrazioni`), ' (voti, tempi dei Giochi, presenze e attività) nuove o modificate dall\'ultimo export',
         c.ultimoExport ? ` (${new Date(c.ultimoExport).toLocaleString('it-IT')})` : '', '.'),
       h('button.primario.grande', { onclick: () => fai(false), disabled: !nuove }, 'Esporta e condividi (AirDrop)'),
       h('p', h('b', 'Per farli arrivare da soli sul Mac: '), 'nel menu Condividi scegli «Salva su File» e la cartella «voti-ipad» dentro la cartella archivio (iCloud Drive o Drive). L\'iPad ricorda l\'ultima cartella usata; il gestionale sul Mac li importa da solo.'),

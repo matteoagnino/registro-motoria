@@ -89,7 +89,7 @@ describe('presenze: sincronizzazione e migrazione', () => {
   test('migrazione 5 → 6: raccolta presenze vuota', () => {
     const { presenze: _p, ...senza } = stato;
     const s = migra({ ...senza, schemaVersion: 5 });
-    expect(s.schemaVersion).toBe(6);
+    expect(s.schemaVersion).toBeGreaterThanOrEqual(6);
     expect(s.presenze).toEqual([]);
   });
 });

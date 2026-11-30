@@ -202,4 +202,13 @@ pubblicazione alla fine (autorizzata).
   solo in alto nel Calendario. #/gestionale/agenda e /settimana portano al Calendario (vista settimana). Tolta la
   vecchia griglia della Settimana (Matteo non la usa; test sostituito da «Calendario unico»). Contatore delle lezioni
   da confermare sulla voce Calendario. Test: 250 unitari, 19 E2E.
-Prossimo batch: B7 (archivio attività e giochi con tag).
+- B7 fatto: Attività e giochi. Schema v7 (`attivitaSvolte` {id 'al|classe|data|att', rimossa}, `tag` sulle attività).
+  attivita.js: TAG_INIZIALI, `tuttiITag`, `cercaAttivita` (testo senza accenti + tag), `collegaAttivita`,
+  `unisciPerData` (vince il più recente), eliminazione = record «eliminata» (si propaga). iPad: `attivitaLocali`,
+  `campoSalvaAttivita`/`campoEliminaAttivita`/`campoCollegaAttivita`; file voti v4 con attività e collegamenti;
+  pacchetto con i collegamenti. UI condivisa Mac/iPad in viste/attivita.js (`archivio` adattatore): elenco con
+  ricerca immediata e filtro tag, editor con tag a un tocco + tag nuovo, «Proposta nelle lezioni». Collegamento
+  dalla riga lezione (Oggi/Calendario, «Attività svolte…») e sull'iPad dal banner «Adesso».
+  Corretti: export iPad che rifiutava file con sole presenze/attività; `[hidden]` sovrascritto dal CSS.
+  Test: 254 unitari, 20 E2E.
+Prossimo batch: B8 (menu, ricerca rapida, percorso, nomi).

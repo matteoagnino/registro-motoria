@@ -1,10 +1,10 @@
 // Versionamento dello schema dati e migrazioni (migrate_n_to_n+1).
 import semeAttivita from '../../seed/attivita.json';
 
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 export const FORMATO_ARCHIVIO = 'registro-motoria-archivio';
 
-const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze'];
+const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze', 'attivitaSvolte'];
 
 /** v0 → v1: archivi precedenti senza schemaVersion; aggiunge le raccolte mancanti. */
 function migrate_0_to_1(s) {
@@ -69,7 +69,16 @@ function migrate_5_to_6(s) {
   return { ...s, schemaVersion: 6, presenze: Array.isArray(s.presenze) ? s.presenze : [] };
 }
 
-export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5, 5: migrate_5_to_6 };
+/** v6 → v7: tag delle attività e attività proposte nelle lezioni ({classe, data, attivitaId}). */
+function migrate_6_to_7(s) {
+  return {
+    ...s, schemaVersion: 7,
+    attivita: (s.attivita ?? []).map((a) => ({ tag: [], ...a })),
+    attivitaSvolte: Array.isArray(s.attivitaSvolte) ? s.attivitaSvolte : []
+  };
+}
+
+export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5, 5: migrate_5_to_6, 6: migrate_6_to_7 };
 
 export function migra(stato) {
   let s = { ...stato };

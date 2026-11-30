@@ -232,7 +232,7 @@ test('Agenda: segno la mia assenza su una lezione e la programmazione si aggiorn
   await expect(page.locator('tr', { hasText: 'Q1-G03' }).first()).toContainText('02/11/2026');
 });
 
-test('Schede e disegni: consulto la scheda, creo un\'attività, disegno e allego un documento', async ({ page }) => {
+test('Attività e giochi: consulto la scheda, creo un\'attività con i tag, disegno, allego un documento, cerco e collego a una lezione', async ({ page }) => {
   const esterne = sorvegliaRete(page);
   await apri(page, '#/gestionale/attivita');
   await expect(page.locator('.tessera-attivita')).toHaveCount(5);
@@ -256,8 +256,13 @@ test('Schede e disegni: consulto la scheda, creo un\'attività, disegno e allego
   const dialogo = page.getByRole('dialog');
   await dialogo.getByLabel('Nome').fill('Percorso Prova');
   await dialogo.getByLabel('Tipo').selectOption('percorso');
-  await dialogo.getByRole('button', { name: 'Salva' }).click();
+  await dialogo.getByRole('group', { name: 'Tag' }).getByRole('button', { name: 'equilibrio' }).click();
+  await dialogo.getByLabel('Nuovo tag').fill('Velocità');
+  await dialogo.getByRole('button', { name: 'Aggiungi tag' }).click();
+  await expect(dialogo.getByRole('group', { name: 'Tag' }).getByRole('button', { name: '✓ Velocità' })).toHaveAttribute('aria-pressed', 'true');
+  await dialogo.getByRole('button', { name: 'Salva la scheda' }).click();
   await expect(page.getByRole('heading', { name: 'Percorso Prova' })).toBeVisible();
+  await expect(page.locator('.tag-attivita')).toContainText('# Velocità');
   await page.getByRole('button', { name: 'Modifica il disegno' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cono' }).click();
   const tela = page.locator('.editor-tela svg');
@@ -281,6 +286,27 @@ test('Schede e disegni: consulto la scheda, creo un\'attività, disegno e allego
   await page.reload();
   await expect(page.getByRole('link', { name: 'scheda-prova.pdf' })).toBeVisible();
   await expect(page.locator('.tavola svg [data-tipo="cono"]')).toHaveCount(1);
+
+  // Ricerca per testo e filtro per tag; il nuovo tag è ora tra quelli da scegliere
+  await apri(page, '#/gestionale/attivita');
+  await page.getByLabel('Cerca attività').fill('percorso prova');
+  await expect(page.locator('.tessera-attivita:visible')).toHaveCount(1);
+  await page.getByLabel('Cerca attività').fill('');
+  await page.getByRole('navigation', { name: 'Filtra per tag' }).getByRole('link', { name: '# Velocità' }).click();
+  await expect(page.locator('.tessera-attivita')).toHaveCount(1);
+  await expect(page.locator('.tessera-attivita')).toContainText('Percorso Prova');
+
+  // Collegata a una lezione da Oggi: compare nella scheda dell'attività
+  await page.clock.setFixedTime(new Date('2026-11-02T09:15:00'));
+  await apri(page, '#/gestionale/oggi');
+  await page.getByRole('button', { name: 'Attività 5AM 2026-11-02' }).click();
+  const scelta = page.getByRole('dialog', { name: /Attività proposte · 5AM/ });
+  await scelta.getByLabel('Percorso Prova').check();
+  await scelta.getByRole('button', { name: 'Salva le attività della lezione' }).click();
+  await expect(page.getByRole('button', { name: 'Attività 5AM 2026-11-02' })).toHaveText('Attività: 1');
+  await apri(page, '#/gestionale/attivita');
+  await page.locator('.tessera-attivita', { hasText: 'Percorso Prova' }).click();
+  await expect(page.locator('.proposta-in')).toContainText('02/11 5AM');
   expect(esterne).toEqual([]);
 });
 

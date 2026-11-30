@@ -17,7 +17,7 @@ export const VISTE_GESTIONALE = [
   ['argo', 'Argo'],
   ['rubriche', 'Rubriche'],
   ['giochi', 'Giochi'],
-  ['attivita', 'Schede e disegni'],
+  ['attivita', 'Attività e giochi'],
   ['scambio', 'Import/Export'],
   ['impostazioni', 'Impostazioni'],
   ['guida', 'Guida']

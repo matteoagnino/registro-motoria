@@ -8,6 +8,8 @@ import { etichettaTipo } from './comuni.js';
 import { settimanaIniziale } from './settimana.js';
 import { effettoSalto } from './nonSvolte.js';
 import { bottonePresenze } from './presenze.js';
+import { apriAttivitaLezione } from './attivita.js';
+import { attivitaDellaLezione } from '../../attivita/attivita.js';
 
 const ASSENZE = ['docente', 'classe', 'entrambi'];
 
@@ -78,6 +80,8 @@ export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
           esito == null && (l.tipo === 'prova' || l.tipo === 'recupero') ? h('small.tenue.se-manca', `Se non si svolge: ${effettoSalto(l)}`) : null,
           h('div.azioni-lezione',
             bottonePresenze(ctx, l, oggi),
+            h('button', { type: 'button', onclick: () => apriAttivitaLezione(ctx, l), 'aria-label': `Attività ${l.classe} ${l.data}` },
+              attivitaDellaLezione(stato, l.classe, l.data).length ? `Attività: ${attivitaDellaLezione(stato, l.classe, l.data).length}` : 'Attività svolte…'),
             conRegistro && l.giornataId ? h('a.bottone.apri-registro', {
               href: `#/gestionale/registro?classe=${l.classe}&g=${l.giornataId}`
             }, `Apri il registro di ${l.classe}`) : null)],

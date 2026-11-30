@@ -220,3 +220,33 @@ test('Presenze: appello sull\'iPad (assente = AS, ritardo con orario) → file �
   await apri(page, '#/gestionale/verifica?classe=4BM');
   await expect(page.locator('tbody tr').nth(1)).not.toContainText('AS');
 });
+
+test('Attività sull\'iPad: creo un gioco con un tag, lo collego alla lezione e arriva al Mac', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-02T11:00:00'));
+  await aggiungiAlunni(page, '4BM');
+  await apri(page, '#/gestionale/scambio');
+  const pacchetto = await scarica(page, () => page.getByRole('button', { name: 'Crea pacchetto classe' }).click(), 'att.rmpack.json');
+  await apri(page, '#/campo/home');
+  await scegliFile(page, () => page.getByRole('button', { name: 'Importa pacchetto classe' }).click(), pacchetto);
+  await expect(page.getByRole('heading', { name: 'Scegli la classe' })).toBeVisible();
+  await apri(page, '#/campo/attivita');
+  await page.getByRole('button', { name: 'Nuova attività' }).click();
+  const dialogo = page.getByRole('dialog');
+  await dialogo.getByLabel('Nome').fill('Palla prigioniera di prova');
+  await dialogo.getByLabel('Tipo').selectOption('gioco');
+  await dialogo.getByRole('group', { name: 'Tag' }).getByRole('button', { name: 'giochi di squadra' }).click();
+  await dialogo.getByRole('button', { name: 'Salva la scheda' }).click();
+  await expect(page.getByRole('heading', { name: 'Palla prigioniera di prova' })).toBeVisible();
+  await apri(page, '#/campo/home');
+  await page.getByRole('link', { name: 'Attività svolte' }).click();
+  await page.getByLabel('Palla prigioniera di prova').check();
+  await page.getByRole('button', { name: 'Salva le attività della lezione' }).click();
+  await apri(page, '#/campo/esporta');
+  const voti = await scarica(page, () => page.getByRole('button', { name: 'Esporta e condividi (AirDrop)' }).click(), 'att.rmvoti.json');
+  await apri(page, '#/gestionale/scambio');
+  await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti);
+  await page.getByRole('button', { name: 'Importa', exact: true }).click();
+  await apri(page, '#/gestionale/attivita?tag=giochi di squadra');
+  await page.locator('.tessera-attivita', { hasText: 'Palla prigioniera di prova' }).click();
+  await expect(page.locator('.proposta-in')).toContainText('02/11 4BM');
+});
