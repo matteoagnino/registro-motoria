@@ -93,6 +93,7 @@ export function creaStatoIniziale(deviceId = 'gestionale') {
     progetti: progettiIniziali(),
     eventi: [],
     lezioniSvolte: [],
+    presenze: [],
     attivita: structuredClone(semeAttivita.attivita),
     registrazioni: [],
     rubricheProcesso: [],

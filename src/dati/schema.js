@@ -1,10 +1,10 @@
 // Versionamento dello schema dati e migrazioni (migrate_n_to_n+1).
 import semeAttivita from '../../seed/attivita.json';
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 export const FORMATO_ARCHIVIO = 'registro-motoria-archivio';
 
-const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita'];
+const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze'];
 
 /** v0 → v1: archivi precedenti senza schemaVersion; aggiunge le raccolte mancanti. */
 function migrate_0_to_1(s) {
@@ -64,7 +64,12 @@ function migrate_4_to_5(s) {
   return { ...s, schemaVersion: 5, attivita: s.attivita?.length ? s.attivita : structuredClone(semeAttivita.attivita) };
 }
 
-export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5 };
+/** v5 → v6: presenze delle lezioni (solo le eccezioni: assente, ritardo, uscita anticipata). */
+function migrate_5_to_6(s) {
+  return { ...s, schemaVersion: 6, presenze: Array.isArray(s.presenze) ? s.presenze : [] };
+}
+
+export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5, 5: migrate_5_to_6 };
 
 export function migra(stato) {
   let s = { ...stato };

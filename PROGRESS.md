@@ -172,4 +172,12 @@ pubblicazione alla fine (autorizzata).
   (main.js `classeAllApertura`) e a ogni ritorno su Oggi; esito con due bottoni (`controlliEsito` in agenda.js,
   «Non svolta» apre il perché); «← Oggi» nella barra alta. Collegamento attività ↔ lezione rimandato a B7.
   Test: 223 unitari (oggi.test.js), 17 E2E.
-Prossimo batch: B2 (presenze).
+- B2 fatto: presenze. Schema v6 (`presenze`: solo eccezioni A/R/U con orario, `updatedAt`; «presente» dopo
+  un'eccezione resta come record con stato null per la sincronizzazione). src/dati/presenze.js: `applicaAppello`
+  (AS automatico nel giorno della prova se l'alunno non ha voti né stato; tolto se l'assenza viene corretta),
+  `salvaAppello`/`segnaAppello` (lezione svolta con `appello: true` in lezioniSvolte), `unisciPresenze` (vince la più
+  recente). iPad: `campoAppello`, `appelli`; file voti v3 con presenze e appelli; pacchetto con presenze e appelli.
+  Sul Mac un appello non smentisce una lezione segnata «non svolta» sul Mac. UI: ui/appello.js (condiviso),
+  viste/presenze.js (finestra sul Mac, bottone nelle righe lezione), campo `#/campo/presenze/<classe>/<data>`
+  (dal banner «Adesso» e dalla classe; con prova → «Salva e apri il registro»). Test: 239 unitari, 17 E2E.
+Prossimo batch: B3 (prove in itinere).

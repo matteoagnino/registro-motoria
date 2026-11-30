@@ -179,3 +179,44 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
   expect(Number(await page.getByLabel('Super Gym 1').inputValue())).toBeGreaterThan(0.3);
   expect(esterne).toEqual([]);
 });
+
+test('Presenze: appello sull\'iPad (assente = AS, ritardo con orario) → file → Mac', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-02T11:00:00')); // 4BM in lezione 10:30–12:30, prova Q1-G03
+  await aggiungiAlunni(page, '4BM');
+  await apri(page, '#/gestionale/scambio');
+  const pacchetto = await scarica(page, () => page.getByRole('button', { name: 'Crea pacchetto classe' }).click(), 'pres.rmpack.json');
+  await apri(page, '#/campo/home');
+  await scegliFile(page, () => page.getByRole('button', { name: 'Importa pacchetto classe' }).click(), pacchetto);
+  await page.getByRole('link', { name: 'Fai l\'appello' }).click();
+  await expect(page.getByRole('heading', { name: '4BM · presenze' })).toBeVisible();
+  await expect(page.locator('.riepilogo-appello')).toHaveText('Presenti 3 su 3');
+  await page.getByRole('group', { name: 'Presenza 2' }).getByRole('button', { name: 'Assente' }).click();
+  await page.getByRole('group', { name: 'Presenza 3' }).getByRole('button', { name: 'Ritardo' }).click();
+  await page.getByLabel('Ingresso 3').fill('10:40');
+  await expect(page.locator('.riepilogo-appello')).toHaveText('Presenti 2 su 3 · assenti 1 · ritardi 1');
+  await page.getByRole('button', { name: 'Salva e apri il registro' }).click();
+  await expect(page.locator('.contatore')).toHaveText('Registrati 1/3 · mancano 2'); // l'assente conta come fatto
+  await expect(page.locator('#alunno-2').getByRole('button', { name: 'AS' })).toHaveAttribute('aria-pressed', 'true');
+  await apri(page, '#/campo/home');
+  await expect(page.getByRole('link', { name: 'Presenze: 1 assente · 1 ritardo' })).toBeVisible();
+
+  await apri(page, '#/campo/esporta');
+  const voti = await scarica(page, () => page.getByRole('button', { name: 'Esporta e condividi (AirDrop)' }).click(), 'pres.rmvoti.json');
+  await apri(page, '#/gestionale/scambio');
+  await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti);
+  await expect(page.getByRole('dialog')).toContainText('Presenze: 2 tra assenze, ritardi e uscite · 1 appelli');
+  await page.getByRole('button', { name: 'Importa', exact: true }).click();
+  await apri(page, '#/gestionale/oggi');
+  const bottone = page.getByRole('button', { name: 'Presenze 4BM 2026-11-02' });
+  await expect(bottone).toHaveText('Presenze: 1 assente · 1 ritardo');
+  await expect(page.getByRole('group', { name: 'Esito 4BM 2026-11-02' }).getByRole('button', { name: 'Svolta', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // sul Mac correggo: il n. 2 era presente → l'AS messo dall'appello si toglie
+  await bottone.click();
+  const finestra = page.getByRole('dialog', { name: /Presenze 4BM/ });
+  await expect(finestra.getByLabel('Ingresso 3')).toHaveValue('10:40');
+  await finestra.getByRole('group', { name: 'Presenza 2' }).getByRole('button', { name: 'Presente' }).click();
+  await finestra.getByRole('button', { name: 'Salva presenze' }).click();
+  await expect(bottone).toHaveText('Presenze: 1 ritardo');
+  await apri(page, '#/gestionale/verifica?classe=4BM');
+  await expect(page.locator('tbody tr').nth(1)).not.toContainText('AS');
+});

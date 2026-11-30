@@ -15,6 +15,9 @@ import { STATI_GIORNATA, DURATE_INFORTUNIO, descriviInfortunio } from '../../dat
 import { vistaCronometro } from './cronometro.js';
 import { vistaSincro, chiudiSincro } from './sincro.js';
 import { vistaAttivitaCampo } from './attivita.js';
+import { elencoAppello } from '../appello.js';
+import { campoAppello, appelloFattoCampo } from '../../dati/campo.js';
+import { presenzeLezione, riassuntoPresenze } from '../../dati/presenze.js';
 import { evidenzia, evidenziaOvunque, vaiAllaScheda, seguiScorrimento, avanzaDopo, appenaCompletata, schedaFatta, pausaTraccia } from './alunnoAttivo.js';
 
 const LIVELLI = [10, 9, 8, 7, 6, 5];
@@ -39,6 +42,7 @@ export function vistaCampo(ctx, rotta) {
   else if (rotta.vista === 'classe') corpo = sceltaGiornata(ctx, classe);
   else if (rotta.vista === 'registra') corpo = registra(ctx, classe, giornataId);
   else if (rotta.vista === 'esporta') corpo = esporta(ctx);
+  else if (rotta.vista === 'presenze') corpo = presenze(ctx, classe, rotta.resto[1]);
   else if (rotta.vista === 'attivita') corpo = vistaAttivitaCampo(ctx, classe, testa, indietro);
   else if (rotta.vista === 'giochi') corpo = vistaCronometro(ctx, classe, rotta.resto[1], rotta.resto[2], testa, indietro) ?? home(ctx);
   else corpo = home(ctx);
@@ -141,7 +145,33 @@ function bannerAdesso(c, oggi) {
     h('div', h('div.tenue', l.adesso ? 'Adesso' : 'Prossima lezione'), h('strong', `${l.classe} · ${l.inizio}–${l.fine} · ${tipo}`),
       rec.length ? h('div', 'Da recuperare: ', rec.map((x) => `n. ${x.alunno.numero} (${x.giornataId})`).join(', ')) : null),
     h('span.spazio'),
+    h(`a.bottone.grande${appelloFattoCampo(c, l.classe, oggi) ? '' : '.primario'}`, { href: `#/campo/presenze/${l.classe}/${oggi}` },
+      appelloFattoCampo(c, l.classe, oggi) ? `Presenze: ${riassuntoPresenze(presenzeLezione(c, l.classe, oggi))}` : 'Fai l\'appello'),
     gId ? h('a.bottone.grande.primario', { href: `#/campo/registra/${l.classe}/${gId}` }, 'Apri registro') : h('a.bottone.grande', { href: `#/campo/classe/${l.classe}` }, 'Apri classe'));
+}
+
+/** Appello della lezione sull'iPad: tutti presenti, si toccano solo assenti, ritardi e uscite. */
+function presenze(ctx, codice, data) {
+  const c = ctx.campoStore.get();
+  const cl = c.pacchetto.classi.find((x) => x.codice === codice);
+  if (!cl || !/^\d{4}-\d{2}-\d{2}$/.test(data || '')) return home(ctx);
+  const alunni = c.pacchetto.alunni.filter((a) => a.classe === codice && a.stato !== 'Ritirato').sort((a, b) => a.numero - b.numero);
+  const lezione = (cl.calendario ?? []).find((l) => l.data === data);
+  const g = lezione?.giornataId ? cl.giornate.find((x) => x.id === lezione.giornataId) : null;
+  const prova = g?.sottoObiettivi.length ? { id: g.id, sottoObiettivi: g.sottoObiettivi } : null;
+  const fatto = appelloFattoCampo(c, codice, data);
+  return h('div',
+    testa(`${codice} · presenze`, `${formatta(data, true)}${lezione ? ` · ${lezione.inizio}–${lezione.fine}` : ''}${fatto ? ' · appello già fatto' : ''}`,
+      indietro('#/campo/home', 'Classi')),
+    h('div.campo-corpo', h('div.scheda', elencoAppello({
+      alunni, iniziali: presenzeLezione(c, codice, data), conProva: Boolean(prova),
+      testoSalva: prova ? 'Salva e apri il registro' : 'Salva presenze',
+      onSalva: (voci) => {
+        ctx.campoStore.aggiorna((s) => campoAppello(s, { classe: codice, data, voci, giornata: prova }));
+        avviso(`${codice}: presenze salvate, lezione svolta`);
+        if (prova) vai('campo', `registra/${codice}/${prova.id}`); else vai('campo', 'home');
+      }
+    }))));
 }
 
 /** Percentuale di alunni registrati (o assenti/esonerati) in una giornata. */
@@ -167,6 +197,7 @@ function sceltaGiornata(ctx, codice) {
   const rec = recuperiInSospeso(c, codice);
   return h('div',
     testa(`${cl.codice} · scegli la giornata`, 'La giornata più vicina a oggi è evidenziata', indietro('#/campo/home', 'Classi'),
+      h('a.bottone.grande', { href: `#/campo/presenze/${cl.codice}/${oggiISO()}` }, 'Presenze di oggi'),
       h('a.bottone.grande', { href: '#/campo/attivita' }, 'Schede e disegni'),
       h('a.bottone.grande', { href: `#/campo/giochi/${cl.codice}/supergym/1` }, 'Giochi: cronometro')),
     classiRapide(c, cl.codice),

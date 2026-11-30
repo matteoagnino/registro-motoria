@@ -7,6 +7,7 @@ import { lunediDi, aggiungiGiorni, oggiISO, formatta } from '../../pianificazion
 import { intestazione, etichettaTipo } from './comuni.js';
 import { settimanaIniziale } from './settimana.js';
 import { apriLezioniNonSvolte, effettoSalto } from './nonSvolte.js';
+import { bottonePresenze } from './presenze.js';
 
 const ASSENZE = ['docente', 'classe', 'entrambi'];
 
@@ -77,9 +78,11 @@ export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
         : [etichettaTipo(l.tipo), l.giornataId ? h('strong', ` ${l.giornataId}`) : null, l.recuperoDi ? ` recupero di ${l.recuperoDi}` : '',
           l.giochi ? h('span.badge-giochi', 'Giochi') : null,
           esito == null && (l.tipo === 'prova' || l.tipo === 'recupero') ? h('small.tenue.se-manca', `Se non si svolge: ${effettoSalto(l)}`) : null,
-          conRegistro && l.giornataId ? h('a.bottone.apri-registro', {
-            href: `#/gestionale/registro?classe=${l.classe}&g=${l.giornataId}`
-          }, `Apri il registro di ${l.classe}`) : null],
+          h('div.azioni-lezione',
+            bottonePresenze(ctx, l, oggi),
+            conRegistro && l.giornataId ? h('a.bottone.apri-registro', {
+              href: `#/gestionale/registro?classe=${l.classe}&g=${l.giornataId}`
+            }, `Apri il registro di ${l.classe}`) : null)],
       assente && evento ? h('input.motivo', {
         value: evento.motivo, 'aria-label': `Motivo ${l.classe} ${l.data}`, 'data-focus': `motivo-${l.classe}-${l.data}`,
         onchange: (e) => agg((s) => A.impostaEsitoLezione(s, { classe: l.classe, data: l.data, esito: evento.chi ?? 'classe', motivo: e.target.value }))

@@ -635,3 +635,21 @@ body[data-modo="campo"] .banner-aggiorna { bottom: 108px; }
 .lezioni-agenda .esiti button.esito-non-svolta.attivo { background: var(--rosso); color: #fff; }
 .fascia-oggi .lezioni-agenda .ora { display: none; }
 .fascia-oggi .lezioni-agenda li { grid-template-columns: 140px 1fr auto; }
+
+/* Appello (Mac e iPad) */
+.azioni-lezione { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.azioni-lezione .apri-registro { margin-left: 0; }
+.lista-appello { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.riga-appello { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 8px 4px; }
+.riga-appello .numero { font-variant-numeric: tabular-nums; color: var(--sec); text-align: right; }
+.riga-appello .ora-appello { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.riga-appello .ora-appello input { font-size: 16px; min-height: 44px; }
+.riga-appello.stato-A .nome { color: var(--rosso); }
+.riga-appello .stato-presenza { font-weight: 600; }
+.scelte-appello { display: inline-flex; gap: 4px; background: var(--fill); border-radius: 10px; padding: 3px; }
+.scelte-appello button { min-height: 44px; padding: 0 12px; border-radius: 7px; background: transparent; font-weight: 600; }
+.scelte-appello button.attivo.p-presente { background: var(--l9); color: #fff; }
+.scelte-appello button.attivo.p-A { background: var(--rosso); color: #fff; }
+.scelte-appello button.attivo.p-R, .scelte-appello button.attivo.p-U { background: var(--l7); color: #000; }
+.riepilogo-appello { font-weight: 600; }
+.barra-appello { display: flex; justify-content: flex-end; margin-top: 16px; }

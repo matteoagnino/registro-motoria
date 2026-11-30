@@ -2,6 +2,8 @@
 import { pianificaTutte } from '../pianificazione/planner.js';
 import { STATI_GIORNATA, validaInfortunio } from './infortunio.js';
 import { aggiornaRisultato, impostaIndividuale, trovaRisultato, PROVE_TEMPO } from '../giochi/giochi.js';
+import { unisciPresenze, validaPresenzeFile, segnaAppello } from './presenze.js';
+import { esitoLezione } from './azioni.js';
 
 export const FORMATO_PACCHETTO = 'registro-motoria-pacchetto';
 export const FORMATO_VOTI = 'registro-motoria-voti';
@@ -34,6 +36,8 @@ export function creaPacchetto(stato, codiciClassi, ora = new Date()) {
     scala: stato.impostazioni.scala,
     codiciStato: stato.didattica.codiciStato,
     registrazioni: stato.registrazioni.filter((r) => ids.has(r.alunnoId)),
+    presenze: (stato.presenze ?? []).filter((p) => ids.has(p.alunnoId)),
+    appelli: (stato.lezioniSvolte ?? []).filter((x) => x.appello && codiciClassi.includes(x.classe)).map(({ classe, data }) => ({ classe, data })),
     attivita: stato.attivita,
     giochi: {
       anno: stato.anno.id,
@@ -65,8 +69,8 @@ export function leggiPacchetto(testo) {
   return p;
 }
 
-export function creaFileVoti({ registrazioni, tempi = [], deviceId, ora = new Date() }) {
-  return { formato: FORMATO_VOTI, versione: 2, creatoIl: ora.toISOString(), deviceId, registrazioni, tempi };
+export function creaFileVoti({ registrazioni, tempi = [], presenze = [], appelli = [], deviceId, ora = new Date() }) {
+  return { formato: FORMATO_VOTI, versione: 3, creatoIl: ora.toISOString(), deviceId, registrazioni, tempi, presenze, appelli };
 }
 
 export function leggiFileVoti(testo) {
@@ -87,7 +91,9 @@ export function leggiFileVoti(testo) {
     if (!t.alunnoId || !t.anno || !t.classe || !PROVE_TEMPO.includes(t.prova) || ![1, 2].includes(t.rilevazione)) throw new Error('File voti danneggiato: tempo dei Giochi incompleto.');
     if (t.tempo != null && !(Number.isFinite(t.tempo) && t.tempo > 0)) throw new Error('File voti danneggiato: tempo non valido.');
   }
-  return { ...f, tempi: f.tempi ?? [] };
+  validaPresenzeFile(f.presenze);
+  for (const x of f.appelli ?? []) if (!x.classe || !/^\d{4}-\d{2}-\d{2}$/.test(x.data || '')) throw new Error('File voti danneggiato: appello incompleto.');
+  return { ...f, tempi: f.tempi ?? [], presenze: f.presenze ?? [], appelli: f.appelli ?? [] };
 }
 
 const stessoContenuto = (a, b) => CONTENUTO.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
@@ -102,7 +108,11 @@ export function analizzaImport(stato, fileVoti) {
   const perId = new Map(stato.registrazioni.map((r) => [r.id, r]));
   const perChiave = new Map(stato.registrazioni.map((r) => [chiave(r), r]));
   const alunni = new Set(stato.alunni.map((a) => a.id));
-  const esito = { nuove: [], uguali: [], modifiche: [], sconosciute: [], tempi: analizzaTempi(stato, fileVoti.tempi ?? [], alunni) };
+  const esito = {
+    nuove: [], uguali: [], modifiche: [], sconosciute: [], tempi: analizzaTempi(stato, fileVoti.tempi ?? [], alunni),
+    presenze: (fileVoti.presenze ?? []).filter((p) => alunni.has(p.alunnoId)),
+    appelli: (fileVoti.appelli ?? []).filter((x) => stato.classi.some((c) => c.codice === x.classe))
+  };
   for (const r of fileVoti.registrazioni) {
     if (!alunni.has(r.alunnoId)) {
       esito.sconosciute.push(r);
@@ -149,7 +159,23 @@ export function applicaImport(stato, analisi, idModificheAccettate = []) {
   const aggiornate = stato.registrazioni.map((r) => (daSostituire.has(r.id) ? pulisci(daSostituire.get(r.id)) : r));
   const aggiunte = analisi.nuove.filter((r) => !r.sostituisce).map(pulisci);
   const tempi = [...(analisi.tempi?.nuovi ?? []), ...(analisi.tempi?.modifiche ?? []).filter((m) => accettate.has(m.dopo.id)).map((m) => m.dopo)];
-  return applicaTempi({ ...stato, registrazioni: [...aggiornate, ...aggiunte] }, tempi);
+  return applicaPresenze(applicaTempi({ ...stato, registrazioni: [...aggiornate, ...aggiunte] }, tempi), analisi);
+}
+
+/**
+ * Presenze e appelli arrivati dall'iPad: per le presenze vince la più recente; un appello rende la lezione svolta,
+ * tranne quando sul Mac è segnata «non svolta» (si lascia la scelta fatta sul Mac).
+ */
+function applicaPresenze(stato, analisi) {
+  const { presenze } = unisciPresenze(stato.presenze, analisi.presenze ?? []);
+  return (analisi.appelli ?? []).reduce((s, x) => (['svolta', null].includes(esitoLezione(s, x.classe, x.data)) ? segnaAppello(s, x.classe, x.data) : s),
+    { ...stato, presenze });
+}
+
+/** Quante presenze e appelli dell'iPad cambiano qualcosa sul Mac. */
+function contaPresenze(stato, analisi) {
+  return unisciPresenze(stato.presenze, analisi.presenze ?? []).nuove
+    + (analisi.appelli ?? []).filter((x) => !(stato.lezioniSvolte ?? []).some((l) => l.classe === x.classe && l.data === x.data && l.appello)).length;
 }
 
 /**
@@ -158,7 +184,7 @@ export function applicaImport(stato, analisi, idModificheAccettate = []) {
  */
 export function importaAutomatico(stato, fileVoti) {
   const analisi = analizzaImport(stato, fileVoti);
-  const nuove = analisi.nuove.length + analisi.tempi.nuovi.length;
+  const nuove = analisi.nuove.length + analisi.tempi.nuovi.length + contaPresenze(stato, analisi);
   return {
     stato: nuove ? applicaImport(stato, analisi, []) : stato,
     nuove,
