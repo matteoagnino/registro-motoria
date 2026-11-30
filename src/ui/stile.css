@@ -40,7 +40,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --win: #1e1e20; --content: #1c1c1e; --alt: #232326; --elev: #2c2c2e;
     --side: rgba(44, 44, 48, .7); --bar: rgba(30, 30, 32, .74); --side-solida: #2a2a2d; --bar-solida: #1e1e20;
     --label: #f5f5f7; --sec: #98989d; --ter: #7c7c80; --sep: rgba(84, 84, 88, .6); --sep2: rgba(84, 84, 88, .3);

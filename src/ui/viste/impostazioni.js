@@ -1,10 +1,11 @@
 // Impostazioni: parametri, soglie, calendario, obiettivi di scheda, sotto-obiettivi, indicatori e descrittori.
+import { scegliAspetto, temaScelto, sfondoScelto, TEMI, SFONDI } from '../aspetto.js';
 import { h, select, campo, prova } from '../dom.js';
 import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
 import { intestazione, GIUDIZI, classeNucleo } from './comuni.js';
 
-const SEZIONI = [['parametri', 'Calcolo e pesi'], ['calendario', 'Calendario'], ['scheda', 'Obiettivi di scheda'], ['sotto', 'Sotto-obiettivi e rubriche'], ['giochi', 'Prove Giochi']];
+const SEZIONI = [['parametri', 'Calcolo e pesi'], ['calendario', 'Calendario'], ['scheda', 'Obiettivi di scheda'], ['sotto', 'Sotto-obiettivi e rubriche'], ['giochi', 'Prove Giochi'], ['aspetto', 'Aspetto']];
 const NUM = (v) => Number(String(v).replace(',', '.'));
 
 export function vistaImpostazioni(ctx, { params }) {
@@ -14,7 +15,7 @@ export function vistaImpostazioni(ctx, { params }) {
     h('div.barra', { role: 'tablist' }, SEZIONI.map(([id, nome]) => h(`button${id === sez ? '.primario' : ''}`, {
       role: 'tab', 'aria-selected': String(id === sez), onclick: () => conParametri({ sez: id })
     }, nome))),
-    { parametri, calendario, scheda, sotto, giochi }[sez](ctx, params));
+    { parametri, calendario, scheda, sotto, giochi, aspetto }[sez](ctx, params));
 }
 
 function agg(ctx, fn, msg = 'Salvato') {
@@ -139,4 +140,18 @@ function giochi(ctx) {
           h('td', p.stazione), h('td', p.errore),
           h('td', h('input', { type: 'number', value: p.secondi, style: { width: '5rem' }, onchange: (e) => aggPen(i, { secondi: NUM(e.target.value) }) })))))),
       h('p.tenue', 'Le modifiche valgono per i calcoli successivi e vengono salvate automaticamente.')));
+}
+
+/** Aspetto di questo dispositivo: tema e sfondo (preferenze di chi guarda, fuori dall'archivio). */
+function aspetto(ctx) {
+  const scelta = (nome, voci, attuale, chiave) => h('div.segmenti', { role: 'group', 'aria-label': nome },
+    voci.map(([k, testo]) => h(`button${k === attuale ? '.attivo' : ''}`, {
+      type: 'button', 'aria-pressed': String(k === attuale), onclick: () => { scegliAspetto({ [chiave]: k }); ctx.ridisegna(); }
+    }, testo)));
+  return h('div.griglia-2',
+    h('div.scheda', h('h2', 'Tema'), scelta('Tema', TEMI, temaScelto(), 'tema'),
+      h('p.tenue', '«Come il sistema» segue il Mac o l\'iPad (chiaro di giorno, scuro di sera se impostato).')),
+    h('div.scheda', h('h2', 'Sfondo'), scelta('Sfondo', SFONDI, sfondoScelto(), 'sfondo'),
+      h('div.anteprima-sfondi', h('span.anteprima-sfondo.cielo', { title: 'Cielo' }), h('span.anteprima-sfondo.parquet', { title: 'Parquet' })),
+      h('p.tenue', 'Cielo: blu notte, azzurro e acqua. Parquet: miele, sabbia e avorio, come il pavimento della palestra. I colori dei nuclei e dei livelli non cambiano.')));
 }

@@ -72,7 +72,10 @@ export function avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio }) {
       }
       document.body.dataset.modo = 'gestionale';
       const vista = viste[r.vista] ? r.vista : 'oggi';
-      radice.append(layoutGestionale(ctx, vista, () => viste[vista](ctx, r)));
+      // gli elementi entrano in cascata solo quando si cambia pagina, non a ogni aggiornamento dei dati
+      const nuovaPagina = ctx.ultimaPagina !== vista;
+      ctx.ultimaPagina = vista;
+      radice.append(layoutGestionale(ctx, vista, () => viste[vista](ctx, r), nuovaPagina));
     });
   };
   window.addEventListener('hashchange', render);
@@ -131,7 +134,7 @@ function impostaSidebar(nascosta, ctx) {
   ctx.ridisegna();
 }
 
-function layoutGestionale(ctx, vista, contenuto) {
+function layoutGestionale(ctx, vista, contenuto, nuovaPagina = false) {
   let corpo;
   try {
     corpo = contenuto();
@@ -161,7 +164,7 @@ function layoutGestionale(ctx, vista, contenuto) {
         percorso(ctx, stato, vista),
         h('div.spazio'),
         h('div.salvataggio', { role: 'status', title: ctx.descriviSalvataggio?.() ?? '' }, h('span.punto'), h('span.salvataggio-testo', ctx.descriviSalvataggio?.() ?? ''))),
-      h('main.contenuto', { id: 'contenuto' }, corpo)));
+      h(`main.contenuto${nuovaPagina ? '.entra' : ''}`, { id: 'contenuto' }, corpo)));
 }
 
 function vocemenu(ctx, stato, x, vista) {

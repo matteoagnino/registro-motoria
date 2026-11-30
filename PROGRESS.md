@@ -222,4 +222,12 @@ pubblicazione alla fine (autorizzata).
   con i passi in ordine (Fai l'appello → Registra i voti → Attività svolte → Cronometro → Tutte le prove), «✓» sui passi
   fatti, recuperi in sospeso; poi tutte le classi. In alto «Attività e giochi» e «Sincronizza (n)» (evidenziato se c'è
   qualcosa da mandare al Mac). Flusso di registrazione voti invariato. Test: 257 unitari, 21 E2E.
-Prossimo batch: B10 (design).
+- B10 fatto: design (src/ui/design.css caricato dopo stile.css; src/ui/aspetto.js). Caratteri inclusi da npm
+  (@fontsource/geist-sans e barlow-condensed, solo latin, nessuna rete). Profilo Minimal grain: 3 macchie tenui +
+  grana SVG, sfondo «Cielo» (predefinito) o «Parquet», tema automatico/chiaro/scuro in Impostazioni → Aspetto
+  (preferenza del dispositivo, `data-theme`/`data-sfondo` su <html>, fuori dall'archivio). Vetro su menu, barre,
+  finestre e avvisi con ripiego opaco. Raggi 4 px, schede piatte senza bordo né ombra, niente pillole/occhielli/
+  briciole/maiuscolo nei sottotitoli; corpo 16 px, tabelle 14 px; movimento: cascata solo al cambio pagina,
+  scala 0,97, finestre da 0,95, `prefers-reduced-motion`. Scelta: dove la skill e Venaria divergono (raggi 20 px
+  di Venaria) vale la skill (2–4 px). Test contrasti: tests/unit/contrasto.test.js (16 casi). 275 unitari, 21 E2E.
+Prossimo batch: B11 (chiusura: guida, manuale, changelog, pubblicazione).

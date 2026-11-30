@@ -1,5 +1,15 @@
 // Avvio: carica lo stato da IndexedDB (o dai seed al primo avvio) e monta l'interfaccia.
+import '@fontsource/geist-sans/latin-400.css';
+import '@fontsource/geist-sans/latin-500.css';
+import '@fontsource/geist-sans/latin-600.css';
+import '@fontsource/geist-sans/latin-700.css';
+import '@fontsource/barlow-condensed/latin-600.css';
+import '@fontsource/barlow-condensed/latin-700.css';
 import './ui/stile.css';
+import './ui/design.css';
+import { applicaAspetto } from './ui/aspetto.js';
+
+applicaAspetto();
 import { apriPersistenza, apriDocumenti } from './dati/persistenza.js';
 import { creaStore } from './dati/store.js';
 import { creaStatoIniziale } from './dati/seed.js';
