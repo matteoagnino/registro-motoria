@@ -52,7 +52,8 @@ function preservaFocus(radice, render) {
   if (chiave) radice.querySelector(`[data-focus="${CSS.escape(chiave)}"]`)?.focus();
 }
 
-export function avviaApp(radice, ctx, { viste, vistaCampo, home }) {
+export function avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio }) {
+  allAvvio?.(ctx);
   const render = () => {
     const r = leggiRotta();
     preservaFocus(radice, () => {
@@ -138,6 +139,7 @@ function layoutGestionale(ctx, vista, contenuto) {
           onclick: () => impostaSidebar(!nascosta, ctx), title: nascosta ? 'Mostra la barra laterale' : 'Nascondi la barra laterale',
           'aria-label': nascosta ? 'Mostra la barra laterale' : 'Nascondi la barra laterale', 'aria-expanded': String(!nascosta)
         }, icona('sidebar')),
+        vista !== 'oggi' ? h('a.bottone.torna-oggi', { href: '#/gestionale/oggi', 'aria-label': 'Torna a Oggi' }, icona('indietro'), 'Oggi') : null,
         h('div.toolbar-titolo', NOMI_VISTE[vista]),
         h('div.spazio'),
         h('div.salvataggio', { role: 'status', title: ctx.descriviSalvataggio?.() ?? '' }, h('span.punto'), h('span.salvataggio-testo', ctx.descriviSalvataggio?.() ?? ''))),

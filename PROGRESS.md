@@ -167,4 +167,9 @@ pubblicazione alla fine (autorizzata).
   lancia `change` → salvataggio → ridisegno → calendario chiuso. Nuovo `sceltaData` (ui/dom.js): prossime 3
   lezioni della classe a un tocco + «Altro giorno…» con conferma esplicita; usato anche per le date
   dell'infortunio sull'iPad. Test e2e campo esteso.
-Prossimo batch: B1.
+- B1 fatto: Oggi con orario a fasce (src/dati/oggi.js `fasceDelGiorno`, pausa pranzo sempre presente,
+  `impostazioni.pausaPranzo` opzionale, predefinita 12:30–14:30), classe in uso automatica (`lezioneInUso`) all'apertura
+  (main.js `classeAllApertura`) e a ogni ritorno su Oggi; esito con due bottoni (`controlliEsito` in agenda.js,
+  «Non svolta» apre il perché); «← Oggi» nella barra alta. Collegamento attività ↔ lezione rimandato a B7.
+  Test: 223 unitari (oggi.test.js), 17 E2E.
+Prossimo batch: B2 (presenze).

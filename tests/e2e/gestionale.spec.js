@@ -214,16 +214,19 @@ test('Agenda: segno la mia assenza su una lezione e la programmazione si aggiorn
   await page.clock.setFixedTime(new Date('2026-10-28T10:00:00')); // la lezione del 02/11 deve restare futura
   await apri(page, '#/gestionale/agenda?settimana=2026-11-02');
   const esiti = page.getByRole('group', { name: 'Esito 4BM 2026-11-02' });
-  await expect(esiti.getByRole('button', { name: 'Svolta' })).toBeDisabled(); // lezione futura
-  await esiti.getByRole('button', { name: 'Assente io' }).click();
-  await expect(esiti.getByRole('button', { name: 'Assente io' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(esiti.getByRole('button', { name: 'Svolta', exact: true })).toBeDisabled(); // lezione futura
+  await esiti.getByRole('button', { name: 'Non svolta' }).click();
+  const perche = page.getByRole('group', { name: 'Perché non svolta 4BM 2026-11-02' });
+  await perche.getByRole('button', { name: 'Assente io' }).click();
+  await expect(perche.getByRole('button', { name: 'Assente io' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(esiti.getByRole('button', { name: 'Non svolta' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Motivo 4BM 2026-11-02')).toHaveValue('Assenza docente');
   await apri(page, '#/gestionale/calendario?classe=4BM');
   await expect(page.locator('tr', { hasText: 'lunedì 02/11/2026' })).toContainText('Assenza docente');
   await expect(page.locator('tr', { hasText: 'Q1-G03' }).first()).toContainText('09/11/2026');
   // un secondo tocco sullo stesso esito lo toglie
   await apri(page, '#/gestionale/agenda?settimana=2026-11-02');
-  await page.getByRole('group', { name: 'Esito 4BM 2026-11-02' }).getByRole('button', { name: 'Assente io' }).click();
+  await page.getByRole('group', { name: 'Perché non svolta 4BM 2026-11-02' }).getByRole('button', { name: 'Assente io' }).click();
   await apri(page, '#/gestionale/calendario?classe=4BM');
   await expect(page.locator('tr', { hasText: 'Q1-G03' }).first()).toContainText('02/11/2026');
 });
@@ -288,16 +291,51 @@ test('Classe ricordata: scelta nel Registro, resta scelta in Riepilogo e Calenda
   await expect(page.getByRole('heading', { name: 'Lezioni di 5AM' })).toBeVisible();
 });
 
-test('Oggi: lezioni del giorno, collegamento al registro e lezioni passate da confermare', async ({ page }) => {
-  await page.clock.setFixedTime(new Date('2026-11-04T10:00:00'));
+test('Oggi: orario con pausa pranzo, classe in uso automatica, esito con due bottoni', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-02T09:15:00')); // lunedì, 5AM in lezione 08:30–10:30
   await apri(page, '#/gestionale');
-  await expect(page.getByRole('heading', { name: /^Oggi, mercoledì 04\/11\/2026/ })).toBeVisible();
-  const lezioni = page.getByRole('region', { name: 'Lezioni di oggi' });
-  await expect(lezioni.locator('li').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Oggi, lunedì 02\/11\/2026/ })).toBeVisible();
+  // classe in uso: quella in lezione adesso
+  const classe = page.getByRole('region', { name: 'Classe in uso' });
+  await expect(classe.getByRole('heading', { name: 'Classe 5AM' })).toBeVisible();
+  await expect(classe).toContainText('in lezione adesso, fino alle 10:30');
+  // orario a fasce con la pausa pranzo
+  const orario = page.getByRole('region', { name: 'Orario di oggi' });
+  await expect(orario.locator('.fascia-oggi')).toHaveCount(4);
+  await expect(orario.locator('[data-fascia="12:30–14:30"]')).toContainText('Pausa pranzo');
+  await expect(orario.locator('.fascia-oggi.adesso')).toContainText('5AM');
+  // due bottoni: Non svolta apre il perché
+  const esiti = page.getByRole('group', { name: 'Esito 4BM 2026-11-02' });
+  await expect(esiti.getByRole('button')).toHaveCount(2);
+  await esiti.getByRole('button', { name: 'Non svolta' }).click();
+  const perche = page.getByRole('group', { name: 'Perché non svolta 4BM 2026-11-02' });
+  await perche.getByRole('button', { name: 'Entrambi' }).click();
+  await expect(esiti.getByRole('button', { name: 'Non svolta' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Motivo 4BM 2026-11-02')).toHaveValue('Assenti docente e classe');
+  await esiti.getByRole('button', { name: 'Non svolta' }).click(); // un secondo tocco toglie
+  await expect(perche).toHaveCount(0);
+  // le lezioni passate si confermano in un colpo
   const daConfermare = page.getByRole('region', { name: 'Lezioni passate da confermare' });
-  await expect(daConfermare).toBeVisible();
   await daConfermare.getByRole('button', { name: 'Conferma tutte come svolte' }).click();
   await expect(daConfermare).toBeHidden();
-  await lezioni.getByRole('link', { name: /Apri il registro di/ }).first().click();
-  await expect(page).toHaveURL(/#\/gestionale\/registro\?classe=.+&g=Q1-G03/);
+  // dalla classe in uso al registro e ritorno a Oggi
+  await classe.getByRole('link', { name: 'Riepilogo e giudizi' }).click();
+  await expect(page.getByRole('button', { name: '5AM', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Torna a Oggi' }).click();
+  await expect(page.getByRole('heading', { name: /^Oggi,/ })).toBeVisible();
+});
+
+test('Oggi: in pausa pranzo la classe è quella delle 14:30; un\'altra classe scelta vale fino al ritorno su Oggi', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-02T13:10:00'));
+  await apri(page, '#/gestionale/oggi');
+  const classe = page.getByRole('region', { name: 'Classe in uso' });
+  await expect(classe.getByRole('heading', { name: 'Classe 4CM' })).toBeVisible();
+  await expect(classe).toContainText('prossima lezione alle 14:30');
+  await classe.getByText('Un\'altra classe').click();
+  await classe.getByRole('button', { name: '5BB', exact: true }).click();
+  await expect(classe.getByRole('heading', { name: 'Classe 5BB' })).toBeVisible();
+  await apri(page, '#/gestionale/registro');
+  await expect(page.getByRole('button', { name: '5BB', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await apri(page, '#/gestionale/oggi');
+  await expect(classe.getByRole('heading', { name: 'Classe 4CM' })).toBeVisible();
 });

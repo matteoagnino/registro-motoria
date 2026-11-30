@@ -69,12 +69,6 @@ export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
   const stato = ctx.store.get();
   const esito = A.esitoLezione(stato, l.classe, l.data);
   const evento = stato.eventi.find((e) => e.classe === l.classe && e.data === l.data);
-  const imposta = (nuovo) => {
-    const valore = esito === nuovo ? null : nuovo;
-    agg((s) => A.impostaEsitoLezione(s, { classe: l.classe, data: l.data, esito: valore }));
-    if (valore && valore !== 'svolta') avviso(`${l.classe}: lezione non svolta, programmazione aggiornata`);
-  };
-  const futura = l.data > oggi;
   const assente = ASSENZE.includes(esito) || esito === 'saltata';
   return h(`li.esito-${esito ?? 'da-confermare'}`,
     h('div.dove', h('span.ora', `${l.inizio}–${l.fine}`), h('strong', l.classe), h('small.tenue', l.plesso)),
@@ -90,10 +84,43 @@ export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
         value: evento.motivo, 'aria-label': `Motivo ${l.classe} ${l.data}`, 'data-focus': `motivo-${l.classe}-${l.data}`,
         onchange: (e) => agg((s) => A.impostaEsitoLezione(s, { classe: l.classe, data: l.data, esito: evento.chi ?? 'classe', motivo: e.target.value }))
       }) : null),
+    controlliEsito(ctx, l, oggi, agg));
+}
+
+/**
+ * Esito della lezione con due soli bottoni: «Svolta» e «Non svolta». «Non svolta» apre la scelta del perché
+ * (Assente io / Classe assente / Entrambi), che rende la lezione non svolta e aggiorna la programmazione.
+ * Un secondo tocco sull'esito scelto lo toglie (la lezione torna «da confermare»).
+ */
+export function controlliEsito(ctx, l, oggi, agg) {
+  const stato = ctx.store.get();
+  const esito = A.esitoLezione(stato, l.classe, l.data);
+  const chiave = `${l.classe}|${l.data}`;
+  const nonSvolta = ASSENZE.includes(esito) || esito === 'saltata';
+  const aperta = nonSvolta || ctx.sceltaNonSvolta === chiave;
+  const futura = l.data > oggi;
+  const imposta = (valore) => {
+    ctx.sceltaNonSvolta = null;
+    agg((s) => A.impostaEsitoLezione(s, { classe: l.classe, data: l.data, esito: valore }));
+    if (valore && valore !== 'svolta') avviso(`${l.classe}: lezione non svolta, programmazione aggiornata`);
+  };
+  return h('div.controlli-esito',
     h('div.esiti', { role: 'group', 'aria-label': `Esito ${l.classe} ${l.data}` },
-      Object.entries(A.ESITI_LEZIONE).map(([k, testo]) => h(`button${esito === k ? '.attivo' : ''}.esito-${k}`, {
-        type: 'button', 'aria-pressed': String(esito === k), disabled: k === 'svolta' && futura,
-        title: k === 'svolta' && futura ? 'Si conferma dal giorno della lezione' : testo,
-        onclick: () => imposta(k)
-      }, testo))));
+      h(`button.esito-svolta${esito === 'svolta' ? '.attivo' : ''}`, {
+        type: 'button', 'aria-pressed': String(esito === 'svolta'), disabled: futura,
+        title: futura ? 'Si conferma dal giorno della lezione' : 'Svolta',
+        onclick: () => imposta(esito === 'svolta' ? null : 'svolta')
+      }, 'Svolta'),
+      h(`button.esito-non-svolta${nonSvolta ? '.attivo' : ''}`, {
+        type: 'button', 'aria-pressed': String(nonSvolta), 'aria-expanded': String(aperta),
+        onclick: () => {
+          if (nonSvolta) return imposta(null);
+          ctx.sceltaNonSvolta = aperta ? null : chiave;
+          ctx.ridisegna();
+        }
+      }, 'Non svolta')),
+    aperta ? h('div.perche', { role: 'group', 'aria-label': `Perché non svolta ${l.classe} ${l.data}` },
+      ASSENZE.map((k) => h(`button${esito === k ? '.attivo' : ''}`, {
+        type: 'button', 'aria-pressed': String(esito === k), onclick: () => imposta(esito === k ? null : k)
+      }, A.ESITI_LEZIONE[k]))) : null);
 }

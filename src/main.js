@@ -13,6 +13,16 @@ import { viste } from './ui/viste/index.js';
 import { vistaCampo } from './ui/campo/index.js';
 import { home } from './ui/viste/home.js';
 import { h } from './ui/dom.js';
+import { lezioneInUso, adessoLocale } from './dati/oggi.js';
+import { ricordaClasse } from './ui/viste/comuni.js';
+
+/** All'apertura del gestionale la classe in uso è quella in lezione adesso, o la prossima. */
+function classeAllApertura(ctx) {
+  try {
+    const l = lezioneInUso(ctx.store.get(), adessoLocale());
+    if (l) ricordaClasse(l.classe);
+  } catch (e) { console.error(e); }
+}
 
 const RITARDO_ARCHIVIO_MS = 4000;
 
@@ -134,7 +144,7 @@ async function avvia() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { ctx.store.salvaOra(); ctx.campoStore.salvaOra(); }
   });
-  avviaApp(radice, ctx, { viste, vistaCampo, home });
+  avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio: classeAllApertura });
   ctx.campoStore.ascolta(() => ctx.ridisegna());
   controllaAggiornamenti().catch((e) => console.warn('Controllo aggiornamenti non riuscito', e));
   if (!erroreAvvio) avviaRicezioneVoti(ctx);

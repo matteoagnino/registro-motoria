@@ -53,7 +53,7 @@ export function classeRicordata() {
   try { return localStorage.getItem(CHIAVE_CLASSE); } catch { return null; }
 }
 
-function ricordaClasse(codice) {
+export function ricordaClasse(codice) {
   try { localStorage.setItem(CHIAVE_CLASSE, codice); } catch { /* storage non disponibile */ }
 }
 
