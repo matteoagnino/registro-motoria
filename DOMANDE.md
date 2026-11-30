@@ -38,3 +38,11 @@ tempo per recuperare, basta cambiare il suo stato in AS e indicare la data del r
 ## 2026-11-03 · «Scegliere la prova» nella pagina dei Giochi
 Con 30 penalità sul cronometro, ho inteso «prova» come stazione del circuito: sull'iPad si sceglie la stazione e si vedono
 solo le sue penalità. Sul Mac la pagina Giochi ha anche il selettore della prova (Super Gym, Ostacoli…). Se intendevi altro, dimmelo.
+
+## D-UX1 (2026-12-01) — scelte fatte durante la riorganizzazione
+- Caratteri: Barlow Condensed e Geist come in Venaria, inclusi nell'app da npm (@fontsource, licenza OFL, nessuna rete
+  a runtime). Non erano nell'elenco delle dipendenze di CLAUDE.md §3: aggiunti perché gratuiti e locali.
+- Raggi degli angoli: la skill design-guardrails dice 2–4 px, Venaria usa 20 px per le schede. Ho seguito la skill (4 px).
+- Sfondo: «Cielo» predefinito, «Parquet» in alternativa (Impostazioni → Aspetto). Se preferisci altri colori, dimmelo.
+- Rinvio di una prova «per tutte»: ogni classe la fa alla sua prima lezione dal giorno scelto.
+- Annullare una prova non cancella i voti già registrati: restano e tornano validi se la ripristini.

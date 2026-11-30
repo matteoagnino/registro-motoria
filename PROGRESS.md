@@ -230,4 +230,10 @@ pubblicazione alla fine (autorizzata).
   briciole/maiuscolo nei sottotitoli; corpo 16 px, tabelle 14 px; movimento: cascata solo al cambio pagina,
   scala 0,97, finestre da 0,95, `prefers-reduced-motion`. Scelta: dove la skill e Venaria divergono (raggi 20 px
   di Venaria) vale la skill (2–4 px). Test contrasti: tests/unit/contrasto.test.js (16 casi). 275 unitari, 21 E2E.
-Prossimo batch: B11 (chiusura: guida, manuale, changelog, pubblicazione).
+- B11 fatto: Guida integrata e MANUALE riscritti sulla nuova organizzazione, CHANGELOG 0.14.0, FEEDBACK chiuse,
+  scelte annotate in DOMANDE (D-UX1). Build, privacy-check, push su main e pubblicazione su GitHub Pages.
+
+STATO: RIORGANIZZAZIONE UX COMPLETATA
+
+## Prossimo passo
+Matteo prova la 0.14.0 su Mac e iPad e scrive le osservazioni in FEEDBACK.md.

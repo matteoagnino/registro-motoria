@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## 0.14.0 — riorganizzazione e nuovo aspetto (2026-12-01)
+- **Menu più corto**: Oggi · Classe · Prove in itinere · Calendario · Giochi · Attività e giochi · Rubriche · Archivio e
+  impostazioni. Le pagine della classe (Registro, Riepilogo e giudizi, Argo, Alunni) sono linguette della stessa classe.
+  **Cerca (⌘K)**, percorso cliccabile in alto e «← Oggi» sempre presente.
+- **Oggi**: orario a fasce con la pausa pranzo, classe in uso scelta da sola, esito con due bottoni (Svolta / Non
+  svolta → perché), presenze e attività dalla riga della lezione.
+- **Presenze** su iPad e Mac: assenti, ritardi e uscite con orario; l'appello segna la lezione svolta; assente nel
+  giorno della prova = AS.
+- **Prove in itinere**: tipo (pratico, scritto, orale), strumento/prova, rinvio a un giorno scelto e annullamento per
+  una classe o per tutte. Un solo voto per obiettivo per alunno nella stessa data.
+- **Argo**: per ogni prova il voto è subito accanto al nome, riga evidenziata, spunta «Copiato»; tutte le prove;
+  giudizi di fine quadrimestre.
+- **Scheda alunno** dal nome: voti, giudizi spiegati, presenze, infortuni.
+- **Calendario unico**: settimana, lezioni della classe, chiusure e progetti.
+- **Attività e giochi** su Mac e iPad: tag liberi che diventano un elenco, ricerca, collegamento alle lezioni.
+- **iPad**: home «Oggi in palestra» con la lezione di adesso e i passi in ordine; il pacchetto classe resta solo
+  come riserva senza Wi-Fi. Corretto: la data del recupero si sceglie davvero (prima si richiudeva il calendario).
+- **Aspetto**: caratteri Barlow Condensed e Geist inclusi nell'app, sfondo Cielo o Parquet con grana, vetro su menu e
+  barre, tema chiaro/scuro (Impostazioni → Aspetto).
+
 ## 0.13.0 — pagina «Oggi» e classe ricordata (2026-11-30)
 - Nuova pagina di partenza «Oggi»: le lezioni del giorno (o le prossime, se oggi non ce ne sono) con i bottoni
   «Svolta / Assente io / Classe assente / Entrambi» e «Apri il registro di …» per andare dritti alla giornata giusta;

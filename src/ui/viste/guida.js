@@ -3,39 +3,38 @@ import { h } from '../dom.js';
 import { intestazione } from './comuni.js';
 
 const PASSI = [
-  ['Primo avvio (Mac)', [
-    'Classi e alunni: per ogni classe «Incolla elenco…» (un alunno per riga). I numeri restano fissi tutto l\'anno.',
-    'Import/Export → «Scegli cartella archivio»: consigliata la cartella del Drive d\'istituto sincronizzata sul Mac. L\'archivio si salva lì da solo, con copie datate in backup/.',
-    'Impostazioni → Calendario: controlla chiusure e settimana «Venerdì 1» della 5B Boncompagni.'
+  ['Dove trovo cosa', [
+    'Oggi: si apre per prima. Orario del giorno (con la pausa pranzo), la classe in uso scelta da sola (quella in lezione adesso o la prossima), le lezioni passate da confermare e gli avvisi.',
+    'Classe: Registro, Riepilogo e giudizi, Argo, Alunni. La classe resta la stessa passando da una linguetta all\'altra; si cambia in alto.',
+    'Prove in itinere: tutte le valutazioni programmate. Si creano, si modificano, si rinviano (scegli tu il giorno) e si annullano, per una classe o per tutte.',
+    'Calendario: la settimana (esito e presenze di ogni lezione), le lezioni di una classe, chiusure e progetti. «Lezioni non svolte…» per più giorni insieme.',
+    'Cerca (⌘K): scrivi una classe, un alunno, una prova, un\'attività o cosa vuoi fare. «← Oggi» in alto riporta sempre alla pagina di partenza.'
   ]],
-  ['Ogni giorno', [
-    'Oggi (si apre per prima): le lezioni del giorno con «Svolta / Assente io / Classe assente / Entrambi» e «Apri il registro», le lezioni passate da confermare e gli avvisi.',
-    'La classe che scegli in una pagina resta scelta anche nelle altre (Registro, Riepilogo, Calendario, Giochi…), finché non ne scegli un\'altra.'
-  ]],
-  ['Ogni settimana', [
-    'Settimana: vedi per ogni classe che tipo di lezione è (prova, recupero, progetto, cuscinetto, libera) e chi deve recuperare.',
-    'Calendario: aggiungi le giornate di prova (max 4 sotto-obiettivi) e per gite o tue assenze usa l\'Agenda: una prova non svolta slitta al posto del suo recupero, il resto resta allineato.',
-    'Agenda: ogni settimana conferma le lezioni svolte; per ogni lezione «Assente io», «Classe assente» o «Entrambi» (anche in anticipo); «Assenza di più giorni…» per periodi lunghi. La programmazione si aggiorna da sola.'
-  ]],
-  ['Schede e disegni', [
-    'Schede e disegni: per ogni percorso, circuito, gioco o esercizio trovi scheda tecnica e disegno quotato. Le prove dei Giochi sono già pronte; «Nuova attività» aggiunge le tue.',
-    '«Modifica il disegno»: scegli un elemento, tocca il campo per posarlo, trascinalo per spostarlo. Le posizioni si agganciano ogni 25 cm. «Stampa» produce la tavola da portare in palestra.',
-    'Il PDF ufficiale si allega dalla scheda e resta su quel dispositivo: sull\'iPad va allegato a parte. Il resto arriva con il pacchetto classe.'
+  ['Ogni lezione', [
+    'Presenze: «Fai l\'appello» (iPad o Mac). Tutti presenti di partenza: tocca solo assenti, ritardi e uscite (con l\'orario). Salvare l\'appello segna la lezione come svolta; un assente nel giorno di una prova diventa AS, da recuperare.',
+    'Esito: «Svolta» oppure «Non svolta» e poi il perché (Assente io, Classe assente, Entrambi). Una prova non svolta slitta da sola.',
+    'Attività svolte: collega alla lezione i giochi e gli esercizi proposti. Li ritrovi nella scheda dell\'attività.'
   ]],
   ['In palestra (iPad)', [
-    'Sul Mac: Import/Export → «Pacchetto classe per iPad» → AirDrop all\'iPad.',
-    'Sull\'iPad (app aggiunta a Home da Safari): Campo → Importa pacchetto. Scegli classe e giornata, poi tocca i livelli 10–5 per ogni indicatore (tocco lungo = descrittore).',
-    'A fine giornata: «Esporta file voti» → Condividi → AirDrop al Mac. Nessun dato lascia l\'iPad senza una tua azione.',
-    'Sul Mac: Import/Export → «Importa file voti». Reimportare lo stesso file non crea doppioni; le modifiche ti vengono mostrate da accettare.'
+    'La home mostra la lezione di adesso con i passi in ordine: appello, voti, attività, cronometro.',
+    'Voti: tocca i livelli 10–5 di ogni indicatore (tocco lungo = descrittore). Recupero di un assente: «Recupera oggi», una delle prossime lezioni o «Altro giorno…».',
+    'Sincronizza: Mac e iPad sulla stessa Wi-Fi, si inquadrano due QR e passano voti, presenze e attività nei due sensi. Senza Wi-Fi: file con AirDrop (Archivio e backup → «Senza Wi-Fi»).'
   ]],
-  ['Fine quadrimestre', [
-    'Riepilogo: compila la rubrica di processo; controlla avvisi (pochi voti, prove da recuperare, ES, OP); il giudizio definitivo è tuo e prevale.',
-    'Verifica voti: confronta con Argo. Import/Export → Excel del riepilogo per il documento di valutazione.'
+  ['Argo e fine quadrimestre', [
+    'Argo → Per prova: scegli la prova; per ogni alunno il voto di ogni obiettivo sta subito accanto al nome, con la data del voto. La riga toccata si evidenzia; spunta «Copiato» man mano.',
+    'Un solo voto per obiettivo per alunno nella stessa data: l\'app lo controlla quando fissi un recupero.',
+    'Riepilogo e giudizi: compila la rubrica di processo, controlla gli avvisi; il giudizio definitivo è tuo e prevale. Argo → Fine quadrimestre: tabella da copiare.',
+    'Tocca il nome di un alunno per la sua scheda: voti, giudizi spiegati, presenze, infortuni.'
+  ]],
+  ['Attività e giochi', [
+    'Archivio di percorsi, circuiti, giochi ed esercizi, su Mac e iPad: scheda tecnica, disegno quotato e tag. Cerca per parola o tocca i tag per filtrare.',
+    'I tag sono liberi: uno nuovo, una volta usato, compare nell\'elenco da cui scegliere.',
+    'I PDF allegati restano sul dispositivo dove li alleghi.'
   ]],
   ['Sicurezza dei dati', [
-    'I dati stanno solo nel browser di questo dispositivo e nei file che salvi tu. L\'app non usa internet.',
-    'Backup: uno automatico al giorno nel browser, uno prima di ogni import, e le copie datate nella cartella archivio.',
-    'Se cambi Mac o browser: apri l\'archivio JSON da Import/Export.'
+    'I dati stanno solo nel browser di questo dispositivo e nei file che salvi tu. L\'app non usa internet; la sincronizzazione passa solo sulla rete locale.',
+    'Backup: uno automatico al giorno, uno prima di ogni import e sincronizzazione, e le copie datate nella cartella archivio (Archivio e backup).',
+    'Aspetto (tema chiaro o scuro, sfondo Cielo o Parquet): Archivio e impostazioni → Impostazioni → Aspetto.'
   ]]
 ];
 
