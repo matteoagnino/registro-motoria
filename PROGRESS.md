@@ -197,4 +197,9 @@ pubblicazione alla fine (autorizzata).
 - B5 fatto: scheda alunno (viste/schedaAlunno.js) aperta dal nome (`nomeAlunno`) in Registro, Riepilogo, Argo e dal
   bottone «Scheda» in Alunni: giudizi Q1/Q2 con spiegazione del calcolo, voti per prova e obiettivo (con «Correggi»
   verso il registro), presenze (totali e storico con orari), infortuni. Test: 250 unitari, 19 E2E.
-Prossimo batch: B6 (Calendario unico).
+- B6 fatto: Calendario unico (viste/calendario.js) con tre viste: Settimana (`settimanaAgenda` da agenda.js: giorni,
+  esito, presenze, conferme), Lezioni della classe (con link alle prove), Chiusure e progetti. «Lezioni non svolte…»
+  solo in alto nel Calendario. #/gestionale/agenda e /settimana portano al Calendario (vista settimana). Tolta la
+  vecchia griglia della Settimana (Matteo non la usa; test sostituito da «Calendario unico»). Contatore delle lezioni
+  da confermare sulla voce Calendario. Test: 250 unitari, 19 E2E.
+Prossimo batch: B7 (archivio attività e giochi con tag).

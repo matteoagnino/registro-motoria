@@ -150,7 +150,7 @@ test('M4: i dati del modello Excel classe 4 danno gli stessi voti, medie e giudi
 });
 
 test('M3: una lezione saltata fa slittare la sequenza della sola classe', async ({ page }) => {
-  await apri(page, '#/gestionale/calendario?classe=4BM');
+  await apri(page, '#/gestionale/calendario?vista=classe&classe=4BM');
   const riga = page.locator('tr', { hasText: 'lunedì 02/11/2026' });
   await riga.getByRole('button', { name: 'Non svolta…' }).click();
   const finestra = page.getByRole('dialog', { name: 'Lezioni non svolte' });
@@ -161,12 +161,12 @@ test('M3: una lezione saltata fa slittare la sequenza della sola classe', async 
   await finestra.getByRole('button', { name: 'Segna come non svolte' }).click();
   await expect(page.locator('tr', { hasText: 'Q1-G03' }).first()).toContainText('09/11/2026');
   await expect(page.locator('tr', { hasText: 'lunedì 02/11/2026' })).toContainText('Uscita didattica');
-  await apri(page, '#/gestionale/calendario?classe=4CM');
+  await apri(page, '#/gestionale/calendario?vista=classe&classe=4CM');
   await expect(page.locator('tr', { hasText: 'Q1-G03' }).first()).toContainText('02/11/2026');
 });
 
 test('Assenza del docente: in un colpo tutte le classi del giorno', async ({ page }) => {
-  await apri(page, '#/gestionale/settimana?settimana=2026-11-02');
+  await apri(page, '#/gestionale/calendario?vista=settimana&settimana=2026-11-02');
   await page.getByRole('button', { name: 'Lezioni non svolte…' }).click();
   const finestra = page.getByRole('dialog', { name: 'Lezioni non svolte' });
   await finestra.getByLabel('Dal giorno').fill('2026-11-02');
@@ -177,7 +177,7 @@ test('Assenza del docente: in un colpo tutte le classi del giorno', async ({ pag
   for (let i = 0; i < n; i++) await expect(caselle.nth(i)).toBeChecked();
   await finestra.getByRole('button', { name: 'Segna come non svolte' }).click();
   await expect(page.getByText(`${n} lezioni segnate come non svolte`)).toBeVisible();
-  await apri(page, '#/gestionale/calendario?classe=4BM');
+  await apri(page, '#/gestionale/calendario?vista=classe&classe=4BM');
   await expect(page.locator('tr', { hasText: 'lunedì 02/11/2026' })).toContainText('Assenza docente');
 });
 
@@ -196,24 +196,24 @@ test('M7: griglia di stampa e accessibilità di base', async ({ page }) => {
   expect(senzaEtichetta).toBe(0);
 });
 
-test('Settimana: le lezioni con lo stesso orario stanno sulla stessa riga', async ({ page }) => {
-  await apri(page, '#/gestionale/settimana?settimana=2026-10-19');
-  const griglia = page.getByRole('region', { name: 'Orario della settimana' });
-  await expect(griglia.locator('.testa-giorno')).toHaveCount(5);
-  const lezioni = griglia.locator('.lezione');
-  expect(await lezioni.count()).toBeGreaterThan(5);
-  // ogni lezione è nella cella della sua fascia oraria
-  const fuoriPosto = await griglia.locator('.cella-fascia').evaluateAll((celle) => celle.flatMap((c) =>
-    [...c.querySelectorAll('.lezione small')].map((t) => t.textContent).filter((t) => t !== c.dataset.fascia)));
-  expect(fuoriPosto).toEqual([]);
-  // stessa fascia = stessa altezza sullo schermo in tutti i giorni
-  const altezze = await griglia.locator('.cella-fascia[data-fascia="08:30–10:30"]').evaluateAll((celle) => [...new Set(celle.map((c) => Math.round(c.getBoundingClientRect().top)))]);
-  expect(altezze).toHaveLength(1);
+test('Calendario unico: settimana, lezioni della classe, chiusure; i vecchi indirizzi portano qui', async ({ page }) => {
+  await apri(page, '#/gestionale/agenda?settimana=2026-10-19');
+  await expect(page.getByRole('heading', { name: 'Calendario' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Settimana', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('section.giorno-agenda')).toHaveCount(5);
+  await expect(page.getByRole('group', { name: 'Esito 5AM 2026-10-19' })).toBeVisible();
+  await page.getByRole('button', { name: 'Lezioni della classe' }).click();
+  await page.getByRole('button', { name: '4BM', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Lezioni di 4BM' })).toBeVisible();
+  await page.getByRole('button', { name: 'Chiusure e progetti' }).click();
+  await expect(page.getByRole('heading', { name: 'Chiusure della scuola' })).toBeVisible();
+  await apri(page, '#/gestionale/settimana');
+  await expect(page.getByRole('button', { name: 'Settimana', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('Agenda: segno la mia assenza su una lezione e la programmazione si aggiorna', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-28T10:00:00')); // la lezione del 02/11 deve restare futura
-  await apri(page, '#/gestionale/agenda?settimana=2026-11-02');
+  await apri(page, '#/gestionale/calendario?vista=settimana&settimana=2026-11-02');
   const esiti = page.getByRole('group', { name: 'Esito 4BM 2026-11-02' });
   await expect(esiti.getByRole('button', { name: 'Svolta', exact: true })).toBeDisabled(); // lezione futura
   await esiti.getByRole('button', { name: 'Non svolta' }).click();
@@ -222,13 +222,13 @@ test('Agenda: segno la mia assenza su una lezione e la programmazione si aggiorn
   await expect(perche.getByRole('button', { name: 'Assente io' })).toHaveAttribute('aria-pressed', 'true');
   await expect(esiti.getByRole('button', { name: 'Non svolta' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Motivo 4BM 2026-11-02')).toHaveValue('Assenza docente');
-  await apri(page, '#/gestionale/calendario?classe=4BM');
+  await apri(page, '#/gestionale/calendario?vista=classe&classe=4BM');
   await expect(page.locator('tr', { hasText: 'lunedì 02/11/2026' })).toContainText('Assenza docente');
   await expect(page.locator('tr', { hasText: 'Q1-G03' }).first()).toContainText('09/11/2026');
   // un secondo tocco sullo stesso esito lo toglie
-  await apri(page, '#/gestionale/agenda?settimana=2026-11-02');
+  await apri(page, '#/gestionale/calendario?vista=settimana&settimana=2026-11-02');
   await page.getByRole('group', { name: 'Perché non svolta 4BM 2026-11-02' }).getByRole('button', { name: 'Assente io' }).click();
-  await apri(page, '#/gestionale/calendario?classe=4BM');
+  await apri(page, '#/gestionale/calendario?vista=classe&classe=4BM');
   await expect(page.locator('tr', { hasText: 'Q1-G03' }).first()).toContainText('02/11/2026');
 });
 
@@ -288,7 +288,7 @@ test('Classe ricordata: scelta nel Registro, resta scelta in Riepilogo e Calenda
   await apri(page, '#/gestionale/registro?classe=5AM');
   await apri(page, '#/gestionale/riepilogo');
   await expect(page.getByRole('button', { name: '5AM', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await apri(page, '#/gestionale/calendario');
+  await apri(page, '#/gestionale/calendario?vista=classe');
   await expect(page.getByRole('heading', { name: 'Lezioni di 5AM' })).toBeVisible();
 });
 

@@ -4,14 +4,15 @@ import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
 import { lezioniNelPeriodo, lezioniDaConfermare } from '../../dati/selettori.js';
 import { lunediDi, aggiungiGiorni, oggiISO, formatta } from '../../pianificazione/date.js';
-import { intestazione, etichettaTipo } from './comuni.js';
+import { etichettaTipo } from './comuni.js';
 import { settimanaIniziale } from './settimana.js';
-import { apriLezioniNonSvolte, effettoSalto } from './nonSvolte.js';
+import { effettoSalto } from './nonSvolte.js';
 import { bottonePresenze } from './presenze.js';
 
 const ASSENZE = ['docente', 'classe', 'entrambi'];
 
-export function vistaAgenda(ctx, { params }) {
+/** Settimana del Calendario: le lezioni giorno per giorno con esito, presenze e conferme. */
+export function settimanaAgenda(ctx, params) {
   const stato = ctx.store.get();
   const oggi = oggiISO();
   const lun = params.settimana ? lunediDi(params.settimana) : settimanaIniziale(stato);
@@ -21,20 +22,17 @@ export function vistaAgenda(ctx, { params }) {
   const arretrate = lezioniDaConfermare(stato, oggi).filter((l) => l.data < lun);
   const agg = (fn, msg) => prova(() => ctx.store.aggiorna(fn), msg);
 
-  return h('div',
-    intestazione({
-      titolo: `Agenda · settimana dal ${formatta(lun).slice(0, 5)}`,
-      occhiello: stato.anno.id,
-      briciole: ['Agenda', 'Le mie lezioni'],
-      meta: ['Conferma le lezioni svolte; se manchi tu, la classe o entrambi, segnalo qui: la programmazione si aggiorna da sola.']
-    },
-    h('button', { onclick: () => conParametri({ settimana: aggiungiGiorni(lun, -7) }), 'aria-label': 'Settimana precedente' }, '‹ Precedente'),
-    h('button', { onclick: () => conParametri({ settimana: settimanaIniziale(stato) }) }, 'Questa settimana'),
-    h('button', { onclick: () => conParametri({ settimana: aggiungiGiorni(lun, 7) }), 'aria-label': 'Settimana successiva' }, 'Successiva ›'),
-    h('button', { onclick: () => apriLezioniNonSvolte(ctx, { dal: lun < oggi && oggi <= ven ? oggi : lun }) }, 'Assenza di più giorni…')),
+  return h('div.settimana-agenda',
+    h('div.barra-settimana',
+      h('h2', `Settimana dal ${formatta(lun, true).replace(/\/\d{4}$/, '')}`),
+      h('div.barra',
+        h('button', { onclick: () => conParametri({ settimana: aggiungiGiorni(lun, -7) }), 'aria-label': 'Settimana precedente' }, '‹ Precedente'),
+        h('button', { onclick: () => conParametri({ settimana: settimanaIniziale(stato) }) }, 'Questa settimana'),
+        h('button', { onclick: () => conParametri({ settimana: aggiungiGiorni(lun, 7) }), 'aria-label': 'Settimana successiva' }, 'Successiva ›'),
+        h('input', { type: 'date', value: lun, 'aria-label': 'Vai alla settimana', onchange: (e) => e.target.value && conParametri({ settimana: e.target.value }) }))),
     arretrate.length ? h('div.scheda.attenzione', { role: 'status' },
       h('strong', `${arretrate.length} lezioni delle settimane passate da confermare`), ' · ',
-      h('a', { href: `#/gestionale/agenda?settimana=${lunediDi(arretrate[0].data)}` }, `vai alla settimana del ${formatta(lunediDi(arretrate[0].data)).slice(0, 5)}`),
+      h('a', { href: `#/gestionale/calendario?vista=settimana&settimana=${lunediDi(arretrate[0].data)}` }, `vai alla settimana del ${formatta(lunediDi(arretrate[0].data)).slice(0, 5)}`),
       ' · ',
       h('button', {
         onclick: () => agg((s) => A.confermaLezioni(s, arretrate), `${arretrate.length} lezioni passate confermate come svolte`)

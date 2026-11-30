@@ -1,7 +1,5 @@
 import { vistaOggi } from './oggi.js';
-import { vistaSettimana } from './settimana.js';
 import { vistaCalendario } from './calendario.js';
-import { vistaAgenda } from './agenda.js';
 import { vistaClassi } from './classi.js';
 import { vistaRegistro } from './registro.js';
 import { vistaRiepilogo } from './riepilogo.js';
@@ -16,8 +14,8 @@ import { vistaArgo } from './argo.js';
 
 export const viste = {
   oggi: vistaOggi,
-  settimana: vistaSettimana,
-  agenda: vistaAgenda,
+  settimana: (ctx, r) => vistaCalendario(ctx, { ...r, params: { vista: 'settimana', ...r.params } }),
+  agenda: (ctx, r) => vistaCalendario(ctx, { ...r, params: { vista: 'settimana', ...r.params } }),
   calendario: vistaCalendario,
   classi: vistaClassi,
   registro: vistaRegistro,

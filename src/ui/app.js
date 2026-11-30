@@ -92,7 +92,7 @@ export function avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio }) {
 
 const VISTE_DENSE = ['registro', 'riepilogo', 'verifica', 'argo'];
 const GRUPPI = [
-  ['Didattica', ['oggi', 'settimana', 'agenda', 'calendario', 'classi']],
+  ['Didattica', ['oggi', 'calendario', 'classi']],
   ['Valutazione', ['prove', 'registro', 'riepilogo', 'argo', 'rubriche']],
   ['Altro', ['giochi', 'attivita']],
   ['', ['scambio', 'impostazioni', 'guida']]
@@ -139,7 +139,7 @@ function layoutGestionale(ctx, vista, contenuto) {
         h('ul', voci.map((id) => h('li', h('a', {
           href: `#/gestionale/${id}`, class: id === vista ? 'attivo' : '', 'aria-current': id === vista ? 'page' : null
         }, icona(id), h('span', NOMI_VISTE[id]), id === 'classi' ? h('span.conta', stato.classi.length) : null,
-          id === 'agenda' ? contaDaConfermare(stato) : null)))))),
+          id === 'calendario' ? contaDaConfermare(stato) : null)))))),
       h('div.gruppo-menu', h('h6', 'iPad'), h('ul', h('li', h('a', { href: '#/campo/home' }, icona('campo'), h('span', 'Modalità campo')))))),
     h('div.area',
       h('header.toolbar',

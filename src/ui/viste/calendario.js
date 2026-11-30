@@ -1,49 +1,39 @@
-// Calendario: sequenza condivisa delle giornate, lezioni reali per classe, slittamenti, progetti.
+// Calendario unico: settimana (ex Agenda e Settimana), lezioni della classe, chiusure e progetti.
 import { h, prova } from '../dom.js';
+import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
-import { piano, giornateClasse, violazioniClasse } from '../../dati/selettori.js';
-import { descriviViolazione } from '../../calcolo/regole.js';
-import { formatta } from '../../pianificazione/date.js';
+import { piano } from '../../dati/selettori.js';
+import { formatta, oggiISO } from '../../pianificazione/date.js';
 import { intestazione, selettoreClasse, classeScelta, etichettaTipo, chipSotto } from './comuni.js';
 import { apriLezioniNonSvolte } from './nonSvolte.js';
-import { editorProva as editorGiornata } from './prove.js';
+import { settimanaAgenda } from './agenda.js';
 
+const VISTE = [['settimana', 'Settimana'], ['classe', 'Lezioni della classe'], ['altro', 'Chiusure e progetti']];
+
+/**
+ * Calendario unico: la settimana (lezioni con esito e presenze), le lezioni di una classe con le sue prove,
+ * chiusure, progetti e palestre non agibili. «Lezioni non svolte» sta solo qui, in alto.
+ */
 export function vistaCalendario(ctx, { params }) {
   const stato = ctx.store.get();
+  const vista = VISTE.some(([k]) => k === params.vista) ? params.vista : 'settimana';
   const cl = classeScelta(stato, params);
-  return h('div',
-    intestazione('Calendario', selettoreClasse(stato, cl.codice),
-      h('button', { onclick: () => apriLezioniNonSvolte(ctx) }, 'Lezioni non svolte…')),
-    sequenza(ctx, cl),
-    progetti(ctx),
-    lezioniClasse(ctx, cl));
+  const oggi = oggiISO();
+  return h('div.vista-calendario',
+    intestazione({ titolo: 'Calendario' },
+      h('div.segmenti', { role: 'group', 'aria-label': 'Cosa vedere' },
+        VISTE.map(([k, t]) => h(`button${k === vista ? '.attivo' : ''}`, { type: 'button', 'aria-pressed': String(k === vista), onclick: () => conParametri({ vista: k }) }, t))),
+      h('button', { onclick: () => apriLezioniNonSvolte(ctx, { dal: oggi }) }, 'Lezioni non svolte…')),
+    vista === 'settimana' ? settimanaAgenda(ctx, params)
+      : vista === 'classe' ? h('div', h('div.barra', selettoreClasse(stato, cl.codice)), lezioniClasse(ctx, cl))
+        : h('div', chiusure(stato), progetti(ctx)));
 }
 
-function sequenza(ctx, cl) {
-  const stato = ctx.store.get();
-  const viol = violazioniClasse(stato, cl.codice);
-  const gc = giornateClasse(stato, cl.codice);
+function chiusure(stato) {
   return h('div.scheda',
-    h('div.intestazione', h('h2', 'Sequenza delle giornate di prova (uguale per i due plessi)'),
-      h('div.barra',
-        h('button.primario', { onclick: () => editorGiornata(ctx, { id: A.prossimoIdGiornata(stato, 'Q1'), sottoObiettivi: { 4: [], 5: [] }, ancora: {} }, true) }, '+ Giornata 1°Q'),
-        h('button.primario', { onclick: () => editorGiornata(ctx, { id: A.prossimoIdGiornata(stato, 'Q2'), sottoObiettivi: { 4: [], 5: [] }, ancora: {} }, true) }, '+ Giornata 2°Q'))),
-    h('div.tabella-scorri', h('table',
-      h('thead', h('tr', ['Giornata', 'Descrizione', 'Sotto-ob. 4ª', 'Sotto-ob. 5ª', 'Settimana Manzoni', 'Settimana Boncompagni', `Data ${cl.codice}`, 'Controllo', ''].map((t) => h('th', t)))),
-      h('tbody', gc.map((g) => {
-        const v = viol.filter((x) => x.giornataId === g.id);
-        return h('tr',
-          h('td', h('strong', g.id), g.giochi ? h('span.badge-giochi', 'Giochi') : null, g.progetto ? h('div.tenue', `progetto ${g.progetto}`) : null),
-          h('td', g.descrizione),
-          h('td', (g.sottoObiettivi['4'] || []).map((c) => chipSotto(stato, 4, c))),
-          h('td', (g.sottoObiettivi['5'] || []).map((c) => chipSotto(stato, 5, c))),
-          h('td', g.ancora?.Manzoni ? formatta(g.ancora.Manzoni) : '—'),
-          h('td', g.ancora?.Boncompagni ? formatta(g.ancora.Boncompagni) : '—'),
-          h('td', g.data ? formatta(g.data, true) : h('span.avviso-cella', g.statoPiano), g.statoPiano === 'slittata' ? h('div.avviso-cella', 'slittata') : null),
-          h('td', v.length ? v.map((x) => h('div.violazione', descriviViolazione(x))) : h('span.ok-testo', 'OK')),
-          h('td', h('button', { onclick: () => editorGiornata(ctx, g, false) }, 'Modifica')));
-      })))),
-    h('p.tenue', 'La settimana indica il lunedì da cui la giornata può essere svolta: la data della classe si calcola dal giorno di lezione. La lezione successiva a ogni prova è di recupero.'));
+    h('h2', 'Chiusure della scuola'),
+    h('ul.elenco-chiusure', stato.anno.chiusure.map((c) => h('li', h('b', c.dal === c.al ? formatta(c.dal, true) : `${formatta(c.dal)} – ${formatta(c.al)}`), ` ${c.motivo}`))),
+    h('p.tenue', 'Le chiusure si cambiano in Impostazioni → Calendario.'));
 }
 
 function progetti(ctx) {
@@ -73,6 +63,7 @@ function lezioniClasse(ctx, cl) {
   const p = piano(stato)[cl.codice];
   return h('div.scheda',
     h('h2', `Lezioni di ${cl.codice}`),
+    h('p.tenue', 'Le prove si creano, si rinviano e si annullano in ', h('a', { href: '#/gestionale/prove' }, 'Prove in itinere'), '.'),
     p.avvisi.length ? h('ul', p.avvisi.map((a) => h('li.avviso-cella', a))) : null,
     h('div.tabella-scorri', { 'data-scroll': 'lezioni' }, h('table',
       h('thead', h('tr', ['Data', 'Orario', 'Tipo', 'Giornata / note', 'Sotto-obiettivi', ''].map((t) => h('th', t)))),
@@ -80,7 +71,7 @@ function lezioniClasse(ctx, cl) {
         h('td', formatta(l.data, true)),
         h('td', `${l.inizio}–${l.fine}${l.scenario !== 'tutte' ? ` · ${l.scenario}` : ''}`),
         h('td', etichettaTipo(l.tipo)),
-        h('td', l.giornataId ? h('strong', l.giornataId) : null, l.giochi ? h('span.badge-giochi', 'Giochi') : null, l.recuperoDi ? ` recupero di ${l.recuperoDi}` : '',
+        h('td', l.giornataId ? h('a', { href: `#/gestionale/prove?aperta=${l.giornataId}&q=${l.giornataId.slice(0, 2)}` }, h('strong', l.giornataId)) : null, l.rinviata ? h('span.tenue', ' rinviata') : null, l.giochi ? h('span.badge-giochi', 'Giochi') : null, l.recuperoDi ? ` recupero di ${l.recuperoDi}` : '',
           l.motivo ? h('div.tenue', l.motivo) : null, l.aula ? h('div.tenue', 'in aula') : null),
         h('td', (l.sottoObiettivi || []).map((c) => chipSotto(stato, cl.livello, c))),
         h('td', l.tipo === 'saltata'

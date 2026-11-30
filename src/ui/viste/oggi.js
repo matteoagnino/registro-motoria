@@ -51,7 +51,7 @@ function bloccoDaConfermare(passate, agg) {
       h('button.primario', {
         onclick: () => agg((s) => A.confermaLezioni(s, passate), `${n} lezioni passate confermate come svolte`)
       }, 'Conferma tutte come svolte'),
-      h('a.bottone', { href: `#/gestionale/agenda?settimana=${lunediDi(passate[0].data)}` }, 'Rivedile una per una')));
+      h('a.bottone', { href: `#/gestionale/calendario?vista=settimana&settimana=${lunediDi(passate[0].data)}` }, 'Rivedile una per una')));
 }
 
 /** Orario del giorno a fasce: ogni fascia con le sue lezioni; la pausa pranzo c'è sempre. */
@@ -101,8 +101,8 @@ function bloccoClasse(stato, params, adesso) {
       h('div.scorciatoie-bottoni',
         vai('registro', 'Registro'),
         vai('riepilogo', 'Riepilogo e giudizi'),
-        vai('verifica', 'Voti per Argo'),
-        vai('calendario', 'Calendario'),
+        vai('argo', 'Voti per Argo'),
+        h('a.bottone.grande', { href: `#/gestionale/calendario?vista=classe&classe=${cl.codice}` }, icona('calendario'), 'Calendario'),
         vai('giochi', 'Giochi'))
     ] : h('h2', 'Scegli una classe'),
     h('details.altra-classe', { open: !cl || undefined },
