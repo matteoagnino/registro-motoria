@@ -8,7 +8,8 @@ test('M2: creo una classe di prova con 3 alunni finti', async ({ page }) => {
   await page.getByRole('button', { name: 'Nuova classe…' }).click();
   await page.locator('input[name=codice]').fill('4ZZ');
   await page.getByRole('button', { name: 'Crea classe' }).click();
-  await expect(page.getByRole('heading', { name: /4ZZ · classe 4ª/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Classe 4ZZ' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Pagine della classe' }).getByRole('link', { name: 'Alunni' })).toHaveAttribute('aria-current', 'page');
   for (const n of NOMI) {
     await page.getByPlaceholder('Cognome Nome').fill(n);
     await page.getByRole('button', { name: 'Aggiungi', exact: true }).click();
@@ -378,4 +379,33 @@ test('Prove in itinere: creo una prova, la rinvio per una classe e la annullo pe
   await nuova.getByLabel('Sotto-obiettivo 1 classe 4ª').selectOption({ index: 1 });
   await nuova.getByRole('button', { name: 'Crea la prova' }).click();
   await expect(page.locator('details.prova', { hasText: 'Prova di prova' })).toBeVisible();
+});
+
+test('Argo: scelgo la prova, il voto è subito accanto al nome, segno i copiati e la riga toccata si evidenzia', async ({ page }) => {
+  await aggiungiAlunni(page, '4BM');
+  await apri(page, '#/gestionale/registro?classe=4BM&g=Q1-G01');
+  await livelli(page, 1, '1.1', [8, 8, 8, 8]);
+  await page.getByRole('navigation', { name: 'Pagine della classe' }).getByRole('link', { name: 'Argo' }).click();
+  await expect(page.getByRole('heading', { name: 'Classe 4BM' })).toBeVisible();
+  await page.getByLabel('Prova', { exact: true }).selectOption('Q1-G01');
+  await expect(page.locator('.dati-prova-argo')).toContainText('Pratico');
+  const riga1 = page.locator('tr[data-alunno="1"]');
+  await expect(riga1.locator('td.nome')).toHaveText('Alunno Prova 01');
+  await expect(riga1.locator('td.voto-argo').first()).toContainText('8 Buono');
+  // il voto sta nella stessa riga del nome, a poca distanza
+  const nome = await riga1.locator('td.nome').boundingBox();
+  const voto = await riga1.locator('td.voto-argo').first().boundingBox();
+  expect(Math.abs(nome.y - voto.y)).toBeLessThan(2);
+  expect(voto.x - (nome.x + nome.width)).toBeLessThan(200);
+  await riga1.locator('td.nome').click();
+  await expect(riga1).toHaveClass(/riga-scelta/);
+  await page.getByLabel('Copiato in Argo 1').check();
+  await expect(page.locator('.copiati')).toHaveText('Copiati in Argo: 1 su 3');
+  await page.reload();
+  await expect(page.getByLabel('Copiato in Argo 1')).toBeChecked();
+  // altre modalità
+  await page.getByRole('button', { name: 'Tutte le prove' }).click();
+  await expect(page.locator('tbody tr').first()).toContainText('1.1: 8');
+  await page.getByRole('button', { name: 'Fine quadrimestre' }).click();
+  await expect(page.getByRole('button', { name: 'Copia tabella' })).toBeVisible();
 });

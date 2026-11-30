@@ -14,6 +14,7 @@ export const VISTE_GESTIONALE = [
   ['registro', 'Registro'],
   ['riepilogo', 'Riepilogo'],
   ['verifica', 'Verifica voti'],
+  ['argo', 'Argo'],
   ['rubriche', 'Rubriche'],
   ['giochi', 'Giochi'],
   ['attivita', 'Schede e disegni'],
@@ -75,6 +76,12 @@ export function avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio }) {
     });
   };
   window.addEventListener('hashchange', render);
+  // Riga toccata evidenziata per tutta la larghezza: aiuta a non sbagliare riga copiando i voti.
+  document.addEventListener('click', (e) => {
+    const tr = e.target.closest?.('table.righe-evidenziabili tbody tr');
+    if (!tr) return;
+    for (const x of tr.parentElement.children) x.classList.toggle('riga-scelta', x === tr);
+  });
   ctx.ridisegna = render;
   ctx.store.ascolta((_s, info) => {
     if (info?.erroreSalvataggio) ctx.statoSalvataggio = 'errore';
@@ -83,10 +90,10 @@ export function avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio }) {
   render();
 }
 
-const VISTE_DENSE = ['registro', 'riepilogo', 'verifica'];
+const VISTE_DENSE = ['registro', 'riepilogo', 'verifica', 'argo'];
 const GRUPPI = [
   ['Didattica', ['oggi', 'settimana', 'agenda', 'calendario', 'classi']],
-  ['Valutazione', ['prove', 'registro', 'riepilogo', 'verifica', 'rubriche']],
+  ['Valutazione', ['prove', 'registro', 'riepilogo', 'argo', 'rubriche']],
   ['Altro', ['giochi', 'attivita']],
   ['', ['scambio', 'impostazioni', 'guida']]
 ];

@@ -87,10 +87,10 @@ export function apriRubrica(stato, livello, codice, indice = null, evidenzia = n
  */
 export function intestazione(def, ...controlli) {
   const d = typeof def === 'string' ? { titolo: def } : def;
-  return h('header.testata',
+  return h(`header.testata${d.sotto ? '.sotto' : ''}`,
     h('div',
       d.briciole?.length ? h('div.briciole', d.briciole.flatMap((b, i) => (i ? [h('i', '/'), b] : [b]))) : null,
-      h('div.titolo-riga', d.occhiello ? h('span.occhiello', d.occhiello) : null, h('h1', d.titolo)),
+      h('div.titolo-riga', d.occhiello ? h('span.occhiello', d.occhiello) : null, h(d.sotto ? 'h2' : 'h1', d.titolo)),
       d.meta?.length ? h('div.meta', d.meta.filter(Boolean).map((m) => h('span', m))) : null),
     controlli.length ? h('div.controlli', controlli) : null);
 }
@@ -105,3 +105,26 @@ export function legendaLivelli() {
 }
 
 export const dataBreve = (iso) => formatta(iso);
+
+export const LINGUETTE_CLASSE = [
+  ['registro', 'Registro'],
+  ['riepilogo', 'Riepilogo e giudizi'],
+  ['argo', 'Argo'],
+  ['classi', 'Alunni']
+];
+
+/**
+ * Testata comune delle pagine di una classe: nome della classe, cambio classe e linguette
+ * Registro · Riepilogo e giudizi · Argo · Alunni (la classe resta la stessa passando da una all'altra).
+ */
+export function testataClasse(stato, cl, attiva) {
+  return h('div.testata-classe',
+    h('div.titolo-classe-pagina',
+      h('h1', `Classe ${cl.codice}`),
+      h('span.tenue', `${cl.livello}ª · plesso ${cl.plesso}`)),
+    selettoreClasse(stato, cl.codice),
+    h('nav.linguette', { 'aria-label': 'Pagine della classe' },
+      LINGUETTE_CLASSE.map(([id, testo]) => h(`a${id === attiva ? '.attiva' : ''}`, {
+        href: `#/gestionale/${id}?classe=${cl.codice}`, 'aria-current': id === attiva ? 'page' : null
+      }, testo))));
+}

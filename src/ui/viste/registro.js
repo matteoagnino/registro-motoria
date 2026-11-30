@@ -9,10 +9,9 @@ import { formatta } from '../../pianificazione/date.js';
 import { icona } from '../icone.js';
 import { DURATE_INFORTUNIO } from '../../dati/infortunio.js';
 import {
-  intestazione, selettoreClasse, classeScelta, apriRubrica, LIVELLI, GIUDIZI, classeNucleo, contatore, legendaLivelli
+  intestazione, testataClasse, classeScelta, apriRubrica, LIVELLI, GIUDIZI, classeNucleo, contatore, legendaLivelli
 } from './comuni.js';
 
-const NOMI_Q = { Q1: '1° quadrimestre', Q2: '2° quadrimestre' };
 const OPZIONI_STATO = [['', '—'], ['AS', 'AS'], ['NV', 'NV'], ['INF', 'INF'], ['ES', 'ES']];
 const LEGENDA_STATI = 'AS assente · NV non valutabile · INF infortunio · ES esonerato';
 const pesoTesto = (p) => String(p).replace('.', ',');
@@ -23,22 +22,20 @@ export function vistaRegistro(ctx, { params }) {
   const giornate = giornateClasse(stato, cl.codice);
   const g = giornate.find((x) => x.id === params.g) ?? giornate.find((x) => x.data) ?? giornate[0];
   const controlli = [
-    selettoreClasse(stato, cl.codice),
     select(giornate.map((x) => [x.id, `${x.id} · ${x.data ? formatta(x.data) : x.statoPiano}`]), g?.id, {
       'aria-label': 'Giornata', 'data-focus': 'sel-g', onchange: (e) => conParametri({ g: e.target.value })
     }),
     h('button', { onclick: () => conParametri({ stampa: params.stampa ? '' : '1' }) }, icona('stampa'), params.stampa ? 'Torna al registro' : 'Griglia da stampare')
   ];
-  if (!g) return h('div', intestazione('Registro', ...controlli), h('div.vuoto', 'Nessuna giornata in sequenza: aggiungila dal Calendario.'));
+  if (!g) return h('div', testataClasse(stato, cl, 'registro'), intestazione({ titolo: 'Registro', sotto: true }, ...controlli), h('div.vuoto', 'Nessuna prova in programma: aggiungila da Prove in itinere.'));
   const alunni = A.alunniDi(stato, cl.codice);
-  const testa = (extra = []) => intestazione({
-    titolo: g.descrizione || '(senza descrizione)',
-    occhiello: g.id,
-    briciole: ['Registro', `${cl.codice} · ${cl.plesso}`, NOMI_Q[g.quadrimestre] ?? g.quadrimestre],
+  const testa = (extra = []) => h('div', testataClasse(stato, cl, 'registro'), intestazione({
+    titolo: `${g.id} · ${g.descrizione || '(senza descrizione)'}`,
+    sotto: true,
     meta: [g.data ? formatta(g.data, true) : `Data: ${g.statoPiano}`,
       `Peso ${pesoTesto(pesoProva(g.data, stato.anno.quadrimestri.find((x) => x.id === g.quadrimestre)?.meta, stato.impostazioni.parametri))}`,
       `${g.codici.length} sotto-obiettivi`]
-  }, ...extra, ...controlli);
+  }, ...extra, ...controlli));
   if (!g.codici.length) return h('div', testa(), h('div.vuoto', `La giornata ${g.id} non ha sotto-obiettivi per le classi ${cl.livello}ª.`));
   if (params.stampa) return h('div', testa(), grigliaStampa(stato, cl, g, alunni, params.nomi !== '0'));
 
@@ -58,7 +55,7 @@ export function vistaRegistro(ctx, { params }) {
         : h('p.descrittore', h('span.etichetta-desc', 'Descrittore'), h('span.tenue', 'Scegli un livello per leggerne il descrittore · tocca il nome di un indicatore per la rubrica completa.')),
       legendaLivelli()),
     alunni.length === 0 ? h('div.vuoto', 'Nessun alunno in questa classe: aggiungili da Classi e alunni.') :
-      h('div.tabella-scorri', { 'data-scroll': 'registro' }, h('table.tab-registro',
+      h('div.tabella-scorri.alta', { 'data-scroll': 'registro' }, h('table.tab-registro.righe-evidenziabili',
         h('thead',
           h('tr', h('th.num', { rowspan: 2 }, 'N°'), h('th.nome', { rowspan: 2 }, 'Alunno'), h('th', { rowspan: 2 }, 'Stato'), h('th', { rowspan: 2 }, 'Recupero / durata'),
             sos.map((so) => h(`th.fascia.${classeNucleo(so)}.fine-so`, { colspan: 6 },

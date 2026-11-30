@@ -4,7 +4,7 @@ import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
 import { leggiExcelArgo, analizzaArgo, applicaArgo } from '../../dati/argo.js';
 import { scegliFile } from '../../dati/archivio.js';
-import { intestazione, selettoreClasse, classeScelta } from './comuni.js';
+import { intestazione, testataClasse, classeScelta } from './comuni.js';
 
 export function vistaClassi(ctx, { params }) {
   const stato = ctx.store.get();
@@ -14,9 +14,11 @@ export function vistaClassi(ctx, { params }) {
   const alunni = A.alunniDi(stato, cl.codice);
 
   return h('div',
-    intestazione('Classi e alunni', selettoreClasse(stato, cl.codice), bottoneNuovaClasse(ctx)),
-    h('div.scheda',
-      h('h2', `${cl.codice} · classe ${cl.livello}ª · plesso ${cl.plesso}`),
+    testataClasse(stato, cl, 'classi'),
+    intestazione({ titolo: 'Alunni', sotto: true }, bottoneNuovaClasse(ctx)),
+    h('div.scheda.spiega-alunni',
+      h('p', 'Qui c\'è l\'elenco ufficiale della classe: lo stesso ordine e gli stessi numeri di Argo. Il numero resta all\'alunno tutto l\'anno ed è quello che vedi sull\'iPad.'),
+      h('p.tenue', 'Aggiungi gli alunni a inizio anno (uno alla volta, incollando un elenco o importando l\'Excel di Argo). Chi lascia la classe: Stato = Ritirato. Esonerato: ES. «OP» = obiettivi personalizzati.'),
       h('p.tenue', 'Lezioni: ', cl.lezioni.map((l) => `${l.giorno} ${l.inizio}–${l.fine}${l.scenario !== 'tutte' ? ` (${l.scenario})` : ''}`).join(' · ') || 'nessuna')),
     h('div.barra',
       h('form.riga', {

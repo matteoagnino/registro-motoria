@@ -677,3 +677,37 @@ body[data-modo="campo"] .banner-aggiorna { bottom: 108px; }
 .tab-prove tr.stato-rinviata .stato-prova, .tab-prove tr.stato-slittata .stato-prova { color: var(--t7, #8a5a00); font-weight: 600; }
 .tab-prove tr.stato-svolta .stato-prova { color: var(--t9, #1a7f37); }
 .attenzione-testo { color: var(--t7, #8a5a00); font-weight: 600; }
+
+/* Pagine della classe: testata con linguette */
+.testata-classe { display: grid; gap: 12px; margin-bottom: 16px; }
+.titolo-classe-pagina { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.titolo-classe-pagina h1 { margin: 0; }
+.linguette { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 2px solid var(--sep); }
+.linguette a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; color: var(--sec); font-weight: 600; text-decoration: none; margin-bottom: -2px; border-bottom: 2px solid transparent; }
+.linguette a.attiva { color: var(--label); border-bottom-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .linguette a:hover { color: var(--label); } }
+.testata.sotto h2 { margin: 0; }
+
+/* Tabelle lunghe: intestazione e nomi restano in vista; righe alterne e riga toccata evidenziata */
+.tabella-scorri.alta { max-height: calc(100dvh - 160px); }
+table.righe-evidenziabili tbody tr:nth-child(even) td { background-color: var(--zebra, rgba(0, 0, 0, .025)); }
+table.righe-evidenziabili tbody tr.riga-scelta td, table.righe-evidenziabili tbody tr.riga-scelta th { background-color: var(--accent-fill, rgba(0, 113, 227, .14)) !important; }
+@media (hover: hover) and (pointer: fine) { table.righe-evidenziabili tbody tr:hover td { background-color: var(--hover-riga, rgba(0, 113, 227, .06)); } }
+table.righe-evidenziabili td.nome { background-color: var(--content); }
+
+/* Argo */
+.barra-argo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.barra-argo select { min-height: 44px; font-size: 16px; }
+.copiati { font-weight: 600; margin: 0; }
+.dati-prova-argo { display: flex; flex-wrap: wrap; gap: 16px 40px; margin: 0 0 16px; }
+.dati-prova-argo div { display: grid; gap: 4px; }
+.dati-prova-argo dt { color: var(--sec); font-size: 14px; }
+.dati-prova-argo dd { margin: 0; font-weight: 600; }
+.tab-argo td.voto-argo b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.tab-argo td, .tab-argo th { padding: 8px 12px; }
+.tab-argo tr.copiato td { color: var(--sec); }
+.copiato-cella label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.copiato-cella input { width: 22px; height: 22px; }
+.tab-argo { width: auto; min-width: 0; }
+.tab-argo td.nome, .tab-argo th.nome { min-width: 0; white-space: nowrap; }
+.tabella-scorri:has(> .tab-argo) { width: fit-content; max-width: 100%; }

@@ -187,4 +187,11 @@ pubblicazione alla fine (autorizzata).
   cancellati. `conflittoStessaData`: un solo voto per obiettivo per alunno nella stessa data (recuperi Mac e iPad).
   L'editor delle prove sta in prove.js (il Calendario lo importa). Pacchetto iPad senza le prove annullate.
   Test: 249 unitari, 18 E2E.
-Prossimo batch: B4 (Classe con linguette e vista Argo).
+- B4 fatto: pagine della classe con `testataClasse` (comuni.js): «Classe 5AM», cambio classe, linguette Registro ·
+  Riepilogo e giudizi · Argo · Alunni. `intestazione({sotto: true})` = h2. Nuova vista Argo (viste/argo.js): per prova
+  (voto per obiettivo subito accanto al nome, data del voto = recupero se c'è, spunta `copiatiArgo` salvata nello
+  stato senza migrazione), tutte le prove (ex Verifica voti; #/gestionale/verifica → Argo «Tutte le prove»), fine
+  quadrimestre (`giudiziArgo` da riepilogo.js). Tabelle lunghe in `.tabella-scorri.alta` (intestazione e nomi
+  sempre in vista), righe alterne e riga toccata evidenziata (`.righe-evidenziabili`, delega in app.js).
+  Alunni con spiegazione dell'uso. Test: 249 unitari, 19 E2E.
+Prossimo batch: B5 (scheda alunno).

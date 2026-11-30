@@ -340,3 +340,9 @@ export function conflittoStessaData({ giornate, registrazioni, giornataId, sotto
   }
   return null;
 }
+
+/** Spunta «copiato in Argo» di un voto (chiave «giornataId|alunnoId»): promemoria di lavoro, non cambia i voti. */
+export function segnaCopiatoArgo(stato, chiave, fatto) {
+  const resto = (stato.copiatiArgo ?? []).filter((k) => k !== chiave);
+  return { ...stato, copiatiArgo: fatto ? [...resto, chiave] : resto };
+}

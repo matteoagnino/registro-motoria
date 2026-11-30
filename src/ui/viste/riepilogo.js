@@ -4,7 +4,7 @@ import * as A from '../../dati/azioni.js';
 import { riepilogoClasse, sottoObiettiviDi, giudiziPerArgo, testoPerArgo } from '../../dati/selettori.js';
 import { MSG_POCHI, MSG_OP, MSG_ES } from '../../calcolo/riepilogo.js';
 import {
-  intestazione, selettoreClasse, selettoreQuadrimestre, classeScelta, classeNucleo, GIUDIZI, LIVELLI, contatore
+  intestazione, testataClasse, selettoreQuadrimestre, classeScelta, classeNucleo, GIUDIZI, LIVELLI, contatore
 } from './comuni.js';
 
 const OB = [['A', 'Ob. A'], ['B', 'Ob. B'], ['TEC', 'Tecnologia'], ['CIV', 'Ed. civica']];
@@ -27,21 +27,21 @@ export function vistaRiepilogo(ctx, { params }) {
   const senzaProcesso = attivi.filter(({ r }) => r.rubrica == null).length;
 
   return h('div',
+    testataClasse(stato, cl, 'riepilogo'),
     intestazione({
-      titolo: 'Riepilogo e giudizi',
-      occhiello: q === 'Q1' ? '1° quadrimestre' : '2° quadrimestre',
-      briciole: ['Riepilogo', `${cl.codice} · ${cl.plesso}`],
+      titolo: `Riepilogo e giudizi · ${q === 'Q1' ? '1° quadrimestre' : '2° quadrimestre'}`,
+      sotto: true,
       meta: [`${attivi.length} valutati su ${righe.length}`, `Metà Q: ${fmtData(stato.anno.quadrimestri.find((x) => x.id === q)?.meta)}`,
         `${Math.round(stato.impostazioni.parametri.quota_prove * 100)}% prove + ${Math.round(stato.impostazioni.parametri.quota_processo * 100)}% processo`]
     }, contatore(conAvvisi, 'avvisi', conAvvisi ? 'male' : ''), contatore(senzaProcesso, 'senza processo', 'acc'),
-    selettoreClasse(stato, cl.codice), selettoreQuadrimestre(q),
-    h('button', { onclick: () => finestraArgo(stato, cl.codice, q) }, 'Giudizi per Argo')),
+    selettoreQuadrimestre(q),
+    h('a.bottone', { href: `#/gestionale/argo?classe=${cl.codice}&modo=fine&q=${q}` }, 'Giudizi per Argo')),
     h('div.riga-info',
       h('p.descrittore', h('span.etichetta-desc', 'Obiettivi'), h('span', h('b', 'A · '), os[`${q}A`], h('br'), h('b', 'B · '), os[`${q}B`])),
       h('div.legenda', h('span', h('span.icone-avvisi', h('span.av-pochi', '▲')), 'pochi voti'), h('span', h('span.icone-avvisi', h('span.av-rec', '⟲')), 'da recuperare'),
         h('span', h('span.icone-avvisi', h('span.av-op', 'OP')), 'ob. personalizzati'), h('span', h('span.pill.mio', { style: { minWidth: '0', padding: '2px 6px' } }, '✎'), 'giudizio tuo'))),
     righe.length === 0 ? h('div.vuoto', 'Nessun alunno in questa classe.') :
-      h('div.tabella-scorri', { 'data-scroll': 'riepilogo' }, h('table.tab-riepilogo',
+      h('div.tabella-scorri.alta', { 'data-scroll': 'riepilogo' }, h('table.tab-riepilogo.righe-evidenziabili',
         h('thead',
           h('tr', h('th.num', { rowspan: 2 }, 'N°'), h('th.nome', { rowspan: 2 }, 'Alunno'),
             h('th.gruppo.g-medie.fine-gruppo', { colspan: sos.length }, 'Medie per sotto-obiettivo'),
@@ -159,7 +159,8 @@ function editorGiudizio(ctx, q, a, k, o) {
   });
 }
 
-function finestraArgo(stato, classe, q) {
+/** Giudizi di fine quadrimestre da riportare in Argo (tabella e bottone «Copia tabella»). */
+export function giudiziArgo(stato, classe, q) {
   const righe = giudiziPerArgo(stato, classe, q);
   const daControllare = righe.filter((x) => x.controlla.length).length;
   const copia = async () => {
@@ -170,16 +171,14 @@ function finestraArgo(stato, classe, q) {
       avviso('Copia non riuscita: seleziona la tabella e usa Cmd+C', 'errore');
     }
   };
-  modale(`Giudizi per Argo · ${classe} · ${q === 'Q1' ? '1°' : '2°'} quadrimestre`, h('div',
+  return h('div.giudizi-argo',
     h('p.tenue', 'Giudizio da riportare per ogni obiettivo (il tuo definitivo se c\'è, altrimenti il calcolato), nell\'ordine del registro.'),
     daControllare ? h('p.violazione', `${daControllare} alunni da controllare prima di copiare (vedi ultima colonna).`) : null,
-    h('div.tabella-scorri', h('table',
-      h('thead', h('tr', ['N°', 'Alunno', 'Ob. A', 'Ob. B', 'Tecnologia', 'Ed. civica', 'Da controllare'].map((t) => h('th', t)))),
+    h('div.barra', h('button.primario', { onclick: copia }, 'Copia tabella')),
+    h('div.tabella-scorri.alta', h('table.tab-argo',
+      h('thead', h('tr', ['N°', 'Alunno', 'Ob. A', 'Ob. B', 'Tecnologia', 'Ed. civica', 'Da controllare'].map((t, i) => h(i === 1 ? 'th.nome' : 'th', t)))),
       h('tbody', righe.map((x) => h('tr',
-        h('td.num', x.numero), h('td', x.cognomeNome, x.op ? h('span.op', 'OP') : null),
+        h('td.num', x.numero), h('td.nome', x.cognomeNome, x.op ? h('span.op', 'OP') : null),
         ['A', 'B', 'TEC', 'CIV'].map((k) => h('td', { 'data-l': livelloDi(x[k]) }, x[k] || '—')),
-        h('td.tenue', x.controlla.join(' · ')))))))), {
-    largo: true,
-    azioni: [{ testo: 'Copia tabella', primario: true, azione: async () => { await copia(); return false; } }]
-  });
+        h('td.tenue', x.controlla.join(' · '))))))));
 }
