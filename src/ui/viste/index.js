@@ -12,6 +12,7 @@ import { vistaAttivita } from './attivita.js';
 import { vistaScambio } from './scambio.js';
 import { vistaImpostazioni } from './impostazioni.js';
 import { vistaGuida } from './guida.js';
+import { vistaProve } from './prove.js';
 
 export const viste = {
   oggi: vistaOggi,
@@ -27,5 +28,6 @@ export const viste = {
   attivita: vistaAttivita,
   scambio: vistaScambio,
   impostazioni: vistaImpostazioni,
-  guida: vistaGuida
+  guida: vistaGuida,
+  prove: vistaProve
 };

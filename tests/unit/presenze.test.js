@@ -124,3 +124,20 @@ describe('presenze: iPad → Mac → iPad', () => {
     expect(() => leggiFileVoti(JSON.stringify(f))).toThrow('Stato di presenza non valido');
   });
 });
+
+describe('un solo voto per obiettivo nella stessa data', () => {
+  const giornate = [{ id: 'G1', data: '2026-11-02', sottoObiettivi: ['1.1', '1.2'] }, { id: 'G2', data: '2026-11-16', sottoObiettivi: ['1.1', '2.1'] }];
+  test('recupero di G1 nel giorno della prova G2 con un obiettivo in comune: vietato', () => {
+    expect(A.conflittoStessaData({ giornate, registrazioni: [], giornataId: 'G1', sottoObiettivi: ['1.1', '1.2'], data: '2026-11-16' }))
+      .toContain('un solo voto per obiettivo nella stessa data');
+  });
+  test('stesso giorno ma nessun obiettivo in comune, o assente anche in G2: consentito', () => {
+    expect(A.conflittoStessaData({ giornate, registrazioni: [], giornataId: 'G1', sottoObiettivi: ['1.2'], data: '2026-11-16' })).toBeNull();
+    const regs = [{ giornataId: 'G2', sottoObiettivo: '1.1', stato: 'AS' }];
+    expect(A.conflittoStessaData({ giornate, registrazioni: regs, giornataId: 'G1', sottoObiettivi: ['1.1'], data: '2026-11-16' })).toBeNull();
+  });
+  test('due recuperi con un obiettivo in comune nello stesso giorno: vietato', () => {
+    const regs = [{ giornataId: 'G2', sottoObiettivo: '1.1', stato: 'AS', recuperataIl: '2026-11-30' }];
+    expect(A.conflittoStessaData({ giornate, registrazioni: regs, giornataId: 'G1', sottoObiettivi: ['1.1'], data: '2026-11-30' })).not.toBeNull();
+  });
+});

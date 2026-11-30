@@ -180,4 +180,11 @@ pubblicazione alla fine (autorizzata).
   Sul Mac un appello non smentisce una lezione segnata «non svolta» sul Mac. UI: ui/appello.js (condiviso),
   viste/presenze.js (finestra sul Mac, bottone nelle righe lezione), campo `#/campo/presenze/<classe>/<data>`
   (dal banner «Adesso» e dalla classe; con prova → «Salva e apri il registro»). Test: 239 unitari, 17 E2E.
-Prossimo batch: B3 (prove in itinere).
+- B3 fatto: Prove in itinere (#/gestionale/prove, viste/prove.js). Giornata: `tipoProva` (pratico/scritto/orale),
+  `strumento`, `perClasse[codice] = {data?|annullata?}` (nessuna migrazione: assenti = vuoti). Planner: le prove con
+  data scelta si collocano per prime (prima lezione della classe da quel giorno, mai su un'altra prova), annullate =
+  saltate per quella classe. Azioni `rinviaProva`/`annullaProva`/`ripristinaProva` (per una classe o tutte), voti mai
+  cancellati. `conflittoStessaData`: un solo voto per obiettivo per alunno nella stessa data (recuperi Mac e iPad).
+  L'editor delle prove sta in prove.js (il Calendario lo importa). Pacchetto iPad senza le prove annullate.
+  Test: 249 unitari, 18 E2E.
+Prossimo batch: B4 (Classe con linguette e vista Argo).

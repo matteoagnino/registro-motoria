@@ -339,3 +339,43 @@ test('Oggi: in pausa pranzo la classe è quella delle 14:30; un\'altra classe sc
   await apri(page, '#/gestionale/oggi');
   await expect(classe.getByRole('heading', { name: 'Classe 4CM' })).toBeVisible();
 });
+
+test('Prove in itinere: creo una prova, la rinvio per una classe e la annullo per un\'altra', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-10-28T10:00:00'));
+  await apri(page, '#/gestionale/prove?q=Q1');
+  await expect(page.getByRole('heading', { name: 'Prove in itinere' })).toBeVisible();
+  // tipo e strumento su una prova esistente
+  const g03 = page.locator('details[data-prova="Q1-G03"]');
+  await g03.locator('summary').click();
+  await g03.getByRole('button', { name: 'Modifica prova' }).click();
+  const editor = page.getByRole('dialog', { name: 'Prova Q1-G03' });
+  await editor.locator('select[name=tipoProva]').selectOption('orale');
+  await editor.locator('input[name=strumento]').fill('Domande sulle regole');
+  await editor.getByRole('button', { name: 'Salva la prova' }).click();
+  await expect(g03.locator('summary')).toContainText('Orale');
+  await expect(g03).toContainText('Domande sulle regole');
+  // rinvio per 4BM a un giorno scelto
+  const riga4BM = g03.locator('tr', { hasText: '4BM' });
+  await expect(riga4BM).toContainText('lunedì 02/11/2026');
+  await riga4BM.getByRole('button', { name: 'Rinvia…' }).click();
+  const rinvio = page.getByRole('dialog', { name: 'Rinvia Q1-G03 · 4BM' });
+  await rinvio.getByLabel('Giorno del rinvio').fill('2026-11-16');
+  await rinvio.getByRole('button', { name: 'Rinvia la prova' }).click();
+  await expect(riga4BM).toContainText('lunedì 16/11/2026');
+  await expect(riga4BM).toContainText('rinviata');
+  // annullamento per 5AM, con conferma
+  const riga5AM = g03.locator('tr', { hasText: '5AM' });
+  await riga5AM.getByRole('button', { name: 'Annulla…' }).click();
+  await page.getByRole('dialog', { name: 'Annullare Q1-G03 per 5AM?' }).getByRole('button', { name: 'Annulla la prova' }).click();
+  await expect(riga5AM).toContainText('annullata');
+  await expect(g03.locator('summary')).toContainText('annullata per 1');
+  await riga5AM.getByRole('button', { name: 'Ripristina' }).click();
+  await expect(riga5AM).not.toContainText('annullata');
+  // nuova prova
+  await page.getByRole('button', { name: 'Nuova prova' }).click();
+  const nuova = page.getByRole('dialog', { name: 'Nuova prova' });
+  await nuova.locator('input[name=descrizione]').fill('Prova di prova');
+  await nuova.getByLabel('Sotto-obiettivo 1 classe 4ª').selectOption({ index: 1 });
+  await nuova.getByRole('button', { name: 'Crea la prova' }).click();
+  await expect(page.locator('details.prova', { hasText: 'Prova di prova' })).toBeVisible();
+});

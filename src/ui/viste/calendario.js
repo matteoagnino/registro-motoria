@@ -1,11 +1,12 @@
 // Calendario: sequenza condivisa delle giornate, lezioni reali per classe, slittamenti, progetti.
-import { h, select, campo, modale, prova, conferma } from '../dom.js';
+import { h, prova } from '../dom.js';
 import * as A from '../../dati/azioni.js';
-import { piano, giornateClasse, violazioniClasse, sottoObiettiviDi } from '../../dati/selettori.js';
+import { piano, giornateClasse, violazioniClasse } from '../../dati/selettori.js';
 import { descriviViolazione } from '../../calcolo/regole.js';
 import { formatta } from '../../pianificazione/date.js';
 import { intestazione, selettoreClasse, classeScelta, etichettaTipo, chipSotto } from './comuni.js';
 import { apriLezioniNonSvolte } from './nonSvolte.js';
+import { editorProva as editorGiornata } from './prove.js';
 
 export function vistaCalendario(ctx, { params }) {
   const stato = ctx.store.get();
@@ -43,49 +44,6 @@ function sequenza(ctx, cl) {
           h('td', h('button', { onclick: () => editorGiornata(ctx, g, false) }, 'Modifica')));
       })))),
     h('p.tenue', 'La settimana indica il lunedì da cui la giornata può essere svolta: la data della classe si calcola dal giorno di lezione. La lezione successiva a ogni prova è di recupero.'));
-}
-
-function sceltaSotto(stato, livello, valori, nome) {
-  const opz = [['', '—'], ...sottoObiettiviDi(stato, livello).map((s) => [s.codice, `${s.codice} ${s.etichetta}`])];
-  return h('div.riga', [0, 1, 2, 3].map((i) => select(opz, valori[i] ?? '', { name: `${nome}${i}`, 'aria-label': `Sotto-obiettivo ${i + 1} classe ${livello}ª` })));
-}
-
-function editorGiornata(ctx, g, nuova) {
-  const stato = ctx.store.get();
-  const form = h('form',
-    campo('Codice', h('input', { name: 'id', value: g.id, readOnly: !nuova })),
-    campo('Descrizione della prova', h('input', { name: 'descrizione', value: g.descrizione || '', size: 50 })),
-    campo('Sotto-obiettivi classi 4ª (max 4)', sceltaSotto(stato, 4, g.sottoObiettivi['4'] || [], 's4_')),
-    campo('Sotto-obiettivi classi 5ª (max 4)', sceltaSotto(stato, 5, g.sottoObiettivi['5'] || [], 's5_')),
-    h('div.riga',
-      campo('Settimana Manzoni (lunedì)', h('input', { type: 'date', name: 'aM', value: g.ancora?.Manzoni || '' })),
-      campo('Settimana Boncompagni (lunedì)', h('input', { type: 'date', name: 'aB', value: g.ancora?.Boncompagni || '' }))),
-    h('label.spunta-giochi', h('input', { type: 'checkbox', name: 'giochi', checked: Boolean(g.giochi) }),
-      h('span', h('b', 'Giochi della Gioventù'), h('small.tenue', ' · tutte le classi devono svolgerla: non si sacrifica mai e, se una classe resta indietro, compare un avviso in Settimana'))),
-    campo('Collegata a un progetto', select([['', 'No'], ...[...new Set(stato.progetti.map((p) => p.codice))].map((c) => [c, c])], g.progetto || '', { name: 'progetto' }),
-      'Le giornate di progetto cadono nella prima lezione di progetto della settimana indicata (senza settimana: nell\'ultima); le lezioni di progetto successive servono a recuperare gli assenti.'));
-  const leggi = () => {
-    const f = form.elements;
-    const lista = (p) => [0, 1, 2, 3].map((i) => f[`${p}${i}`].value).filter(Boolean);
-    return {
-      ...g, id: f.id.value.trim(), descrizione: f.descrizione.value.trim(),
-      sottoObiettivi: { 4: lista('s4_'), 5: lista('s5_') },
-      ancora: { Manzoni: f.aM.value || null, Boncompagni: f.aB.value || null },
-      progetto: f.progetto.value || null,
-      giochi: f.giochi.checked
-    };
-  };
-  const azioni = [{ testo: 'Salva giornata', primario: true, azione: () => Boolean(prova(() => ctx.store.aggiorna((s) => A.salvaGiornata(s, leggi())), 'Giornata salvata')) }];
-  if (!nuova) {
-    azioni.push({
-      testo: 'Elimina', pericolo: true,
-      azione: async () => {
-        if (!(await conferma('Eliminare la giornata?', `La giornata ${g.id} verrà tolta dalla sequenza.`, 'Elimina'))) return false;
-        return Boolean(prova(() => ctx.store.aggiorna((s) => A.eliminaGiornata(s, g.id)), 'Giornata eliminata'));
-      }
-    });
-  }
-  modale(nuova ? 'Nuova giornata di prova' : `Giornata ${g.id}`, form, { azioni, largo: true });
 }
 
 function progetti(ctx) {

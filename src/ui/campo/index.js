@@ -2,7 +2,7 @@
 import { h, avviso, conferma, sceltaData } from '../dom.js';
 import { vai } from '../app.js';
 import { leggiPacchetto } from '../../dati/scambio.js';
-import { ordinaClassi } from '../../dati/azioni.js';
+import { ordinaClassi, conflittoStessaData } from '../../dati/azioni.js';
 import {
   importaPacchetto, campoLivello, campoStato, campoRecupero, campoInfortunio, esportaVoti, nDaEsportare, trovaCampo,
   recuperiInSospeso, lezioniDiOggi, giornataDellaLezione, promemoriaExport
@@ -317,8 +317,15 @@ function schedaAlunno(ctx, cl, g, sos, a, st, attivo) {
   const setStato = (v) => conAnnulla((s) => campoStato(s, { ...base, sottoObiettivi: g.sottoObiettivi, valore: statoGiorno === v ? null : v }),
     `n. ${a.numero}: ${statoGiorno === v ? 'stato tolto' : v}`);
   const recuperata = regs.find((r) => r?.recuperataIl)?.recuperataIl ?? null;
-  const setRecupero = (data) => conAnnulla((s) => campoRecupero(s, { ...base, sottoObiettivi: g.sottoObiettivi, data }),
-    `n. ${a.numero}: ${!data ? 'recupero annullato' : data === oggiISO() ? 'recupero oggi' : `recupero il ${formatta(data, true)}`}`);
+  const setRecupero = (data) => {
+    const errore = conflittoStessaData({
+      giornate: cl.giornate, registrazioni: c.registrazioni.filter((r) => r.alunnoId === a.id),
+      giornataId: g.id, sottoObiettivi: g.sottoObiettivi, data
+    });
+    if (errore) return avviso(errore, 'errore');
+    return conAnnulla((s) => campoRecupero(s, { ...base, sottoObiettivi: g.sottoObiettivi, data }),
+      `n. ${a.numero}: ${!data ? 'recupero annullato' : data === oggiISO() ? 'recupero oggi' : `recupero il ${formatta(data, true)}`}`);
+  };
   const infortunio = regs.find((r) => r?.infortunio)?.infortunio ?? null;
   const setInfortunio = (inf) => conAnnulla((s) => campoInfortunio(s, { ...base, sottoObiettivi: g.sottoObiettivi, infortunio: inf }),
     `n. ${a.numero}: infortunio ${descriviInfortunio(inf)}`);

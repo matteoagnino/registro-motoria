@@ -174,3 +174,50 @@ describe('giornate dei Giochi della Gioventù', () => {
     expect(a.mancanti.length).toBeGreaterThan(0);
   });
 });
+
+describe('prove in itinere: rinvii e annullamenti per classe', () => {
+  test('annullata per una classe: per quella classe sparisce, le altre restano uguali', () => {
+    const s = A.annullaProva(stato, 'Q1-G03', ['4BM']);
+    const p = pianificaTutte(s);
+    expect(p['4BM'].giornate['Q1-G03']).toMatchObject({ data: null, stato: 'annullata' });
+    expect(p['4BM'].lezioni.some((l) => l.giornataId === 'Q1-G03')).toBe(false);
+    expect(p['5AM'].giornate['Q1-G03'].data).toBe(piano['5AM'].giornate['Q1-G03'].data);
+  });
+
+  test('rinviata a un giorno scelto: la prova va lì (o alla prima lezione da quel giorno) e le altre classi non cambiano', () => {
+    const s = A.rinviaProva(stato, 'Q1-G03', ['4BM'], '2026-11-16');
+    const p = pianificaTutte(s);
+    expect(p['4BM'].giornate['Q1-G03']).toMatchObject({ data: '2026-11-16', stato: 'rinviata' });
+    expect(p['4BM'].lezioni.find((l) => l.data === '2026-11-16')).toMatchObject({ tipo: 'prova', giornataId: 'Q1-G03' });
+    expect(p['5AM'].giornate['Q1-G03'].data).toBe(piano['5AM'].giornate['Q1-G03'].data);
+    // un giorno senza lezione per 4BM (martedì): la prima lezione utile da quel giorno
+    const p2 = pianificaTutte(A.rinviaProva(stato, 'Q1-G03', ['4BM'], '2026-11-17'));
+    expect(p2['4BM'].giornate['Q1-G03'].data).toBe('2026-11-23');
+    expect(p2['4BM'].avvisi.some((a) => a.includes('non ha lezione'))).toBe(true);
+  });
+
+  test('rinvio per tutte le classi: ognuna alla sua prima lezione dal giorno scelto', () => {
+    const tutte = stato.classi.map((c) => c.codice);
+    const p = pianificaTutte(A.rinviaProva(stato, 'Q1-G03', tutte, '2026-11-16'));
+    for (const c of tutte) expect(p[c].giornate['Q1-G03'].data >= '2026-11-16').toBe(true);
+  });
+
+  test('una data scelta non finisce mai sulla stessa lezione di un\'altra prova (un voto per obiettivo per data)', () => {
+    const p = pianificaTutte(A.rinviaProva(stato, 'Q1-G03', ['4BM'], piano['4BM'].giornate['Q1-G04']?.data ?? '2026-11-16'));
+    const date = Object.values(p['4BM'].giornate).map((g) => g.data).filter(Boolean);
+    expect(new Set(date).size).toBe(date.length);
+  });
+
+  test('ripristino: la prova torna nella sequenza automatica', () => {
+    const s = A.ripristinaProva(A.annullaProva(stato, 'Q1-G03', ['4BM']), 'Q1-G03', ['4BM']);
+    expect(s.giornate.find((g) => g.id === 'Q1-G03').perClasse).toEqual({});
+    expect(pianificaTutte(s)['4BM'].giornate['Q1-G03'].data).toBe('2026-11-02');
+  });
+
+  test('tipo di prova e strumento: validati e salvati', () => {
+    const g = stato.giornate.find((x) => x.id === 'Q1-G03');
+    const s = A.salvaGiornata(stato, { ...g, tipoProva: 'orale', strumento: 'Domande sulle regole del gioco' });
+    expect(s.giornate.find((x) => x.id === 'Q1-G03')).toMatchObject({ tipoProva: 'orale', strumento: 'Domande sulle regole del gioco' });
+    expect(() => A.salvaGiornata(stato, { ...g, tipoProva: 'video' })).toThrow('Tipo di prova non valido');
+  });
+});

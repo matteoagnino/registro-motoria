@@ -1,5 +1,5 @@
 // Registro per classe e giornata: alunni × sotto-obiettivi × indicatori, voto e giudizio calcolati.
-import { h, select, modale, prova } from '../dom.js';
+import { h, select, modale, prova, avviso } from '../dom.js';
 import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
 import { giornateClasse, sottoObiettivo, giudizioDiVoto, avanzamentoGiornata } from '../../dati/selettori.js';
@@ -99,7 +99,16 @@ function rigaAlunno(ctx, cl, g, sos, a) {
         type: 'date', value: recuperata, 'aria-label': `Recuperata il ${a.numero}`, min: g.data || undefined, 'data-focus': `rec-${a.id}`,
         title: 'Giorno in cui ha sostenuto la prova: sblocca i livelli e determina il peso',
         class: regs.some(daRecuperare) ? 'input-giallo' : '',
-        onchange: (e) => agg((s) => A.impostaRecupero(s, { ...base, sottoObiettivi: g.codici, data: e.target.value }))
+        onchange: (e) => {
+          const stato = ctx.store.get();
+          const errore = A.conflittoStessaData({
+            giornate: giornateClasse(stato, cl.codice).map((x) => ({ id: x.id, data: x.data, sottoObiettivi: x.codici })),
+            registrazioni: stato.registrazioni.filter((r) => r.alunnoId === a.id),
+            giornataId: g.id, sottoObiettivi: g.codici, data: e.target.value
+          });
+          if (errore) { avviso(errore, 'errore'); e.target.value = recuperata; return; }
+          agg((s) => A.impostaRecupero(s, { ...base, sottoObiettivi: g.codici, data: e.target.value }));
+        }
       })) : null),
     sos.map((so, k) => {
       const r = regs[k];

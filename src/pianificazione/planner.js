@@ -134,9 +134,34 @@ export function pianificaClasse({ classe, anno, giornate, progetti = [], eventi 
   const saltate = new Set(lezioni.filter((l) => l.tipo === 'saltata').map((l) => l.data));
   let riservate = new Set(Object.values(riferimento).filter((d) => d && !saltate.has(d)));
 
+  // Eccezioni per classe decise da Matteo: prova annullata, oppure rinviata a un giorno scelto (la prova va alla
+  // prima lezione della classe da quel giorno). Le date scelte si collocano per prime e restano riservate.
+  const perClasse = (g) => g.perClasse?.[classe.codice] ?? {};
+  for (const g of giornate) {
+    if (perClasse(g).annullata) { esito[g.id] = { data: null, stato: 'annullata' }; continue; }
+    const scelta = perClasse(g).data;
+    if (!scelta) continue;
+    const idx = lezioni.findIndex((l) => l.data >= scelta && l.tipo !== 'saltata' && !l.giornataId && (disponibile(l) || l.tipo === 'recupero'));
+    if (idx < 0) {
+      esito[g.id] = { data: null, stato: 'non collocabile' };
+      avvisi.push(`${g.id}: nessuna lezione di ${classe.codice} dal ${formatta(scelta)}`);
+      continue;
+    }
+    if (lezioni[idx].data !== scelta) avvisi.push(`${g.id}: il ${formatta(scelta)} ${classe.codice} non ha lezione, la prova va al ${formatta(lezioni[idx].data)}`);
+    if (lezioni[idx].tipo === 'recupero') { delete lezioni[idx].recuperoDi; lezioni[idx].tipo = null; }
+    const codici = g.sottoObiettivi?.[livello] ?? [];
+    assegnaProva(lezioni, idx, g, codici, riservate);
+    lezioni[idx].rinviata = true;
+    riservate.add(lezioni[idx].data);
+    esito[g.id] = { data: lezioni[idx].data, stato: 'rinviata' };
+    piazzate.push({ giornataId: g.id, data: lezioni[idx].data, sottoObiettivi: codici });
+  }
+  const fissate = new Set(Object.keys(esito));
+
   for (const q of quadrimestri) {
     let cursore = 0;
     for (const g of giornate.filter((x) => x.quadrimestre === q.id)) {
+      if (fissate.has(g.id)) continue;
       const codici = g.sottoObiettivi?.[livello] ?? [];
       if (g.progetto) {
         const delProgetto = lezioni.filter((l) => l.tipo === 'progetto' && progetti.find((p) => p.id === l.progettoId)?.codice === g.progetto);
@@ -160,7 +185,7 @@ export function pianificaClasse({ classe, anno, giornate, progetti = [], eventi 
       const ancora = g.ancora?.[classe.plesso] ? lunediDi(g.ancora[classe.plesso]) : null;
       const rif = riferimento[g.id];
       const candidata = (usaCuscinetti) => lezioni.findIndex((l, i) =>
-        i >= cursore &&
+        i >= cursore && !l.giornataId &&
         (libera(l) || (usaCuscinetti && l.tipo === 'cuscinetto')) &&
         inIntervallo(l.data, q.inizio, q.fine) &&
         (!ancora || l.data >= ancora) &&

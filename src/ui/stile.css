@@ -653,3 +653,27 @@ body[data-modo="campo"] .banner-aggiorna { bottom: 108px; }
 .scelte-appello button.attivo.p-R, .scelte-appello button.attivo.p-U { background: var(--l7); color: #000; }
 .riepilogo-appello { font-weight: 600; }
 .barra-appello { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+/* Prove in itinere */
+.segmenti { display: inline-flex; gap: 4px; background: var(--fill); border-radius: 10px; padding: 3px; }
+.segmenti button { min-height: 36px; background: transparent; border-radius: 7px; }
+.segmenti button.attivo { background: var(--content); font-weight: 600; }
+.elenco-prove { display: grid; gap: 12px; }
+.prova > summary { display: grid; gap: 4px; cursor: pointer; list-style: none; padding: 4px 0; min-height: 44px; }
+.prova > summary::-webkit-details-marker { display: none; }
+.prova-titolo { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.prova-meta { display: flex; flex-wrap: wrap; gap: 16px; color: var(--sec); font-variant-numeric: tabular-nums; }
+.prova-corpo { margin-top: 16px; display: grid; gap: 16px; }
+.prova-dati { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+.prova-dati dt { color: var(--sec); }
+.prova-dati dd { margin: 0; }
+.segno-giochi { color: var(--n2); font-weight: 600; }
+.obiettivi { display: inline-flex; flex-wrap: wrap; gap: 12px; }
+.obiettivo { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.segno-nucleo { width: 10px; height: 10px; border-radius: 2px; background: var(--nuc); display: inline-block; }
+.tab-prove td.azioni { display: flex; gap: 8px; justify-content: flex-end; }
+.tab-prove tr.stato-annullata td, .tab-prove tr.stato-annullata th { color: var(--sec); }
+.tab-prove tr.stato-annullata .stato-prova { text-decoration: line-through; }
+.tab-prove tr.stato-rinviata .stato-prova, .tab-prove tr.stato-slittata .stato-prova { color: var(--t7, #8a5a00); font-weight: 600; }
+.tab-prove tr.stato-svolta .stato-prova { color: var(--t9, #1a7f37); }
+.attenzione-testo { color: var(--t7, #8a5a00); font-weight: 600; }

@@ -225,11 +225,49 @@ export function salvaGiornata(stato, giornata) {
     if (codici.length > 4) throw new Error('Al massimo 4 sotto-obiettivi per giornata.');
     if (new Set(codici).size !== codici.length) throw new Error('Lo stesso sotto-obiettivo non può comparire due volte nella giornata.');
   }
-  const g = { ancora: {}, progetto: null, descrizione: '', ...giornata, giochi: Boolean(giornata.giochi), quadrimestre: giornata.id.slice(0, 2) };
+  if (giornata.tipoProva != null && !TIPI_PROVA[giornata.tipoProva]) throw new Error('Tipo di prova non valido.');
+  const g = {
+    ancora: {}, progetto: null, descrizione: '', tipoProva: 'pratico', strumento: '', perClasse: {},
+    ...giornata, giochi: Boolean(giornata.giochi), quadrimestre: giornata.id.slice(0, 2)
+  };
   const esiste = stato.giornate.some((x) => x.id === g.id);
   const giornate = esiste ? stato.giornate.map((x) => (x.id === g.id ? g : x)) : [...stato.giornate, g];
   return { ...stato, giornate: [...giornate].sort((a, b) => a.id.localeCompare(b.id)) };
 }
+
+// ---------- Prove in itinere: tipo, strumento, rinvii e annullamenti per classe ----------
+
+export const TIPI_PROVA = { pratico: 'Pratico', scritto: 'Scritto', orale: 'Orale' };
+
+function aggiornaPerClasse(stato, id, classi, modifica) {
+  if (!stato.giornate.some((g) => g.id === id)) throw new Error(`Prova ${id} inesistente.`);
+  if (!classi?.length) throw new Error('Scegli almeno una classe.');
+  return {
+    ...stato,
+    giornate: stato.giornate.map((g) => {
+      if (g.id !== id) return g;
+      const perClasse = { ...(g.perClasse ?? {}) };
+      for (const c of classi) {
+        const nuovo = modifica({ ...(perClasse[c] ?? {}) });
+        if (Object.keys(nuovo).length) perClasse[c] = nuovo; else delete perClasse[c];
+      }
+      return { ...g, perClasse };
+    })
+  };
+}
+
+/** Rinvia la prova per le classi indicate: va alla prima lezione di ciascuna dal giorno scelto. */
+export function rinviaProva(stato, id, classi, data) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) throw new Error('Scegli il giorno del rinvio.');
+  if (data < stato.anno.inizio || data > stato.anno.fine) throw new Error('Il giorno è fuori dall\'anno scolastico.');
+  return aggiornaPerClasse(stato, id, classi, ({ annullata: _a, ...r }) => ({ ...r, data }));
+}
+
+/** Annulla la prova per le classi indicate (i voti già registrati restano, non si cancella nulla). */
+export const annullaProva = (stato, id, classi) => aggiornaPerClasse(stato, id, classi, ({ data: _d, ...r }) => ({ ...r, annullata: true }));
+
+/** Toglie rinvio e annullamento: la prova torna nella sequenza automatica. */
+export const ripristinaProva = (stato, id, classi) => aggiornaPerClasse(stato, id, classi, ({ data: _d, annullata: _a, ...r }) => r);
 
 export function eliminaGiornata(stato, id) {
   if (stato.registrazioni.some((r) => r.giornataId === id)) throw new Error('La giornata ha già voti registrati: non si può eliminare.');
@@ -278,4 +316,27 @@ export function aggiornaIndicatore(stato, livello, codice, indice, patch) {
 export function aggiornaObiettivoScheda(stato, livello, chiave, testo) {
   const os = stato.didattica.obiettiviScheda;
   return { ...stato, didattica: { ...stato.didattica, obiettiviScheda: { ...os, [livello]: { ...os[livello], [chiave]: testo } } } };
+}
+
+/**
+ * Un solo voto per obiettivo per alunno nella stessa data. Prima di fissare il recupero della prova `giornataId`
+ * nel giorno `data`, cerca un'altra prova dello stesso alunno con un obiettivo in comune già in quel giorno
+ * (prova della classe in quella data, o recupero già fissato lì). Restituisce un messaggio o null.
+ * @param giornate [{id, data, sottoObiettivi}] prove della classe con la loro data
+ * @param registrazioni registrazioni dell'alunno
+ */
+export function conflittoStessaData({ giornate, registrazioni, giornataId, sottoObiettivi, data }) {
+  if (!data) return null;
+  for (const g of giornate) {
+    if (g.id === giornataId) continue;
+    const comuni = (g.sottoObiettivi ?? []).filter((so) => sottoObiettivi.includes(so));
+    if (!comuni.length) continue;
+    const regs = registrazioni.filter((r) => r.giornataId === g.id);
+    const assente = regs.some((r) => ['AS', 'INF'].includes(r.stato));
+    const recuperoLi = regs.some((r) => r.recuperataIl === data);
+    if ((g.data === data && !assente) || recuperoLi) {
+      return `Il ${data.split('-').reverse().join('/')} c'è già un voto in ${comuni.join(', ')} (${g.id}): un solo voto per obiettivo nella stessa data.`;
+    }
+  }
+  return null;
 }

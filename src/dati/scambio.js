@@ -29,7 +29,7 @@ export function creaPacchetto(stato, codiciClassi, ora = new Date()) {
         id: g.id, quadrimestre: g.quadrimestre, descrizione: g.descrizione,
         sottoObiettivi: g.sottoObiettivi[String(c.livello)] ?? [],
         data: piano[c.codice]?.giornate[g.id]?.data ?? null
-      })).filter((g) => g.sottoObiettivi.length)
+      })).filter((g) => g.sottoObiettivi.length && !stato.giornate.find((x) => x.id === g.id)?.perClasse?.[c.codice]?.annullata)
     })),
     alunni: stato.alunni.filter((a) => ids.has(a.id)).map(({ id, classe, numero, cognomeNome, stato: st, op }) => ({ id, classe, numero, cognomeNome, stato: st, op })),
     sottoObiettivi: Object.fromEntries(livelli.map((l) => [l, stato.didattica.sottoObiettivi[l]])),

@@ -10,6 +10,7 @@ export const VISTE_GESTIONALE = [
   ['agenda', 'Agenda'],
   ['calendario', 'Calendario'],
   ['classi', 'Classi e alunni'],
+  ['prove', 'Prove in itinere'],
   ['registro', 'Registro'],
   ['riepilogo', 'Riepilogo'],
   ['verifica', 'Verifica voti'],
@@ -85,7 +86,7 @@ export function avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio }) {
 const VISTE_DENSE = ['registro', 'riepilogo', 'verifica'];
 const GRUPPI = [
   ['Didattica', ['oggi', 'settimana', 'agenda', 'calendario', 'classi']],
-  ['Valutazione', ['registro', 'riepilogo', 'verifica', 'rubriche']],
+  ['Valutazione', ['prove', 'registro', 'riepilogo', 'verifica', 'rubriche']],
   ['Altro', ['giochi', 'attivita']],
   ['', ['scambio', 'impostazioni', 'guida']]
 ];
