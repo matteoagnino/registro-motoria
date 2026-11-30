@@ -1,4 +1,5 @@
 import { vistaOggi } from './oggi.js';
+import { vistaSettimana } from './settimana.js';
 import { vistaCalendario } from './calendario.js';
 import { vistaAgenda } from './agenda.js';
 import { vistaClassi } from './classi.js';
@@ -14,6 +15,7 @@ import { vistaGuida } from './guida.js';
 
 export const viste = {
   oggi: vistaOggi,
+  settimana: vistaSettimana,
   agenda: vistaAgenda,
   calendario: vistaCalendario,
   classi: vistaClassi,

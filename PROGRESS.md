@@ -147,5 +147,15 @@ STATO: VERSIONE GREZZA COMPLETATA
   una misura la posizione è indicativa (scritto nelle note). La stazione 12 ha 4 bacchette (non 5): 5 è il totale con la 5.
 - Test e2e Agenda: data fissata, falliva da quando il 02/11 è passato. Test: 210 unitari, 13 E2E.
 
+## 0.13.0 (2026-11-30) — revisione UX, batch 1: «Oggi» e classe ricordata
+- Matteo trova il gestionale macchinoso e si orienta male. Backup: dati salvati da Matteo dall'app; codice al commit
+  d0d6b2e (branch claude/compassionate-galileo-umlh9b). Proposte UX numerate in FEEDBACK.md; fatte la 1 e la 2.
+- Classe ricordata: `classeScelta` (viste/comuni.js) salva in localStorage `rm-classe` la classe dell'indirizzo e la
+  usa quando ?classe= manca. Solo il codice classe, nessun dato personale.
+- Vista Settimana spostata in viste/settimana.js (`vistaSettimana`, rotta `settimana`); i pannelli avvisi sono esportati.
+  Nuova viste/oggi.js (rotta `oggi`, predefinita): riusa `rigaLezione` dell'Agenda (opzione `conRegistro`).
+- Test: 215 unitari (navigazione.test.js), 15 E2E («Classe ricordata…», «Oggi: …»).
+
 ## Prossimo passo
-Fase F: Matteo prova l'app con dati finti e scrive in FEEDBACK.md. App su iPad: aprire https://matteoagnino.github.io/registro-motoria/ in Safari → Aggiungi a Home.
+Matteo prova «Oggi» e la classe ricordata. Poi le altre proposte UX in FEEDBACK.md (menu più corto, scheda alunno,
+un'azione un posto, ricerca rapida, percorso cliccabile), nell'ordine che sceglierà.

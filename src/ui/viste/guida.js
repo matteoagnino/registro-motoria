@@ -8,6 +8,10 @@ const PASSI = [
     'Import/Export → «Scegli cartella archivio»: consigliata la cartella del Drive d\'istituto sincronizzata sul Mac. L\'archivio si salva lì da solo, con copie datate in backup/.',
     'Impostazioni → Calendario: controlla chiusure e settimana «Venerdì 1» della 5B Boncompagni.'
   ]],
+  ['Ogni giorno', [
+    'Oggi (si apre per prima): le lezioni del giorno con «Svolta / Assente io / Classe assente / Entrambi» e «Apri il registro», le lezioni passate da confermare e gli avvisi.',
+    'La classe che scegli in una pagina resta scelta anche nelle altre (Registro, Riepilogo, Calendario, Giochi…), finché non ne scegli un\'altra.'
+  ]],
   ['Ogni settimana', [
     'Settimana: vedi per ogni classe che tipo di lezione è (prova, recupero, progetto, cuscinetto, libera) e chi deve recuperare.',
     'Calendario: aggiungi le giornate di prova (max 4 sotto-obiettivi) e per gite o tue assenze usa l\'Agenda: una prova non svolta slitta al posto del suo recupero, il resto resta allineato.',

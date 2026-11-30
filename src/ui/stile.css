@@ -600,3 +600,11 @@ body[data-modo="campo"] .banner-aggiorna { bottom: 108px; }
 .lezioni-agenda li:not(.esito-da-confermare):not(.esito-svolta) .cosa { color: var(--sec); }
 .conta.da-confermare { background: var(--rosso); color: #fff; }
 @media (max-width: 900px) { .lezioni-agenda li { grid-template-columns: 1fr; } }
+
+/* Oggi: pagina di partenza */
+.vista-oggi > section.scheda, .vista-oggi > details.scheda { margin-bottom: 16px; }
+.vista-oggi .testata .controlli .bottone { display: inline-flex; align-items: center; gap: 6px; }
+.lezioni-agenda .apri-registro { display: inline-flex; margin-left: 8px; font-size: 13px; }
+.scorciatoie .intestazione { display: flex; align-items: baseline; gap: 12px; }
+.scorciatoie-bottoni { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.scorciatoie-bottoni .bottone { display: inline-flex; align-items: center; gap: 8px; }

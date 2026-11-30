@@ -165,7 +165,7 @@ test('M3: una lezione saltata fa slittare la sequenza della sola classe', async 
 });
 
 test('Assenza del docente: in un colpo tutte le classi del giorno', async ({ page }) => {
-  await apri(page, '#/gestionale/oggi?settimana=2026-11-02');
+  await apri(page, '#/gestionale/settimana?settimana=2026-11-02');
   await page.getByRole('button', { name: 'Lezioni non svolte…' }).click();
   const finestra = page.getByRole('dialog', { name: 'Lezioni non svolte' });
   await finestra.getByLabel('Dal giorno').fill('2026-11-02');
@@ -196,7 +196,7 @@ test('M7: griglia di stampa e accessibilità di base', async ({ page }) => {
 });
 
 test('Settimana: le lezioni con lo stesso orario stanno sulla stessa riga', async ({ page }) => {
-  await apri(page, '#/gestionale/oggi?settimana=2026-10-19');
+  await apri(page, '#/gestionale/settimana?settimana=2026-10-19');
   const griglia = page.getByRole('region', { name: 'Orario della settimana' });
   await expect(griglia.locator('.testa-giorno')).toHaveCount(5);
   const lezioni = griglia.locator('.lezione');
@@ -278,4 +278,26 @@ test('Schede e disegni: consulto la scheda, creo un\'attività, disegno e allego
   await expect(page.getByRole('link', { name: 'scheda-prova.pdf' })).toBeVisible();
   await expect(page.locator('.tavola svg [data-tipo="cono"]')).toHaveCount(1);
   expect(esterne).toEqual([]);
+});
+
+test('Classe ricordata: scelta nel Registro, resta scelta in Riepilogo e Calendario', async ({ page }) => {
+  await apri(page, '#/gestionale/registro?classe=5AM');
+  await apri(page, '#/gestionale/riepilogo');
+  await expect(page.getByRole('button', { name: '5AM', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await apri(page, '#/gestionale/calendario');
+  await expect(page.getByRole('heading', { name: 'Lezioni di 5AM' })).toBeVisible();
+});
+
+test('Oggi: lezioni del giorno, collegamento al registro e lezioni passate da confermare', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-04T10:00:00'));
+  await apri(page, '#/gestionale');
+  await expect(page.getByRole('heading', { name: /^Oggi, mercoledì 04\/11\/2026/ })).toBeVisible();
+  const lezioni = page.getByRole('region', { name: 'Lezioni di oggi' });
+  await expect(lezioni.locator('li').first()).toBeVisible();
+  const daConfermare = page.getByRole('region', { name: 'Lezioni passate da confermare' });
+  await expect(daConfermare).toBeVisible();
+  await daConfermare.getByRole('button', { name: 'Conferma tutte come svolte' }).click();
+  await expect(daConfermare).toBeHidden();
+  await lezioni.getByRole('link', { name: /Apri il registro di/ }).first().click();
+  await expect(page).toHaveURL(/#\/gestionale\/registro\?classe=.+&g=Q1-G03/);
 });

@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 0.13.0 — pagina «Oggi» e classe ricordata (2026-11-30)
+- Nuova pagina di partenza «Oggi»: le lezioni del giorno (o le prossime, se oggi non ce ne sono) con i bottoni
+  «Svolta / Assente io / Classe assente / Entrambi» e «Apri il registro di …» per andare dritti alla giornata giusta;
+  le lezioni passate ancora da confermare («Conferma tutte come svolte» o «Rivedile nell'Agenda»); gli avvisi
+  (Giochi, pochi voti a fine quadrimestre, recuperi in sospeso); le scorciatoie per la classe in uso.
+- La classe scelta resta scelta in tutte le pagine (Registro, Riepilogo, Verifica, Calendario, Classi, Giochi) finché
+  non ne scegli un'altra. Viene ricordata solo sul dispositivo (il codice della classe, nient'altro).
+- «Settimana» resta nel menu come voce a sé (indirizzo nuovo: #/gestionale/settimana).
+
 ## 0.12.0 — penalità per stazione, schede e disegni (2026-11-03)
 - Cronometro sull'iPad: scegli la stazione del circuito e vedi solo le sue penalità. Il totale resta quello dell'intero
   circuito e ogni stazione mostra i secondi già segnati; «Tutte» riporta l'elenco completo.

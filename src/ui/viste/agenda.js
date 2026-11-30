@@ -5,7 +5,7 @@ import * as A from '../../dati/azioni.js';
 import { lezioniNelPeriodo, lezioniDaConfermare } from '../../dati/selettori.js';
 import { lunediDi, aggiungiGiorni, oggiISO, formatta } from '../../pianificazione/date.js';
 import { intestazione, etichettaTipo } from './comuni.js';
-import { settimanaIniziale } from './oggi.js';
+import { settimanaIniziale } from './settimana.js';
 import { apriLezioniNonSvolte, effettoSalto } from './nonSvolte.js';
 
 const ASSENZE = ['docente', 'classe', 'entrambi'];
@@ -65,7 +65,7 @@ function giorno(ctx, d, lezioni, oggi, agg) {
     delGiorno.length ? h('ul.lezioni-agenda', delGiorno.map((l) => rigaLezione(ctx, l, oggi, agg))) : null);
 }
 
-function rigaLezione(ctx, l, oggi, agg) {
+export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
   const stato = ctx.store.get();
   const esito = A.esitoLezione(stato, l.classe, l.data);
   const evento = stato.eventi.find((e) => e.classe === l.classe && e.data === l.data);
@@ -82,7 +82,10 @@ function rigaLezione(ctx, l, oggi, agg) {
       assente ? h('b', 'Non svolta')
         : [etichettaTipo(l.tipo), l.giornataId ? h('strong', ` ${l.giornataId}`) : null, l.recuperoDi ? ` recupero di ${l.recuperoDi}` : '',
           l.giochi ? h('span.badge-giochi', 'Giochi') : null,
-          esito == null && (l.tipo === 'prova' || l.tipo === 'recupero') ? h('small.tenue.se-manca', `Se non si svolge: ${effettoSalto(l)}`) : null],
+          esito == null && (l.tipo === 'prova' || l.tipo === 'recupero') ? h('small.tenue.se-manca', `Se non si svolge: ${effettoSalto(l)}`) : null,
+          conRegistro && l.giornataId ? h('a.bottone.apri-registro', {
+            href: `#/gestionale/registro?classe=${l.classe}&g=${l.giornataId}`
+          }, `Apri il registro di ${l.classe}`) : null],
       assente && evento ? h('input.motivo', {
         value: evento.motivo, 'aria-label': `Motivo ${l.classe} ${l.data}`, 'data-focus': `motivo-${l.classe}-${l.data}`,
         onchange: (e) => agg((s) => A.impostaEsitoLezione(s, { classe: l.classe, data: l.data, esito: evento.chi ?? 'classe', motivo: e.target.value }))

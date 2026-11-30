@@ -1,135 +1,96 @@
-// Settimana condivisa: tutte le classi, giorno per giorno, con cosa si valuta e chi deve recuperare.
-import { h } from '../dom.js';
-import { conParametri } from '../app.js';
-import { piano, daRecuperareClasse, giornata, avanzamentoGiornata, allertaPochiVoti, allertaGiochi } from '../../dati/selettori.js';
-import { alunniDi } from '../../dati/azioni.js';
-import { lunediDi, aggiungiGiorni, oggiISO, formatta, GIORNI_LUNGHI, toDate } from '../../pianificazione/date.js';
-import { intestazione, etichettaTipo, chipSotto } from './comuni.js';
-import { apriLezioniNonSvolte } from './nonSvolte.js';
+// Oggi: la pagina di partenza. Lezioni del giorno, lezioni passate da confermare, avvisi e scorciatoie.
+import { h, prova } from '../dom.js';
+import * as A from '../../dati/azioni.js';
+import { lezioniNelPeriodo, lezioniDaConfermare } from '../../dati/selettori.js';
+import { aggiungiGiorni, oggiISO, formatta, lunediDi } from '../../pianificazione/date.js';
+import { icona } from '../icone.js';
+import { intestazione, selettoreClasse, classeScelta } from './comuni.js';
+import { rigaLezione } from './agenda.js';
+import { pannelloGiochi, pannelloPochiVoti, pannelloRecuperi } from './settimana.js';
 
-export function settimanaIniziale(stato, oggi = oggiISO()) {
-  const d = oggi < stato.anno.inizio ? stato.anno.inizio : oggi > stato.anno.fine ? stato.anno.fine : oggi;
-  return lunediDi(d);
+const GIORNI_AVANTI = 21;
+
+/** Primo giorno dopo `oggi` (entro tre settimane e dentro l'anno) che ha almeno una lezione. */
+export function prossimoGiornoConLezioni(stato, oggi) {
+  for (let i = 1; i <= GIORNI_AVANTI; i++) {
+    const d = aggiungiGiorni(oggi, i);
+    if (d > stato.anno.fine) return null;
+    if (lezioniNelPeriodo(stato, d).length) return d;
+  }
+  return null;
 }
 
 export function vistaOggi(ctx, { params }) {
   const stato = ctx.store.get();
-  const lun = params.settimana ? lunediDi(params.settimana) : settimanaIniziale(stato);
-  const p = piano(stato);
   const oggi = oggiISO();
-  const giorni = [0, 1, 2, 3, 4].map((i) => aggiungiGiorni(lun, i));
+  const agg = (fn, msg) => prova(() => ctx.store.aggiorna(fn), msg);
+  const passate = lezioniDaConfermare(stato, oggi).filter((l) => l.data < oggi);
 
-  return h('div',
+  return h('div.vista-oggi',
     intestazione({
-      titolo: `Settimana dal ${formatta(lun).slice(0, 5)}`,
+      titolo: `Oggi, ${formatta(oggi, true)}`,
       occhiello: stato.anno.id,
-      briciole: ['Settimana', 'Tutte le classi'],
-      meta: ['Lezione 120\': 15\' accoglienza · 90\' attività (ultimi 20\' gioco a squadre) · 15\' cambio e rientro']
+      briciole: ['Oggi'],
+      meta: ['Le lezioni di oggi, cosa resta da confermare e gli avvisi: il resto è a un tocco.']
     },
-      h('button', { onclick: () => conParametri({ settimana: aggiungiGiorni(lun, -7) }), 'aria-label': 'Settimana precedente' }, '‹ Precedente'),
-      h('button', { onclick: () => conParametri({ settimana: settimanaIniziale(stato) }) }, 'Questa settimana'),
-      h('button', { onclick: () => conParametri({ settimana: aggiungiGiorni(lun, 7) }), 'aria-label': 'Settimana successiva' }, 'Successiva ›'),
-      h('input', { type: 'date', value: lun, 'aria-label': 'Vai alla settimana', onchange: (e) => e.target.value && conParametri({ settimana: e.target.value }) }),
-      h('button', { onclick: () => apriLezioniNonSvolte(ctx, { dal: giorni.includes(oggi) ? oggi : lun }) }, 'Lezioni non svolte…')),
+    h('a.bottone', { href: '#/gestionale/settimana' }, icona('settimana'), 'Tutta la settimana'),
+    h('a.bottone', { href: '#/gestionale/agenda' }, icona('agenda'), 'Agenda')),
+    bloccoDaConfermare(passate, agg),
+    bloccoLezioni(ctx, stato, oggi, agg),
     pannelloGiochi(stato, oggi),
     pannelloPochiVoti(stato, oggi),
     pannelloRecuperi(stato),
-    griglia(stato, p, giorni, oggi));
+    bloccoScorciatoie(stato, params));
 }
 
-/** Fasce orarie distinte della settimana (stesso inizio e fine = stessa fascia), in ordine di orario. */
-export function fasceOrarie(lezioni) {
-  const minuti = (hhmm) => { const [o, m] = hhmm.split(':').map(Number); return o * 60 + m; };
-  const chiavi = [...new Set(lezioni.map((l) => `${l.inizio}–${l.fine}`))];
-  return chiavi.map((k) => {
-    const [inizio, fine] = k.split('–');
-    return { chiave: k, inizio, fine };
-  }).sort((a, b) => minuti(a.inizio) - minuti(b.inizio) || minuti(a.fine) - minuti(b.fine));
+function bloccoDaConfermare(passate, agg) {
+  if (!passate.length) return null;
+  const n = passate.length;
+  return h('section.scheda.attenzione.da-confermare-oggi', { 'aria-label': 'Lezioni passate da confermare' },
+    h('div.intestazione',
+      h('h2', n === 1 ? '1 lezione passata da confermare' : `${n} lezioni passate da confermare`)),
+    h('p.tenue', `La più vecchia è del ${formatta(passate[0].data, true)}. Se le hai svolte tutte, confermale in un colpo; altrimenti rivedile nell'Agenda.`),
+    h('div.barra-agenda',
+      h('button.primario', {
+        onclick: () => agg((s) => A.confermaLezioni(s, passate), `${n} lezioni passate confermate come svolte`)
+      }, 'Conferma tutte come svolte'),
+      h('a.bottone', { href: `#/gestionale/agenda?settimana=${lunediDi(passate[0].data)}` }, 'Rivedile nell\'Agenda')));
 }
 
-/** Orario settimanale: una riga per fascia oraria, una colonna per giorno; stesso orario = stessa riga. */
-function griglia(stato, p, giorni, oggi) {
-  const perGiorno = giorni.map((d) => ({
-    d,
-    chiusura: stato.anno.chiusure.find((c) => d >= c.dal && d <= c.al),
-    lezioni: stato.classi.map((c) => ({ c, l: p[c.codice]?.lezioni.find((x) => x.data === d) })).filter((x) => x.l)
-  }));
-  const fasce = fasceOrarie(perGiorno.flatMap((g) => g.lezioni.map((x) => x.l)));
-  const classiGiorno = (g) => `${g.d === oggi ? '.oggi' : ''}${g.chiusura ? '.chiuso' : ''}`;
-  return h('div.settimana-scorri', h('section.settimana-orario', { 'aria-label': 'Orario della settimana' },
-    h('div.angolo', 'Orario'),
-    perGiorno.map((g) => h(`div.testa-giorno${classiGiorno(g)}`,
-      h('h3', GIORNI_LUNGHI[toDate(g.d).getUTCDay()].slice(0, 3), h('small', formatta(g.d).slice(0, 5))),
-      g.chiusura ? h('p.tenue', `Chiuso: ${g.chiusura.motivo}`) : null,
-      !g.lezioni.length && !g.chiusura ? h('p.tenue', 'Nessuna lezione') : null)),
-    fasce.map((f) => [
-      h('div.fascia', { 'aria-label': `Fascia ${f.inizio}–${f.fine}` }, h('strong', f.inizio), h('span', f.fine)),
-      perGiorno.map((g) => h(`div.cella-fascia${classiGiorno(g)}`, { 'data-fascia': f.chiave },
-        g.lezioni.filter(({ l }) => `${l.inizio}–${l.fine}` === f.chiave).map(({ c, l }) => schedaLezione(stato, c, l))))
-    ])));
+function bloccoLezioni(ctx, stato, oggi, agg) {
+  const chiusura = stato.anno.chiusure.find((c) => oggi >= c.dal && oggi <= c.al);
+  const diOggi = lezioniNelPeriodo(stato, oggi, oggi, { conSaltate: true });
+  if (diOggi.length) {
+    return h('section.scheda.giorno-agenda.oggi', { 'aria-label': 'Lezioni di oggi' },
+      h('div.intestazione', h('h2', 'Le lezioni di oggi')),
+      h('ul.lezioni-agenda', diOggi.map((l) => rigaLezione(ctx, l, oggi, agg, { conRegistro: true }))));
+  }
+  const prossimo = prossimoGiornoConLezioni(stato, oggi);
+  const delProssimo = prossimo ? lezioniNelPeriodo(stato, prossimo, prossimo, { conSaltate: true }) : [];
+  return h('section.scheda.giorno-agenda', { 'aria-label': 'Lezioni di oggi' },
+    h('div.intestazione', h('h2', 'Le lezioni di oggi')),
+    h('p.tenue', chiusura ? `Oggi la scuola è chiusa: ${chiusura.motivo}.` : 'Oggi non hai lezioni.'),
+    prossimo ? [
+      h('h3', `Prossime lezioni: ${formatta(prossimo, true)}`),
+      h('ul.lezioni-agenda', delProssimo.map((l) => rigaLezione(ctx, l, oggi, agg, { conRegistro: true })))
+    ] : null);
 }
 
-function schedaLezione(stato, c, l) {
-  const g = l.giornataId ? giornata(stato, l.giornataId) : null;
-  const daRec = daRecuperareClasse(stato, c.codice);
-  const nomi = alunniDi(stato, c.codice).filter((a) => daRec.has(a.id));
-  return h(`div.lezione.t-${l.tipo}`,
-    h('div.riga', h('strong', c.codice), h('small', `${l.inizio}–${l.fine}`), etichettaTipo(l.tipo)),
-    l.aula ? h('div.avviso-cella', 'In aula (palestra inagibile)') : null,
-    g ? h('div', h('a', { href: `#/gestionale/registro?classe=${c.codice}&g=${g.id}` }, `${g.id} · ${g.descrizione}`), avanzamento(stato, c, g)) : null,
-    l.sottoObiettivi?.length ? h('div', l.sottoObiettivi.map((cod) => chipSotto(stato, c.livello, cod))) : null,
-    l.tipo === 'recupero' && l.recuperoDi ? h('div', `Recupero di ${l.recuperoDi}`) : null,
-    l.motivo && l.tipo !== 'prova' ? h('div.tenue', l.motivo) : null,
-    nomi.length && ['recupero', 'normale', 'cuscinetto'].includes(l.tipo)
-      ? h('div.avviso-cella', `Da recuperare: ${nomi.map((a) => `${a.numero} ${a.cognomeNome}`).join(', ')}`)
-      : null);
-}
-
-function avanzamento(stato, c, g) {
-  const { fatti, totale } = avanzamentoGiornata(stato, c.codice, g.id);
-  if (!totale) return null;
-  const pct = Math.round((fatti / totale) * 100);
-  return h('span.anello', { style: `--p: ${pct}`, title: `Registrati ${fatti}/${totale}`, 'aria-label': `Registrati ${fatti} su ${totale}` }, h('span', `${pct}%`));
-}
-
-/** Recuperi in sospeso di tutte le classi, con collegamento al registro della giornata. */
-function pannelloRecuperi(stato) {
-  const voci = stato.classi.flatMap((c) => {
-    const daRec = daRecuperareClasse(stato, c.codice);
-    return alunniDi(stato, c.codice).filter((a) => daRec.has(a.id))
-      .flatMap((a) => [...daRec.get(a.id)].map((gId) => ({ c, a, gId })));
-  });
-  if (!voci.length) return null;
-  return h('details.scheda',
-    h('summary', h('strong', 'Recuperi in sospeso '), h('span.badge-rec', voci.length)),
-    h('ul', voci.map(({ c, a, gId }) => h('li',
-      h('a', { href: `#/gestionale/registro?classe=${c.codice}&g=${gId}` }, `${c.codice} · n. ${a.numero} ${a.cognomeNome} · ${gId}`)))));
-}
-
-/** Avviso di fine quadrimestre: chi ha ancora pochi voti e quante lezioni restano per rimediare. */
-/** Giochi della Gioventù: classi rimaste indietro rispetto alle altre su una giornata dei Giochi. */
-function pannelloGiochi(stato, oggi) {
-  const allerte = allertaGiochi(stato, oggi);
-  if (!allerte.length) return null;
-  const quando = (m) => (m.data ? `prevista il ${formatta(m.data)}` : m.stato);
-  return h('details.scheda.attenzione', { open: true },
-    h('summary', h('strong', 'Giochi della Gioventù: '), 'classi rimaste indietro'),
-    h('ul', allerte.map((a) => h('li',
-      h('b', `${a.giornata.id} ${a.giornata.descrizione}`), ` — già svolta da ${a.svolte.join(', ')}; manca a `,
-      a.mancanti.map((m, i) => [i ? ', ' : '', h('a', { href: `#/gestionale/calendario?classe=${m.classe}` }, h('b', m.classe)), ` (${quando(m)})`])))),
-    h('p.tenue', 'Tutte le classi devono avere le stesse rilevazioni e le stesse opportunità per i Giochi: recupera queste giornate prima di altre prove.'));
-}
-
-function pannelloPochiVoti(stato, oggi) {
-  const a = allertaPochiVoti(stato, oggi);
-  if (!a?.classi.length) return null;
-  const n = a.classi.reduce((t, c) => t + c.alunni.length, 0);
-  return h('details.scheda.attenzione', { open: true },
-    h('summary', h('strong', `Fine del ${a.quadrimestre === 'Q1' ? '1°' : '2°'} quadrimestre tra ${a.giorni} giorni (${formatta(a.fine)}): `),
-      `${n} alunni con meno di ${a.min} voti in A o B`),
-    h('ul', a.classi.map((c) => h('li',
-      h('a', { href: `#/gestionale/riepilogo?classe=${c.classe}&q=${a.quadrimestre}` }, h('b', c.classe)),
-      ` (${c.lezioniRimaste} lezioni rimaste): `,
-      c.alunni.map((x) => `n. ${x.numero} ${x.cognomeNome} (A ${x.nA}, B ${x.nB})`).join(' · ')))),
-    h('p.tenue', 'Usa le lezioni rimaste per i recuperi, oppure prevedi una valutazione alternativa (scritta/orale).'));
+/** Scorciatoie sulla classe in uso (la stessa che resta scelta in tutte le pagine). */
+function bloccoScorciatoie(stato, params) {
+  if (!stato.classi.length) {
+    return h('section.scheda', h('h2', 'Per iniziare'),
+      h('p', 'Non ci sono ancora classi. ', h('a', { href: '#/gestionale/classi' }, 'Crea la prima classe')));
+  }
+  const cl = classeScelta(stato, params);
+  const vai = (vista, testo, extra = '') => h('a.bottone.grande', { href: `#/gestionale/${vista}?classe=${cl.codice}${extra}` }, icona(vista), testo);
+  return h('section.scheda.scorciatoie', { 'aria-label': 'Scorciatoie per classe' },
+    h('div.intestazione', h('h2', `Classe ${cl.codice}`), h('span.tenue', `${cl.livello}ª · plesso ${cl.plesso}`)),
+    selettoreClasse(stato, cl.codice),
+    h('div.scorciatoie-bottoni',
+      vai('registro', 'Registro'),
+      vai('riepilogo', 'Riepilogo e giudizi'),
+      vai('calendario', 'Calendario'),
+      vai('classi', 'Alunni'),
+      vai('giochi', 'Giochi')));
 }

@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { fasceOrarie } from '../../src/ui/viste/oggi.js';
+import { fasceOrarie } from '../../src/ui/viste/settimana.js';
 
 describe('settimana: fasce orarie', () => {
   test('lezioni con lo stesso orario finiscono nella stessa fascia, in ordine di orario', () => {

@@ -5,7 +5,8 @@ import { lezioniDaConfermare } from '../dati/selettori.js';
 import { oggiISO } from '../pianificazione/date.js';
 
 export const VISTE_GESTIONALE = [
-  ['oggi', 'Settimana'],
+  ['oggi', 'Oggi'],
+  ['settimana', 'Settimana'],
   ['agenda', 'Agenda'],
   ['calendario', 'Calendario'],
   ['classi', 'Classi e alunni'],
@@ -82,7 +83,7 @@ export function avviaApp(radice, ctx, { viste, vistaCampo, home }) {
 
 const VISTE_DENSE = ['registro', 'riepilogo', 'verifica'];
 const GRUPPI = [
-  ['Didattica', ['oggi', 'agenda', 'calendario', 'classi']],
+  ['Didattica', ['oggi', 'settimana', 'agenda', 'calendario', 'classi']],
   ['Valutazione', ['registro', 'riepilogo', 'verifica', 'rubriche']],
   ['Altro', ['giochi', 'attivita']],
   ['', ['scambio', 'impostazioni', 'guida']]

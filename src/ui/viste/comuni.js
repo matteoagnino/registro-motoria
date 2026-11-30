@@ -46,8 +46,26 @@ export function selettoreQuadrimestre(valore) {
   });
 }
 
+const CHIAVE_CLASSE = 'rm-classe';
+
+/** Ultima classe scelta su questo dispositivo (solo il codice, es. «5AM»; nessun dato personale). */
+export function classeRicordata() {
+  try { return localStorage.getItem(CHIAVE_CLASSE); } catch { return null; }
+}
+
+function ricordaClasse(codice) {
+  try { localStorage.setItem(CHIAVE_CLASSE, codice); } catch { /* storage non disponibile */ }
+}
+
+/**
+ * Classe della vista: quella nell'indirizzo (?classe=), altrimenti l'ultima scelta in qualunque pagina,
+ * altrimenti la prima. Così passando da Registro a Riepilogo si resta sulla stessa classe.
+ */
 export function classeScelta(stato, params) {
-  return stato.classi.find((c) => c.codice === params.classe) ?? ordinaClassi(stato.classi)[0];
+  const daRotta = stato.classi.find((c) => c.codice === params.classe);
+  if (daRotta) { ricordaClasse(daRotta.codice); return daRotta; }
+  const ricordata = classeRicordata();
+  return stato.classi.find((c) => c.codice === ricordata) ?? ordinaClassi(stato.classi)[0];
 }
 
 /** Modale con la rubrica di un sotto-obiettivo (o di un singolo indicatore). */
