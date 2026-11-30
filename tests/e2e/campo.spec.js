@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import { writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { apri, aggiungiAlunni, sorvegliaRete, scaricaTesto } from './aiuti.js';
+import { apri, aggiungiAlunni, sorvegliaRete, scaricaTesto, apriRiserva } from './aiuti.js';
 
 const cartella = mkdtempSync(join(tmpdir(), 'rm-e2e-'));
 
@@ -29,6 +29,7 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
 
   // Mac: pacchetto classe
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   const pacchetto = await scarica(page, () => page.getByRole('button', { name: 'Crea pacchetto classe' }).click(), 'test.rmpack.json');
 
   // iPad: offline (dopo che il service worker ha messo in cache l'app)
@@ -105,6 +106,7 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
 
   // Mac: import
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti1);
   await expect(page.getByRole('dialog')).toContainText('9 registrazioni nuove');
   await page.getByRole('button', { name: 'Importa', exact: true }).click();
@@ -115,6 +117,7 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
 
   // stesso file: nessun duplicato
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti1);
   await expect(page.getByRole('dialog')).toContainText('0 registrazioni nuove');
   await expect(page.getByRole('dialog')).toContainText('9 già presenti e identiche');
@@ -127,6 +130,7 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
   await expect(page.getByText('1 registrazioni')).toBeVisible();
   const voti2 = await scarica(page, () => page.getByRole('button', { name: 'Esporta e condividi (AirDrop)' }).click(), 'v2.rmvoti.json');
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti2);
   await expect(page.getByRole('dialog')).toContainText('1 modifiche da confermare');
   await expect(page.getByRole('dialog').locator('tbody tr')).toContainText('[8 7 8 7]');
@@ -171,6 +175,7 @@ test('pacchetto → registrazione offline → file voti → import idempotente e
   await apri(page, '#/campo/esporta');
   const voti3 = await scarica(page, () => page.getByRole('button', { name: 'Esporta e condividi (AirDrop)' }).click(), 'v3.rmvoti.json');
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti3);
   await expect(page.getByRole('dialog')).toContainText('Giochi: 1 tempi nuovi');
   await page.getByRole('button', { name: 'Importa', exact: true }).click();
@@ -184,6 +189,7 @@ test('Presenze: appello sull\'iPad (assente = AS, ritardo con orario) → file �
   await page.clock.setFixedTime(new Date('2026-11-02T11:00:00')); // 4BM in lezione 10:30–12:30, prova Q1-G03
   await aggiungiAlunni(page, '4BM');
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   const pacchetto = await scarica(page, () => page.getByRole('button', { name: 'Crea pacchetto classe' }).click(), 'pres.rmpack.json');
   await apri(page, '#/campo/home');
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa pacchetto classe' }).click(), pacchetto);
@@ -203,6 +209,7 @@ test('Presenze: appello sull\'iPad (assente = AS, ritardo con orario) → file �
   await apri(page, '#/campo/esporta');
   const voti = await scarica(page, () => page.getByRole('button', { name: 'Esporta e condividi (AirDrop)' }).click(), 'pres.rmvoti.json');
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti);
   await expect(page.getByRole('dialog')).toContainText('Presenze: 2 tra assenze, ritardi e uscite · 1 appelli');
   await page.getByRole('button', { name: 'Importa', exact: true }).click();
@@ -225,6 +232,7 @@ test('Attività sull\'iPad: creo un gioco con un tag, lo collego alla lezione e 
   await page.clock.setFixedTime(new Date('2026-11-02T11:00:00'));
   await aggiungiAlunni(page, '4BM');
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   const pacchetto = await scarica(page, () => page.getByRole('button', { name: 'Crea pacchetto classe' }).click(), 'att.rmpack.json');
   await apri(page, '#/campo/home');
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa pacchetto classe' }).click(), pacchetto);
@@ -244,6 +252,7 @@ test('Attività sull\'iPad: creo un gioco con un tag, lo collego alla lezione e 
   await apri(page, '#/campo/esporta');
   const voti = await scarica(page, () => page.getByRole('button', { name: 'Esporta e condividi (AirDrop)' }).click(), 'att.rmvoti.json');
   await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
   await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti);
   await page.getByRole('button', { name: 'Importa', exact: true }).click();
   await apri(page, '#/gestionale/attivita?tag=giochi di squadra');

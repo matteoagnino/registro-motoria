@@ -37,6 +37,7 @@ export function vistaProve(ctx, { params }) {
   const prove = stato.giornate.filter((g) => g.quadrimestre === q);
   const p = piano(stato);
   const oggi = oggiISO();
+  if (params.nuova) queueMicrotask(() => { conParametri({ nuova: '' }); editorProva(ctx, nuovaProva(ctx.store.get(), q), true); });
   return h('div.vista-prove',
     intestazione({ titolo: 'Prove in itinere' },
       h('div.segmenti', { role: 'group', 'aria-label': 'Quadrimestre' },

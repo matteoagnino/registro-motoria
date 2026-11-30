@@ -15,6 +15,7 @@ import { home } from './ui/viste/home.js';
 import { h } from './ui/dom.js';
 import { lezioneInUso, adessoLocale } from './dati/oggi.js';
 import { ricordaClasse } from './ui/viste/comuni.js';
+import { apriRicerca, attivaScorciatoiaRicerca } from './ui/ricerca.js';
 
 /** All'apertura del gestionale la classe in uso è quella in lezione adesso, o la prossima. */
 function classeAllApertura(ctx) {
@@ -125,7 +126,7 @@ async function avvia() {
   };
   ctx.store.ascolta(() => { if (ctx.statoSalvataggio !== 'errore') ctx.statoSalvataggio = 'in corso'; });
   ctx.descriviSalvataggio = () => {
-    if (erroreAvvio) return '⚠ registro salvato illeggibile: ripristina da Import/Export';
+    if (erroreAvvio) return '⚠ registro salvato illeggibile: ripristina da Archivio e backup';
     if (ctx.statoSalvataggio === 'errore') return 'Salvataggio non riuscito';
     if (ctx.statoSalvataggio === 'in corso') return 'Salvataggio in corso…';
     return `Salvato sul dispositivo${ctx.ultimoArchivio ? ` · archivio ${ctx.ultimoArchivio.toLocaleTimeString('it-IT')}` : ''}`;
@@ -144,6 +145,8 @@ async function avvia() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { ctx.store.salvaOra(); ctx.campoStore.salvaOra(); }
   });
+  ctx.apriRicerca = () => apriRicerca(ctx);
+  attivaScorciatoiaRicerca(ctx);
   avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio: classeAllApertura });
   ctx.campoStore.ascolta(() => ctx.ridisegna());
   controllaAggiornamenti().catch((e) => console.warn('Controllo aggiornamenti non riuscito', e));
@@ -151,7 +154,7 @@ async function avvia() {
   // Chiede al browser di non cancellare mai da solo i dati (Safari lo fa con i siti poco usati).
   ctx.memoriaProtetta = await navigator.storage?.persist?.().catch(() => false) ?? false;
   if (erroreAvvio) {
-    document.body.prepend(h('div.banner-errore', `Impossibile leggere il registro salvato: ${erroreAvvio.message}. Vai in Import/Export per ripristinare un backup.`));
+    document.body.prepend(h('div.banner-errore', `Impossibile leggere il registro salvato: ${erroreAvvio.message}. Vai in Archivio e backup per ripristinare un backup.`));
   }
 }
 

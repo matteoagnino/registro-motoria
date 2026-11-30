@@ -41,3 +41,9 @@ export async function scaricaTesto(download) {
   for await (const p of stream) pezzi.push(p);
   return Buffer.concat(pezzi);
 }
+
+/** Apre la sezione «Senza Wi-Fi» (pacchetto classe e file voti) se è chiusa. */
+export async function apriRiserva(page) {
+  const d = page.locator('details.riserva');
+  if (await d.count() && !(await d.evaluate((x) => x.open))) await d.locator('summary').click();
+}

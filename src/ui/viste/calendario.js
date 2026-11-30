@@ -19,6 +19,7 @@ export function vistaCalendario(ctx, { params }) {
   const vista = VISTE.some(([k]) => k === params.vista) ? params.vista : 'settimana';
   const cl = classeScelta(stato, params);
   const oggi = oggiISO();
+  if (params.nonSvolte) queueMicrotask(() => { conParametri({ nonSvolte: '' }); apriLezioniNonSvolte(ctx, { dal: oggi }); });
   return h('div.vista-calendario',
     intestazione({ titolo: 'Calendario' },
       h('div.segmenti', { role: 'group', 'aria-label': 'Cosa vedere' },

@@ -1,4 +1,4 @@
-// Import/Export: archivio, backup, pacchetto classe per iPad, import file voti, export Excel.
+// Archivio e backup: archivio, backup, pacchetto classe per iPad, import file voti, export Excel.
 import { h, select, modale, conferma, avviso } from '../dom.js';
 import {
   supportaCartella, scegliCartella, salvaInCartella, leggiDaCartella, serializzaArchivio, deserializzaArchivio,
@@ -13,7 +13,7 @@ import { sincronizzaConIpad } from '../sincroMac.js';
 export function vistaScambio(ctx) {
   const stato = ctx.store.get();
   return h('div',
-    intestazione('Import / Export'),
+    intestazione('Archivio e backup'),
     h('div.griglia-2',
       sezioneArchivio(ctx),
       sezioneIpad(ctx, stato),
@@ -90,11 +90,11 @@ async function ripristina(ctx, testo, origine) {
 
 function sezioneIpad(ctx, stato) {
   const scelte = new Set(stato.classi.map((c) => c.codice));
-  return h('div.scheda', h('h2', 'iPad: pacchetto classe e file voti'),
-    h('h3', 'Sincronizzazione diretta (consigliata)'),
-    h('p.tenue', 'Mac e iPad sulla stessa Wi-Fi: in un colpo solo i voti arrivano qui e le classi aggiornate vanno all\'iPad. Si inquadrano due codici QR, i dati passano direttamente tra i due dispositivi.'),
+  return h('div.scheda', h('h2', 'iPad'),
+    h('p.tenue', 'Mac e iPad sulla stessa Wi-Fi: in un colpo solo voti, presenze e attività arrivano qui e le classi aggiornate vanno all\'iPad. Si inquadrano due codici QR, i dati passano direttamente tra i due dispositivi.'),
     h('button.primario', { onclick: () => sincronizzaConIpad(ctx) }, 'Sincronizza con l\'iPad'),
-    h('h3', { style: { marginTop: '1rem' } }, '1 · Pacchetto classe (Mac → iPad)'),
+    h('details.riserva', h('summary', 'Senza Wi-Fi: file da passare con AirDrop'),
+    h('h3', '1 · Pacchetto classe (Mac → iPad)'),
     h('p.tenue', 'Contiene nomi, giornate, rubriche e voti già registrati delle classi scelte. Mandalo all\'iPad con AirDrop e importalo in modalità Campo.'),
     h('div', ordinaClassi(stato.classi).map((c) => h('label', { style: { marginRight: '.8rem', display: 'inline-block' } },
       h('input', { type: 'checkbox', checked: true, onchange: (e) => (e.target.checked ? scelte.add(c.codice) : scelte.delete(c.codice)) }), ` ${c.codice}`))),
@@ -109,7 +109,7 @@ function sezioneIpad(ctx, stato) {
     h('h3', { style: { marginTop: '1rem' } }, '2 · Voti dall\'iPad al Mac'),
     h('p', h('b', 'Automatico: '), `sull'iPad «Esporta voti» → Condividi → Salva su File → cartella «${CARTELLA_VOTI}» dentro la cartella archivio (iCloud Drive o Drive sincronizzato sul Mac). Il gestionale la controlla da solo ogni minuto e quando torni sulla finestra: importa i voti nuovi e ti chiede conferma solo se un voto già presente è cambiato.`),
     h('p.tenue', 'In alternativa: AirDrop e importa a mano. Reimportare lo stesso file non crea doppioni. Prima di ogni import viene fatto un backup.'),
-    h('button', { onclick: () => importaVoti(ctx) }, 'Importa file voti a mano…'));
+    h('button', { onclick: () => importaVoti(ctx) }, 'Importa file voti a mano…')));
 }
 
 async function importaVoti(ctx) {

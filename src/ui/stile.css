@@ -747,3 +747,19 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .spunta-attivita { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .spunta-attivita input { width: 22px; height: 22px; }
 [hidden] { display: none !important; }
+
+/* Menu a due livelli, ricerca, percorso */
+.cerca-menu { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin: 8px 0 16px; padding: 0 12px; background: var(--fill); border-radius: 4px; color: var(--sec); justify-content: flex-start; font-weight: 500; }
+.cerca-menu kbd { margin-left: auto; font: 500 12px var(--font); color: var(--sec); }
+.sottomenu { list-style: none; margin: 4px 0 8px 22px; padding: 0 0 0 12px; border-left: 1px solid var(--sep); display: grid; gap: 4px; }
+.sottomenu a { min-height: 36px; }
+.percorso { display: flex; align-items: center; gap: 4px; }
+.percorso a { color: var(--sec); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .percorso a:hover { color: var(--accent); } }
+.percorso .sep { color: var(--sec); }
+.ricerca-rapida { display: grid; gap: 8px; min-width: min(560px, 90vw); }
+.campo-ricerca { font-size: 18px; min-height: 48px; width: 100%; }
+.risultati-ricerca { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; }
+.risultati-ricerca li { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; border-radius: 4px; cursor: pointer; min-height: 44px; }
+.risultati-ricerca li.scelto { background: var(--accent-fill, rgba(0, 113, 227, .14)); }
+.gruppo-ris { color: var(--sec); font-size: 13px; min-width: 64px; }

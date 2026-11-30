@@ -211,4 +211,11 @@ pubblicazione alla fine (autorizzata).
   dalla riga lezione (Oggi/Calendario, «Attività svolte…») e sull'iPad dal banner «Adesso».
   Corretti: export iPad che rifiutava file con sole presenze/attività; `[hidden]` sovrascritto dal CSS.
   Test: 254 unitari, 20 E2E.
-Prossimo batch: B8 (menu, ricerca rapida, percorso, nomi).
+- B8 fatto: menu a due livelli (app.js `MENU`): Ogni giorno (Oggi · Classe ▸ Registro/Riepilogo e giudizi/Argo/Alunni ·
+  Prove in itinere · Calendario), Risorse (Giochi · Attività e giochi · Rubriche), Archivio e impostazioni ▸ Archivio e
+  backup/Impostazioni/Guida. Percorso cliccabile in alto («Classe 4BM › Riepilogo e giudizi»), «← Oggi», bottone
+  «Cerca ⌘K» nel menu. ui/ricerca.js: classi, alunni (apre la scheda), prove, attività, azioni (anche ?nuova=1 in Prove
+  e ?nonSvolte=1 nel Calendario). Pacchetto classe e file voti in «Senza Wi-Fi» (details.riserva) sul Mac e
+  nell'Esporta dell'iPad; tolto «Nuovo pacchetto» dalla home iPad. «Import/Export» → «Archivio e backup».
+  Test: 256 unitari (ricerca.test.js), 21 E2E (aiuto `apriRiserva`).
+Prossimo batch: B9 (iPad ridisegnato).

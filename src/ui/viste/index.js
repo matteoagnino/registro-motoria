@@ -22,6 +22,7 @@ export const viste = {
   riepilogo: vistaRiepilogo,
   verifica: (ctx, r) => vistaArgo(ctx, { ...r, params: { modo: 'tutte', ...r.params } }),
   argo: vistaArgo,
+  classe: vistaRegistro,
   rubriche: vistaRubriche,
   giochi: vistaGiochi,
   attivita: vistaAttivita,

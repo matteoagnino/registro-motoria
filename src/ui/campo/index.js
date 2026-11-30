@@ -95,18 +95,17 @@ function home(ctx) {
       testa('Registro Motoria · Campo', 'Registrazione voti in palestra · funziona offline', h('a.bottone.grande', { href: '#/gestionale/oggi' }, 'Gestionale')),
       h('div.campo-corpo', h('div.scheda',
         h('h2', 'Nessuna classe su questo iPad'),
-        h('p', 'Con Mac e iPad sulla stessa Wi-Fi: sul Mac Import/Export → «Sincronizza con l\'iPad», poi qui «Sincronizza con il Mac».'),
+        h('p', 'Con Mac e iPad sulla stessa Wi-Fi: sul Mac Archivio e backup → «Sincronizza con l\'iPad», poi qui «Sincronizza con il Mac».'),
         h('div.barra',
           h('a.bottone.primario.grande', { href: '#/campo/sincro' }, 'Sincronizza con il Mac'),
           h('button.grande', { onclick: () => importa(ctx) }, 'Importa pacchetto classe')),
-        h('p.tenue', 'In alternativa: sul Mac «Crea pacchetto classe», invialo con AirDrop e importalo qui.'))));
+        h('p.tenue', 'Senza Wi-Fi: sul Mac «Crea pacchetto classe», invialo con AirDrop e importalo qui.'))));
   }
   const oggi = oggiISO();
   const gs = giornoSettimana(oggi);
   const nEsp = nDaEsportare(c);
   return h('div',
     testa('Scegli la classe', `Pacchetto del ${new Date(c.pacchetto.creatoIl).toLocaleString('it-IT')} · ${c.pacchetto.anno}`,
-      h('button.grande', { onclick: () => importa(ctx) }, 'Nuovo pacchetto'),
       h('a.bottone.grande', { href: '#/campo/sincro' }, 'Sincronizza'),
       h('a.bottone.grande.primario', { href: '#/campo/esporta' }, icona('esporta'), `Esporta voti${nEsp ? ` (${nEsp})` : ''}`)),
     h('div.campo-corpo',
@@ -437,7 +436,9 @@ function esporta(ctx) {
       h('button.primario.grande', { onclick: () => fai(false), disabled: !nuove }, 'Esporta e condividi (AirDrop)'),
       h('p', h('b', 'Per farli arrivare da soli sul Mac: '), 'nel menu Condividi scegli «Salva su File» e la cartella «voti-ipad» dentro la cartella archivio (iCloud Drive o Drive). L\'iPad ricorda l\'ultima cartella usata; il gestionale sul Mac li importa da solo.'),
       h('p.tenue', { style: { marginTop: '1rem' } }, `Hai perso un file? Puoi riesportare tutte le ${tutte} registrazioni fatte su questo iPad: sul Mac i doppioni vengono ignorati.`),
-      h('button.grande', { onclick: () => fai(true), disabled: !tutte }, 'Riesporta tutto')),
+      h('button.grande', { onclick: () => fai(true), disabled: !tutte }, 'Riesporta tutto'),
+      h('details.riserva', h('summary', 'Senza Wi-Fi: importa un pacchetto classe dal Mac'),
+        h('button.grande', { onclick: () => importa(ctx) }, 'Importa pacchetto classe'))),
     h('div.scheda', h('h2', 'Sicurezza dei dati sull\'iPad'),
       ctx.memoriaProtetta
         ? h('p.ok-testo', '✓ Memoria protetta: l\'iPad non cancella da solo i dati di Registro Motoria.')

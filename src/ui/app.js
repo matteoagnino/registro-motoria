@@ -6,19 +6,19 @@ import { oggiISO } from '../pianificazione/date.js';
 
 export const VISTE_GESTIONALE = [
   ['oggi', 'Oggi'],
-  ['settimana', 'Settimana'],
-  ['agenda', 'Agenda'],
   ['calendario', 'Calendario'],
-  ['classi', 'Classi e alunni'],
   ['prove', 'Prove in itinere'],
   ['registro', 'Registro'],
-  ['riepilogo', 'Riepilogo'],
-  ['verifica', 'Verifica voti'],
+  ['riepilogo', 'Riepilogo e giudizi'],
   ['argo', 'Argo'],
+  ['classi', 'Alunni'],
+  ['verifica', 'Argo'],
+  ['agenda', 'Calendario'],
+  ['settimana', 'Calendario'],
   ['rubriche', 'Rubriche'],
   ['giochi', 'Giochi'],
   ['attivita', 'Attività e giochi'],
-  ['scambio', 'Import/Export'],
+  ['scambio', 'Archivio e backup'],
   ['impostazioni', 'Impostazioni'],
   ['guida', 'Guida']
 ];
@@ -91,12 +91,23 @@ export function avviaApp(radice, ctx, { viste, vistaCampo, home, allAvvio }) {
 }
 
 const VISTE_DENSE = ['registro', 'riepilogo', 'verifica', 'argo'];
-const GRUPPI = [
-  ['Didattica', ['oggi', 'calendario', 'classi']],
-  ['Valutazione', ['prove', 'registro', 'riepilogo', 'argo', 'rubriche']],
-  ['Altro', ['giochi', 'attivita']],
-  ['', ['scambio', 'impostazioni', 'guida']]
+/**
+ * Menu a due livelli al massimo: una voce madre (Classe, Archivio e impostazioni) mostra le sue pagine
+ * sotto di sé quando una di esse è aperta.
+ */
+const MENU = [
+  ['Ogni giorno', [{ id: 'oggi' }, { id: 'classe', nome: 'Classe', icona: 'classi', figli: ['registro', 'riepilogo', 'argo', 'classi'] },
+    { id: 'prove' }, { id: 'calendario' }]],
+  ['Risorse', [{ id: 'giochi' }, { id: 'attivita' }, { id: 'rubriche' }]],
+  ['', [{ id: 'archivio', nome: 'Archivio e impostazioni', icona: 'impostazioni', figli: ['scambio', 'impostazioni', 'guida'] }]]
 ];
+/** Pagina «madre» di una vista (per voce attiva, percorso in alto e vecchi indirizzi). */
+const ALIAS = { verifica: 'argo', agenda: 'calendario', settimana: 'calendario' };
+export function voceMadre(vista) {
+  const v = ALIAS[vista] ?? vista;
+  for (const [, voci] of MENU) for (const x of voci) if (x.id === v || x.figli?.includes(v)) return x;
+  return null;
+}
 const NOMI_VISTE = Object.fromEntries(VISTE_GESTIONALE);
 
 /** Numero di lezioni passate ancora da confermare nell'agenda (nel menu). */
@@ -127,19 +138,18 @@ function layoutGestionale(ctx, vista, contenuto) {
   } catch (e) {
     console.error(e);
     corpo = h('div.errore-vista', h('h2', 'Qualcosa non ha funzionato in questa schermata'), h('p', e.message),
-      h('p', 'I dati sono al sicuro. Prova a ricaricare la pagina o a tornare alla Settimana.'));
+      h('p', 'I dati sono al sicuro. Prova a ricaricare la pagina o a tornare a Oggi.'));
   }
   const nascosta = sidebarNascosta(vista);
   const stato = ctx.store.get();
   return h(`div.gestionale${nascosta ? '.senza-sidebar' : ''}`,
     h('nav.menu', { 'aria-label': 'Sezioni del gestionale', 'aria-hidden': nascosta ? 'true' : null, inert: nascosta || null },
       h('div.marchio', h('strong', 'Registro Motoria'), h('small', `${stato.anno.id} · I.C. Pacinotti`)),
-      GRUPPI.map(([titolo, voci]) => h('div.gruppo-menu',
+      h('button.cerca-menu', { type: 'button', onclick: () => ctx.apriRicerca?.(), 'aria-label': 'Cerca (⌘K)' },
+        icona('cerca'), h('span', 'Cerca'), h('kbd', '⌘K')),
+      MENU.map(([titolo, voci]) => h('div.gruppo-menu',
         titolo ? h('h6', titolo) : h('div.separatore-menu'),
-        h('ul', voci.map((id) => h('li', h('a', {
-          href: `#/gestionale/${id}`, class: id === vista ? 'attivo' : '', 'aria-current': id === vista ? 'page' : null
-        }, icona(id), h('span', NOMI_VISTE[id]), id === 'classi' ? h('span.conta', stato.classi.length) : null,
-          id === 'calendario' ? contaDaConfermare(stato) : null)))))),
+        h('ul', voci.map((x) => vocemenu(ctx, stato, x, vista))))),
       h('div.gruppo-menu', h('h6', 'iPad'), h('ul', h('li', h('a', { href: '#/campo/home' }, icona('campo'), h('span', 'Modalità campo')))))),
     h('div.area',
       h('header.toolbar',
@@ -148,8 +158,38 @@ function layoutGestionale(ctx, vista, contenuto) {
           'aria-label': nascosta ? 'Mostra la barra laterale' : 'Nascondi la barra laterale', 'aria-expanded': String(!nascosta)
         }, icona('sidebar')),
         vista !== 'oggi' ? h('a.bottone.torna-oggi', { href: '#/gestionale/oggi', 'aria-label': 'Torna a Oggi' }, icona('indietro'), 'Oggi') : null,
-        h('div.toolbar-titolo', NOMI_VISTE[vista]),
+        percorso(ctx, stato, vista),
         h('div.spazio'),
         h('div.salvataggio', { role: 'status', title: ctx.descriviSalvataggio?.() ?? '' }, h('span.punto'), h('span.salvataggio-testo', ctx.descriviSalvataggio?.() ?? ''))),
       h('main.contenuto', { id: 'contenuto' }, corpo)));
+}
+
+function vocemenu(ctx, stato, x, vista) {
+  const reale = ALIAS[vista] ?? vista;
+  const madreAttiva = x.figli?.includes(reale);
+  const href = x.figli ? `#/gestionale/${x.figli[0]}` : `#/gestionale/${x.id}`;
+  const attiva = x.id === reale || madreAttiva;
+  return h('li',
+    h(`a${attiva ? '.attivo' : ''}`, { href, 'aria-current': x.id === reale ? 'page' : null, 'aria-expanded': x.figli ? String(Boolean(madreAttiva)) : null },
+      icona(x.icona ?? x.id), h('span', x.nome ?? NOMI_VISTE[x.id]),
+      x.id === 'calendario' ? contaDaConfermare(stato) : null),
+    x.figli && madreAttiva ? h('ul.sottomenu', x.figli.map((f) => h('li', h(`a${f === reale ? '.attivo' : ''}`, {
+      href: `#/gestionale/${f}`, 'aria-current': f === reale ? 'page' : null
+    }, h('span', NOMI_VISTE[f]))))) : null);
+}
+
+/** Percorso in alto, cliccabile: «Classe 5AM › Riepilogo e giudizi», «Archivio e impostazioni › Guida». */
+function percorso(ctx, stato, vista) {
+  const reale = ALIAS[vista] ?? vista;
+  const madre = voceMadre(reale);
+  if (!madre?.figli) return h('div.toolbar-titolo', NOMI_VISTE[reale]);
+  const nomeMadre = madre.id === 'classe' ? `Classe ${classeRicordataCodice(stato)}` : madre.nome;
+  return h('nav.toolbar-titolo.percorso', { 'aria-label': 'Sei qui' },
+    h('a', { href: `#/gestionale/${madre.figli[0]}` }, nomeMadre), h('span.sep', { 'aria-hidden': 'true' }, ' › '), h('span', NOMI_VISTE[reale]));
+}
+
+function classeRicordataCodice(stato) {
+  let c = null;
+  try { c = localStorage.getItem('rm-classe'); } catch { /* storage non disponibile */ }
+  return stato.classi.some((x) => x.codice === c) ? c : (stato.classi[0]?.codice ?? '');
 }

@@ -443,3 +443,28 @@ test('Argo: scelgo la prova, il voto è subito accanto al nome, segno i copiati 
   await page.getByRole('button', { name: 'Fine quadrimestre' }).click();
   await expect(page.getByRole('button', { name: 'Copia tabella' })).toBeVisible();
 });
+
+test('Menu a due livelli, percorso in alto e ricerca rapida ⌘K', async ({ page }) => {
+  await aggiungiAlunni(page, '4BM');
+  await apri(page, '#/gestionale/riepilogo?classe=4BM');
+  await page.getByRole('button', { name: 'Mostra la barra laterale' }).click().catch(() => {});
+  const menu = page.getByRole('navigation', { name: 'Sezioni del gestionale' });
+  await expect(menu.getByRole('link', { name: 'Classe' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu.locator('.sottomenu').getByRole('link', { name: 'Riepilogo e giudizi' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('navigation', { name: 'Sei qui' })).toHaveText('Classe 4BM › Riepilogo e giudizi');
+  await expect(menu.getByRole('link', { name: 'Archivio e impostazioni' })).toHaveAttribute('aria-expanded', 'false');
+  // ⌘K: cerco un alunno e apro la sua scheda; poi una classe
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByLabel('Cerca nel registro').fill('prova 02');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog', { name: '2 · Alunno Prova 02' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByLabel('Cerca nel registro').fill('classe 5bb');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/registro\?classe=5BB/);
+  await expect(page.getByRole('heading', { name: 'Classe 5BB' })).toBeVisible();
+  // vecchi indirizzi
+  await apri(page, '#/gestionale/verifica?classe=4BM');
+  await expect(page.getByRole('button', { name: 'Tutte le prove' })).toHaveAttribute('aria-pressed', 'true');
+});

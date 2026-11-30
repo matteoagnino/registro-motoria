@@ -71,7 +71,7 @@ function avvia(ctx, testa, indietro) {
 
   const lettore = lettoreQR({ fotocamera: 'environment', onCodice: scambia });
   mostra(h('h2', 'Inquadra il codice sul Mac'),
-    h('p', 'Sul Mac: Import/Export → «Sincronizza con l\'iPad».'),
+    h('p', 'Sul Mac: Archivio e backup → «Sincronizza con l\'iPad».'),
     lettore.el);
   return { el, chiudi: () => { lettore.spegni(); chiudi(pc); } };
 }
