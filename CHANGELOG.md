@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 0.17.2 — icona aggiornata anche sul Mac (2026-12-01)
+- I file dell'icona hanno un nome nuovo, così Chrome li riscarica; identità dell'app installata fissata (`id`).
+
 ## 0.17.1 — nuova icona (2026-12-01)
 - Icona dell'app per Dock del Mac e schermata Home dell'iPad: il campo visto dall'alto, con la traiettoria e il cono,
   su blu notte. Versione «maskable» con margini per le icone ritagliate.

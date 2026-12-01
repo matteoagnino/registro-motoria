@@ -7,22 +7,24 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       injectRegister: 'script',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon-v2.svg', 'apple-touch-icon-v2.png'],
       manifest: {
         name: 'Registro Motoria',
         short_name: 'Registro',
         description: 'Gestionale di Educazione motoria — dati solo sul dispositivo',
         lang: 'it',
+        // identità fissa dell'app installata (uguale a quella di prima): cambia solo l'icona
+        id: './',
         start_url: './',
         scope: './',
         display: 'standalone',
         background_color: '#f5f5f7',
         theme_color: '#f5f5f7',
         icons: [
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' }
+          { src: 'icon-192-v2.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icon-v2.svg', sizes: 'any', type: 'image/svg+xml' }
         ]
       },
       workbox: {
