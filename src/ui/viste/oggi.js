@@ -10,6 +10,7 @@ import { icona } from '../icone.js';
 import { intestazione, selettoreClasse, ricordaClasse } from './comuni.js';
 import { rigaLezione } from './agenda.js';
 import { pannelloGiochi, pannelloPochiVoti, pannelloRecuperi } from './settimana.js';
+import { avvisoAzzeramento } from './giochi.js';
 
 /**
  * Classe della pagina Oggi: quella toccata qui (?classe=), altrimenti quella in lezione adesso o la prossima.
@@ -33,6 +34,7 @@ export function vistaOggi(ctx, { params }) {
   return h('div.vista-oggi',
     intestazione({ titolo: `Oggi, ${formatta(oggi, true)}` },
       h('a.bottone', { href: '#/gestionale/calendario' }, icona('calendario'), 'Calendario')),
+    avvisoAzzeramento(ctx),
     bloccoClasse(stato, params, adesso),
     bloccoDaConfermare(passate, agg),
     bloccoOrario(ctx, stato, adesso, agg),

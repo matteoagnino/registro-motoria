@@ -1,7 +1,7 @@
 // Scambio file a senso unico (SPEC §2): pacchetto classe Mac→iPad, file voti iPad→Mac.
 import { pianificaTutte, obiettiviProva } from '../pianificazione/planner.js';
 import { STATI_GIORNATA, validaInfortunio } from './infortunio.js';
-import { aggiornaRisultato, impostaIndividuale, trovaRisultato, PROVE_TEMPO } from '../giochi/giochi.js';
+import { aggiornaRisultato, impostaIndividuale, trovaRisultato, PROVE_TEMPO, RILEVAZIONI, tempoValido } from '../giochi/giochi.js';
 import { unisciPresenze, validaPresenzeFile, segnaAppello } from './presenze.js';
 import { esitoLezione } from './azioni.js';
 import { unisciPerData, validaDisegno } from '../attivita/attivita.js';
@@ -44,7 +44,10 @@ export function creaPacchetto(stato, codiciClassi, ora = new Date()) {
     giochi: {
       anno: stato.anno.id,
       penalita: stato.giochi.penalitaSupergym,
-      tempi: tempiDelMac(stato, codiciClassi)
+      tempi: tempiDelMac(stato, codiciClassi),
+      azzeratiIl: stato.giochi.azzeratiIl ?? null,
+      programma: stato.giochi.programma ?? [],
+      prove: stato.giochi.prove
     }
   };
 }
@@ -90,7 +93,7 @@ export function leggiFileVoti(testo) {
     try { validaInfortunio(r.infortunio); } catch { throw new Error('File voti danneggiato: infortunio non valido.'); }
   }
   for (const t of f.tempi ?? []) {
-    if (!t.alunnoId || !t.anno || !t.classe || !PROVE_TEMPO.includes(t.prova) || ![1, 2].includes(t.rilevazione)) throw new Error('File voti danneggiato: tempo dei Giochi incompleto.');
+    if (!t.alunnoId || !t.anno || !t.classe || !PROVE_TEMPO.includes(t.prova) || !RILEVAZIONI.includes(t.rilevazione)) throw new Error('File voti danneggiato: tempo dei Giochi incompleto.');
     if (t.tempo != null && !(Number.isFinite(t.tempo) && t.tempo > 0)) throw new Error('File voti danneggiato: tempo non valido.');
   }
   validaPresenzeFile(f.presenze);
@@ -145,7 +148,7 @@ function tempoSulMac(stato, t) {
 function analizzaTempi(stato, tempi, alunni) {
   const esito = { nuovi: [], uguali: [], modifiche: [] };
   for (const t of tempi) {
-    if (!alunni.has(t.alunnoId)) continue;
+    if (!alunni.has(t.alunnoId) || !tempoValido(stato.giochi, t)) continue;
     const mac = tempoSulMac(stato, t);
     if (!mac) { if (t.tempo != null) esito.nuovi.push(t); } else if (mac.tempo === t.tempo && mac.penalita === (t.penalita ?? 0)) esito.uguali.push(t);
     else esito.modifiche.push({ prima: mac, dopo: t });

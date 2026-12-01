@@ -188,3 +188,42 @@ export function archiviaStorico(stato, anno, rilevazione) {
   const restanti = stato.giochi.storico.filter((r) => !(r.anno === anno && r.rilevazione === rilevazione));
   return { ...stato, giochi: { ...stato.giochi, storico: [...restanti, ...nuove] } };
 }
+
+// ---------- Rilevazioni e programma delle sessioni (dal 2026-12-01) ----------
+
+export const N_RILEVAZIONI = 3;
+export const RILEVAZIONI = Array.from({ length: N_RILEVAZIONI }, (_, i) => i + 1);
+
+/** Programma di partenza: 3 giri da 3 lezioni, uguali per tutte le classi (Super Gym in una lezione dedicata). */
+export const PROGRAMMA_GIOCHI_2026_27 = [
+  ['2027-01-18', 1, ['supergym']], ['2027-01-25', 1, ['ostacoli', 'staffetta']], ['2027-02-01', 1, ['lancia', 'spikeball']],
+  ['2027-03-01', 2, ['supergym']], ['2027-03-08', 2, ['ostacoli', 'staffetta']], ['2027-03-15', 2, ['lancia', 'spikeball']],
+  ['2027-05-03', 3, ['supergym']], ['2027-05-10', 3, ['ostacoli', 'staffetta']], ['2027-05-17', 3, ['lancia', 'spikeball']]
+].map(([lunedi, rilevazione, prove]) => ({ lunedi, rilevazione, prove }));
+
+/** Sessione dei Giochi nella settimana (lunedì) o null. */
+export const sessioneGiochi = (giochi, lunedi) => (giochi?.programma ?? []).find((x) => x.lunedi === lunedi) ?? null;
+
+/** Nomi brevi delle prove per i testi. */
+export function nomiProve(giochi, ids) {
+  return ids.map((id) => giochi?.prove?.find((p) => p.id === id)?.nome ?? id).join(' + ');
+}
+
+/**
+ * Cancella per sempre i risultati dell'anno (decisione di Matteo del 2026-12-01: prove diverse tra le classi).
+ * `azzeratiIl` fa scartare i tempi più vecchi che arrivassero ancora dall'iPad.
+ */
+export function azzeraRisultatiAnno(stato, anno, adesso = new Date()) {
+  return {
+    ...stato,
+    giochi: {
+      ...stato.giochi,
+      risultati: stato.giochi.risultati.filter((r) => r.anno !== anno),
+      azzeratiIl: adesso.toISOString(),
+      azzeramentoDaConfermare: false
+    }
+  };
+}
+
+/** Un tempo arrivato dall'iPad vale solo se registrato dopo l'ultimo azzeramento. */
+export const tempoValido = (giochi, t) => !giochi?.azzeratiIl || (t.updatedAt ?? '') > giochi.azzeratiIl;

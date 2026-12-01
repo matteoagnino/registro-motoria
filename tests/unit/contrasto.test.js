@@ -59,3 +59,10 @@ describe.each([['Cielo chiaro', chiaro], ['Cielo scuro', scuro], ['Parquet chiar
     expect(contrasto(colore(t.accent), colore(t.content))).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('colore dei Giochi', () => {
+  test('leggibile sulle schede nei due temi', () => {
+    expect(contrasto(colore(chiaro.giochi), colore(chiaro.content))).toBeGreaterThanOrEqual(4.5);
+    expect(contrasto(colore(scuro.giochi), colore(scuro.content))).toBeGreaterThanOrEqual(4.5);
+  });
+});

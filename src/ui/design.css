@@ -41,6 +41,7 @@
   --macchia-1: rgba(15, 42, 74, .16);
   --macchia-2: rgba(95, 168, 224, .22);
   --macchia-3: rgba(127, 200, 200, .26);
+  --giochi: #8a4b00;
 }
 :root[data-sfondo="parquet"] {
   --win: #f7f2e9;
@@ -59,6 +60,7 @@
     --vetro: rgba(18, 29, 42, .74); --vetro-solido: #121d2a;
     --macchia-1: rgba(47, 111, 178, .24); --macchia-2: rgba(95, 168, 224, .10); --macchia-3: rgba(127, 200, 200, .07);
     --grana: .05;
+    --giochi: #f0b062;
   }
   :root:not([data-theme="light"])[data-sfondo="parquet"] {
     --win: #15110c; --macchia-1: rgba(196, 140, 60, .16); --macchia-2: rgba(226, 200, 150, .06); --macchia-3: rgba(250, 244, 230, .03);
@@ -78,6 +80,7 @@
   --l10: #5ac8fa; --l9: #30d158; --l8: #b5d64a; --l7: #ffd60a; --l6: #ff9f0a; --l5: #ff6961;
   --t10: #5ac8fa; --t9: #30d158; --t8: #b5d64a; --t7: #ffd60a; --t6: #ff9f0a; --t5: #ff6961;
   --rosso: #ff6961; --tinta: 24%;
+  --giochi: #f0b062;
 }
 :root[data-theme="dark"][data-sfondo="parquet"] {
   --win: #15110c; --macchia-1: rgba(196, 140, 60, .16); --macchia-2: rgba(226, 200, 150, .06); --macchia-3: rgba(250, 244, 230, .03);

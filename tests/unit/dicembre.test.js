@@ -4,6 +4,9 @@ import { migra_7_to_8 } from '../../src/dati/migrazioneDicembre.js';
 import { pianificaTutte, obiettiviProva } from '../../src/pianificazione/planner.js';
 import { assegnaCella, provaInCella, settimaneAnno, lezioneDellaSettimana } from '../../src/dati/pianoProve.js';
 import * as A from '../../src/dati/azioni.js';
+import * as G from '../../src/giochi/giochi.js';
+import { campoVuoto, importaPacchetto, campoTempo } from '../../src/dati/campo.js';
+import { creaPacchetto, leggiPacchetto, analizzaImport, leggiFileVoti } from '../../src/dati/scambio.js';
 
 const stato = creaStatoIniziale();
 const piano = pianificaTutte(stato);
@@ -110,5 +113,41 @@ describe('piano delle prove (tabella)', () => {
     expect(() => assegnaCella(stato, { classe: '4AM', lunedi: '2026-12-28', sottoObiettivi: ['1.1'] })).toThrow('non ha lezione');
     expect(() => assegnaCella(stato, { classe: '4AM', lunedi: '2027-01-11', sottoObiettivi: ['1.1', '1.2', '2.1', '4.1', '3.1'] })).toThrow('Al massimo 4');
     expect(() => assegnaCella(stato, { classe: '4AM', lunedi: '2027-01-11', sottoObiettivi: ['9.9'] })).toThrow('non esiste');
+  });
+});
+
+describe('Giochi: ricominciare le rilevazioni', () => {
+  const conRisultati = (s) => G.aggiornaRisultato(s, { anno: '2026/27', classe: '4AM', rilevazione: 1 }, (r) => G.impostaIndividuale(r, 'a1', { supergym: { tempo: 90, penalita: 0 } }));
+
+  test('la migrazione chiede conferma solo se ci sono risultati 2026/27; il programma ha 9 sessioni in 3 rilevazioni', () => {
+    expect(stato.giochi.azzeramentoDaConfermare).toBe(false);
+    const vecchio = conRisultati(statoDiPartenza());
+    const m = migra_7_to_8(vecchio);
+    expect(m.giochi.azzeramentoDaConfermare).toBe(true);
+    expect(m.giochi.risultati).toHaveLength(1); // nulla si cancella senza conferma
+    expect(stato.giochi.programma).toHaveLength(9);
+    expect(stato.giochi.programma[0]).toEqual({ lunedi: '2027-01-18', rilevazione: 1, prove: ['supergym'] });
+    expect(new Set(stato.giochi.programma.map((x) => x.rilevazione))).toEqual(new Set([1, 2, 3]));
+  });
+
+  test('dopo la conferma: risultati dell\'anno cancellati, i tempi vecchi dell\'iPad non tornano', () => {
+    const adesso = new Date('2026-12-01T12:00:00Z');
+    const m = G.azzeraRisultatiAnno(conRisultati(stato), '2026/27', adesso);
+    expect(m.giochi.risultati).toEqual([]);
+    expect(m.giochi.azzeratiIl).toBe(adesso.toISOString());
+    const vecchio = { id: 'x', anno: '2026/27', classe: '4AM', rilevazione: 1, alunnoId: 'a1', prova: 'supergym', tempo: 80, penalita: 0, updatedAt: '2026-11-20T10:00:00Z' };
+    const nuovo = { ...vecchio, id: 'y', updatedAt: '2027-01-18T10:00:00Z' };
+    const conAlunno = { ...m, alunni: [{ id: 'a1', classe: '4AM', numero: 1, cognomeNome: 'Alunno Prova 01', stato: 'Attivo' }] };
+    const an = analizzaImport(conAlunno, { registrazioni: [], tempi: [vecchio, nuovo] });
+    expect(an.tempi.nuovi.map((t) => t.id)).toEqual(['y']);
+    // sull'iPad: il pacchetto porta la data dell'azzeramento, i tempi registrati prima spariscono
+    let campo = campoTempo(campoVuoto('ipad'), { anno: '2026/27', classe: '4AM', rilevazione: 1, alunnoId: 'a1', prova: 'supergym', tempo: 80 }, new Date('2026-11-20T10:00:00Z'));
+    campo = importaPacchetto(campo, leggiPacchetto(JSON.stringify(creaPacchetto(conAlunno, ['4AM']))));
+    expect(campo.tempi).toEqual([]);
+  });
+
+  test('3ª rilevazione accettata nei file dall\'iPad', () => {
+    const f = { formato: 'registro-motoria-voti', registrazioni: [], tempi: [{ alunnoId: 'a', anno: '2026/27', classe: '4AM', prova: 'supergym', rilevazione: 3, tempo: 70 }] };
+    expect(() => leggiFileVoti(JSON.stringify(f))).not.toThrow();
   });
 });

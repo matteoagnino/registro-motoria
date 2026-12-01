@@ -799,3 +799,10 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .spunta-obiettivo input { width: 20px; height: 20px; }
 .unisci-prova { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 6px; }
 .unisci-prova label { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+
+/* Giochi: sessioni in tabella, in Oggi e sull'iPad */
+.tab-piano tr.riga-giochi td.giochi { display: table-cell; padding: 6px; color: var(--label); font-size: 12px; white-space: normal; min-width: 84px; }
+.tab-piano tr.riga-giochi td.giochi b { display: block; color: var(--giochi); }
+.tab-piano tr.riga-giochi th { color: var(--giochi); }
+.sessione-giochi { display: block; margin-top: 4px; font-weight: 600; color: var(--giochi); }
+.bottone.passo.giochi-oggi b { color: var(--giochi); }

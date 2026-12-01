@@ -1,7 +1,7 @@
 // Cronometro dei Giochi sull'iPad: Super Gym (tempo + penalità) e Superiamo gli ostacoli, salvati per alunno.
 import { h, avviso } from '../dom.js';
 import { campoTempo, trovaTempo } from '../../dati/campo.js';
-import { tempoGara, stazioniPenalita } from '../../giochi/giochi.js';
+import { tempoGara, stazioniPenalita, RILEVAZIONI } from '../../giochi/giochi.js';
 
 const PROVE = { supergym: 'Super Gym School', ostacoli: 'Superiamo gli ostacoli' };
 
@@ -66,7 +66,7 @@ export function vistaCronometro(ctx, codice, prova = 'supergym', ril = '1', test
       indietro(`#/campo/classe/${codice}`, 'Giornate'),
       h('a.bottone.grande', { href: `#/campo/attivita/${prova}` }, 'Scheda e disegno'),
       ...Object.entries(PROVE).map(([p, n]) => h(`a.bottone.grande${p === prova ? '.primario' : ''}`, { href: link(p, rilevazione), 'aria-current': p === prova ? 'page' : null }, n)),
-      ...[1, 2].map((r) => h(`a.bottone.grande${r === rilevazione ? '.primario' : ''}`, { href: link(prova, r) }, `${r}ª ril.`))),
+      ...RILEVAZIONI.map((r) => h(`a.bottone.grande${r === rilevazione ? '.primario' : ''}`, { href: link(prova, r) }, `${r}ª ril.`))),
     !scelto ? h('div.campo-corpo', h('div.vuoto', 'Nessun alunno in questa classe.')) :
       h('div.campo-corpo', pannello(ctx, { cl, scelto, prova, pen, salvato: salvato(scelto), chiave: chiaveDi(scelto), alunni, salvatoDi: salvato })),
     h('nav.nav-alunni', { 'aria-label': 'Scegli l\'alunno' }, alunni.map((a) => h(`a${salvato(a)?.tempo != null ? '.completo' : ''}${a.id === scelto?.id ? '.attivo' : ''}`, {

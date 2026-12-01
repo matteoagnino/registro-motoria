@@ -23,7 +23,10 @@ function unisci(dalPacchetto, locali, modificate) {
 export function importaPacchetto(campo, pacchetto, ora = new Date()) {
   const mod = new Set(campo.modificate);
   const reg = unisci(pacchetto.registrazioni, campo.registrazioni, mod);
-  const tempi = unisci(pacchetto.giochi?.tempi ?? [], campo.tempi ?? [], mod);
+  // dopo un azzeramento sul Mac, i tempi registrati prima sull'iPad non valgono più
+  const azzerati = pacchetto.giochi?.azzeratiIl;
+  const tempiLocali = (campo.tempi ?? []).filter((t) => !azzerati || (t.updatedAt ?? '') > azzerati);
+  const tempi = unisci(pacchetto.giochi?.tempi ?? [], tempiLocali, mod);
   const appelli = new Map([...(pacchetto.appelli ?? []), ...(campo.appelli ?? [])].map((x) => [`${x.classe}|${x.data}`, x]));
   return {
     ...campo,

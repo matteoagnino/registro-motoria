@@ -6,6 +6,7 @@ import * as A from '../../dati/azioni.js';
 import { piano, avanzamentoGiornata, sottoObiettiviDi, sottoObiettivo } from '../../dati/selettori.js';
 import { settimaneAnno, lezioneDellaSettimana, provaInCella, proveDellaSettimana, assegnaCella, MAX_OBIETTIVI } from '../../dati/pianoProve.js';
 import { formatta, oggiISO, lunediDi } from '../../pianificazione/date.js';
+import { sessioneGiochi, nomiProve } from '../../giochi/giochi.js';
 import { intestazione, classeNucleo } from './comuni.js';
 
 const NOMI_Q = { Q1: '1° quadrimestre', Q2: '2° quadrimestre' };
@@ -201,7 +202,13 @@ function tabellaPiano(ctx, stato, oggi) {
       h('th.nome', { scope: 'col' }, 'Classe'),
       settimane.map((w) => h(`th${w.lunedi === questa ? '.questa' : ''}${w.chiusa ? '.chiusa' : ''}`, { scope: 'col', 'data-settimana': w.lunedi },
         ddmm(w.lunedi), h('br'), h('small', w.chiusa ? 'chiusa' : `– ${ddmm(w.venerdi)}`))))),
-    h('tbody', classi.map((c) => h('tr',
+    h('tbody',
+      h('tr.riga-giochi', h('th.nome', { scope: 'row' }, '★ Giochi', h('small.tenue', ' tutte')),
+        settimane.map((w) => {
+          const x = sessioneGiochi(stato.giochi, w.lunedi);
+          return h('td.giochi', x ? [h('b', `${x.rilevazione}ª ril.`), h('small', nomiProve(stato.giochi, x.prove))] : '');
+        })),
+      classi.map((c) => h('tr',
       h('th.nome', { scope: 'row' }, c.codice, h('small.tenue', ` ${c.plesso}`)),
       settimane.map((w) => cellaPiano(ctx, stato, c, w, questa)))))));
   // all'apertura la settimana di oggi è in vista

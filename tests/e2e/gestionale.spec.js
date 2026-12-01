@@ -500,3 +500,13 @@ test('Piano delle prove: la tabella mostra Q1-G04 e una cella nuova crea la prov
   await apri(page, '#/gestionale/registro?classe=4AM&g=Q1-G05');
   await expect(page.getByRole('heading', { name: /Q1-G05 · Valutazione 2\.1/ })).toBeVisible();
 });
+
+test('Giochi dal 18/01: sessione in Oggi, riga nel piano delle prove, 3 rilevazioni', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2027-01-18T09:00:00'));
+  await apri(page, '#/gestionale/oggi');
+  await expect(page.locator('.sessione-giochi').first()).toHaveText('★ Giochi: Super Gym School · 1ª rilevazione');
+  await apri(page, '#/gestionale/prove');
+  await expect(page.locator('tr.riga-giochi')).toContainText('1ª ril.Super Gym School');
+  await apri(page, '#/gestionale/giochi?classe=4AM');
+  await expect(page.getByLabel('Rilevazione').locator('option')).toHaveCount(3);
+});

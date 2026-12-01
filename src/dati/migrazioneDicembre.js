@@ -2,6 +2,7 @@
 // iniziali o se manca ciò che aggiunge: rieseguita non cambia nulla.
 import { pianificaTutte } from '../pianificazione/planner.js';
 import { lunediDi, aggiungiGiorni } from '../pianificazione/date.js';
+import { PROGRAMMA_GIOCHI_2026_27 } from '../giochi/giochi.js';
 
 const ANNO = '2026/27';
 const SETTIMANA_BASKET = '2026-11-30';
@@ -71,7 +72,16 @@ export function migra_7_to_8(s) {
     }].sort((a, b) => a.id.localeCompare(b.id));
   }
 
-  // 7. Da ora la tabella comanda le date delle prove.
+  // 7. Giochi: i risultati 2026/27 si cancellano per sempre, ma solo dopo la conferma di Matteo nell'app;
+  //    3 rilevazioni con il programma delle sessioni dal 18/01, uguale per tutte le classi.
+  const conRisultati = (out.giochi?.risultati ?? []).some((r) => r.anno === ANNO);
+  out.giochi = {
+    ...out.giochi,
+    azzeramentoDaConfermare: out.giochi?.azzeratiIl ? false : conRisultati,
+    programma: out.giochi?.programma?.length ? out.giochi.programma : PROGRAMMA_GIOCHI_2026_27.map((x) => ({ ...x, prove: [...x.prove] }))
+  };
+
+  // 8. Da ora la tabella comanda le date delle prove.
   out.impostazioni = { ...out.impostazioni, pianificazione: 'tabella' };
   return out;
 }

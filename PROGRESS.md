@@ -249,3 +249,9 @@ Matteo prova la 0.14.0 su Mac e iPad e scrive le osservazioni in FEEDBACK.md.
   Q1-G02 Boncompagni alla 3ª lezione di basket, Q1-G04 (3.1; 5AB/5BB/5CB 3.2) nella settimana del 30/11.
   Natale non più libera. `creaStatoIniziale` = partenza + migrazione; `statoDiPartenza` per i test della sequenza.
   Test: dicembre.test.js; 289 unitari, 22 E2E.
+- D2 fatto: Giochi. giochi.js: N_RILEVAZIONI = 3, PROGRAMMA_GIOCHI_2026_27 (9 sessioni), `azzeraRisultatiAnno`,
+  `tempoValido` (scarta i tempi dell'iPad registrati prima di `giochi.azzeratiIl`). Migrazione 7→8: programma +
+  `azzeramentoDaConfermare` se ci sono risultati 2026/27 (si cancellano solo con la conferma in Giochi/Oggi, con
+  backup). Pacchetto con programma e data di azzeramento; l'iPad toglie i tempi vecchi. Sessione in Oggi/Calendario,
+  riga «★ Giochi» nel piano delle prove, bottone Giochi sull'iPad. Colore --giochi con contrasto verificato.
+- D3: guida e changelog 0.15.0, pubblicazione. Prossimo: D4 (trascrizione dall'agenda).

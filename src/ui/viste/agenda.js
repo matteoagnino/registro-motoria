@@ -10,6 +10,15 @@ import { effettoSalto } from './nonSvolte.js';
 import { bottonePresenze } from './presenze.js';
 import { apriAttivitaLezione } from './attivita.js';
 import { attivitaDellaLezione } from '../../attivita/attivita.js';
+import { sessioneGiochi, nomiProve } from '../../giochi/giochi.js';
+
+/** Sessione dei Giochi della settimana (uguale per tutte le classi), con il collegamento all'inserimento. */
+function sessione(stato, l) {
+  const x = sessioneGiochi(stato.giochi, lunediDi(l.data));
+  if (!x) return null;
+  return h('a.sessione-giochi', { href: `#/gestionale/giochi?classe=${l.classe}&ril=${x.rilevazione}&prova=${x.prove[0]}` },
+    `★ Giochi: ${nomiProve(stato.giochi, x.prove)} · ${x.rilevazione}ª rilevazione`);
+}
 
 const ASSENZE = ['docente', 'classe', 'entrambi'];
 
@@ -77,6 +86,7 @@ export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
       assente ? h('b', 'Non svolta')
         : [etichettaTipo(l.tipo), l.giornataId ? h('strong', ` ${l.giornataId}`) : null, l.recuperoDi ? ` recupero di ${l.recuperoDi}` : '',
           l.giochi ? h('span.badge-giochi', 'Giochi') : null,
+          sessione(stato, l),
           esito == null && (l.tipo === 'prova' || l.tipo === 'recupero') ? h('small.tenue.se-manca', `Se non si svolge: ${effettoSalto(l)}`) : null,
           h('div.azioni-lezione',
             bottonePresenze(ctx, l, oggi),

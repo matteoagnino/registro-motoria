@@ -9,7 +9,7 @@ import {
 } from '../../dati/campo.js';
 import { votoRegistrazione, giudizioVoto, STATI_CON_RECUPERO } from '../../calcolo/voti.js';
 import { scegliFile, condividiOScarica, marcaTemporale } from '../../dati/archivio.js';
-import { oggiISO, formatta, giornoSettimana, giorniTra } from '../../pianificazione/date.js';
+import { oggiISO, formatta, giornoSettimana, giorniTra, lunediDi } from '../../pianificazione/date.js';
 import { icona } from '../icone.js';
 import { STATI_GIORNATA, DURATE_INFORTUNIO, descriviInfortunio } from '../../dati/infortunio.js';
 import { vistaCronometro } from './cronometro.js';
@@ -19,6 +19,7 @@ import { elencoAppello } from '../appello.js';
 import { campoAppello, appelloFattoCampo } from '../../dati/campo.js';
 import { presenzeLezione, riassuntoPresenze } from '../../dati/presenze.js';
 import { attivitaDellaLezione } from '../../attivita/attivita.js';
+import { sessioneGiochi, nomiProve } from '../../giochi/giochi.js';
 import { evidenzia, evidenziaOvunque, vaiAllaScheda, seguiScorrimento, avanzaDopo, appenaCompletata, schedaFatta, pausaTraccia } from './alunnoAttivo.js';
 
 const LIVELLI = [10, 9, 8, 7, 6, 5];
@@ -153,7 +154,7 @@ function lezioneInCorso(c, oggi) {
         h('b', appello ? '✓ Presenze' : 'Fai l\'appello'), appello ? h('small', riassuntoPresenze(presenzeLezione(c, l.classe, oggi))) : null),
       gId ? h(`a.bottone.passo${appello ? '.primario' : ''}`, { href: `#/campo/registra/${l.classe}/${gId}` }, h('b', 'Registra i voti'), h('small', gId)) : null,
       h('a.bottone.passo', { href: `#/campo/lezione-attivita/${l.classe}/${oggi}` }, h('b', nAtt ? `✓ Attività svolte: ${nAtt}` : 'Attività svolte'), h('small', 'giochi ed esercizi proposti')),
-      h('a.bottone.passo', { href: `#/campo/giochi/${l.classe}/supergym/1` }, h('b', 'Cronometro'), h('small', 'Giochi della Gioventù')),
+      bottoneGiochi(c, l.classe, oggi),
       h('a.bottone.passo', { href: `#/campo/classe/${l.classe}` }, h('b', 'Tutte le prove'), h('small', `di ${l.classe}`))));
 }
 
@@ -163,6 +164,16 @@ function bannerPromemoria(c) {
   return h('div.banner-campo.attenzione', { role: 'status' },
     h('span', h('b', `${p.n} registrazioni non ancora esportate`), ` (la prima del ${new Date(p.dal).toLocaleString('it-IT')}). Esportale per averle sul Mac.`),
     h('span.spazio'), h('a.bottone.grande.primario', { href: '#/campo/esporta' }, 'Esporta ora'));
+}
+
+/** Cronometro dei Giochi: se questa settimana c'è una sessione, apre la sua prova a tempo e la sua rilevazione. */
+function bottoneGiochi(c, classe, oggi) {
+  const x = sessioneGiochi(c.pacchetto.giochi, lunediDi(oggi));
+  const aTempo = x?.prove.find((p) => ['supergym', 'ostacoli'].includes(p));
+  const href = `#/campo/giochi/${classe}/${aTempo ?? 'supergym'}/${x?.rilevazione ?? 1}`;
+  return h(`a.bottone.passo${x ? '.giochi-oggi' : ''}`, { href },
+    h('b', x ? `★ Giochi · ${x.rilevazione}ª ril.` : 'Cronometro'),
+    h('small', x ? nomiProve(c.pacchetto.giochi, x.prove) : 'Giochi della Gioventù'));
 }
 
 /** Appello della lezione sull'iPad: tutti presenti, si toccano solo assenti, ritardi e uscite. */

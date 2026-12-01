@@ -1,5 +1,6 @@
 // Giochi della Gioventù: inserimento risultati, statistiche, classifiche, storico pluriennale.
-import { h, select, modale, prova, avviso, campo as campoForm } from '../dom.js';
+import { h, select, modale, prova, avviso, conferma, campo as campoForm } from '../dom.js';
+import { formatta } from '../../pianificazione/date.js';
 import { conParametri } from '../app.js';
 import { alunniDi } from '../../dati/azioni.js';
 import * as G from '../../giochi/giochi.js';
@@ -19,7 +20,9 @@ export function vistaGiochi(ctx, { params }) {
   return h('div',
     intestazione('Giochi della Gioventù',
       h('input', { value: anno, size: 8, 'aria-label': 'Anno scolastico', onchange: (e) => conParametri({ anno: e.target.value }) }),
-      select([['1', '1ª rilevazione'], ['2', '2ª rilevazione']], ril, { 'aria-label': 'Rilevazione', onchange: (e) => conParametri({ ril: e.target.value }) })),
+      select(G.RILEVAZIONI.map((r) => [String(r), `${r}ª rilevazione`]), ril, { 'aria-label': 'Rilevazione', onchange: (e) => conParametri({ ril: e.target.value }) })),
+    avvisoAzzeramento(ctx),
+    programmaGiochi(stato),
     h('div.barra', [['inserimento', 'Inserimento per classe'], ['classifiche', 'Classifiche e proposta'], ['storico', 'Storico pluriennale']].map(([id, n]) =>
       h(`button${tab === id ? '.primario' : ''}`, { onclick: () => conParametri({ tab: id }) }, n))),
     tab === 'inserimento' ? inserimento(ctx, cl, anno, ril, params.prova || '') : tab === 'classifiche' ? classifiche(ctx, anno, ril) : storico(ctx),
@@ -122,13 +125,45 @@ function editorAdattamenti(ctx, chiave, alunno, i) {
   });
 }
 
+/** Confronto con la rilevazione precedente (dalla 2ª in poi). */
 function confronto(stato, anno, classe, ril) {
-  const altra = G.trovaRisultato(stato, anno, classe, ril === 1 ? 2 : 1);
+  const prima = ril > 1 ? ril - 1 : 2;
+  const altra = G.trovaRisultato(stato, anno, classe, prima);
   const questa = G.trovaRisultato(stato, anno, classe, ril);
-  if (!altra || !questa) return h('p.tenue', 'Confronto 1ª/2ª rilevazione: disponibile quando ci sono entrambe.');
-  const [s1, s2] = ril === 1 ? [G.statisticheClasse(questa), G.statisticheClasse(altra)] : [G.statisticheClasse(altra), G.statisticheClasse(questa)];
+  if (!altra || !questa) return h('p.tenue', `Confronto con la ${prima}ª rilevazione: disponibile quando ci sono entrambe.`);
+  const [s1, s2] = ril > prima ? [G.statisticheClasse(altra), G.statisticheClasse(questa)] : [G.statisticheClasse(questa), G.statisticheClasse(altra)];
+  const [r1, r2] = ril > prima ? [prima, ril] : [ril, prima];
   const diff = (a, b) => (a == null || b == null ? '—' : fmt(Math.round((a - b) * 100) / 100));
-  return h('p', `Miglioramento medio (1ª − 2ª): Super Gym ${diff(s1.supergym.media, s2.supergym.media)} s · Ostacoli ${diff(s1.ostacoli.media, s2.ostacoli.media)} s`);
+  return h('p', `Miglioramento medio (${r1}ª − ${r2}ª): Super Gym ${diff(s1.supergym.media, s2.supergym.media)} s · Ostacoli ${diff(s1.ostacoli.media, s2.ostacoli.media)} s`);
+}
+
+/** Avviso: i risultati 2026/27 si cancellano per sempre solo dopo la conferma (prima viene fatto un backup). */
+export function avvisoAzzeramento(ctx) {
+  const stato = ctx.store.get();
+  if (!stato.giochi.azzeramentoDaConfermare) return null;
+  const n = stato.giochi.risultati.filter((r) => r.anno === stato.anno.id).length;
+  return h('section.scheda.attenzione', { 'aria-label': 'Ricominciare i Giochi' },
+    h('h2', 'Ricominciare le rilevazioni dei Giochi'),
+    h('p', `Hai chiesto di cancellare per sempre i risultati dei Giochi ${stato.anno.id} già registrati (${n} schede di classe): le prove erano diverse tra le classi. Prima viene fatto un backup. Sull'iPad i tempi vecchi spariscono alla prossima sincronizzazione.`),
+    h('div.barra',
+      h('button.pericolo', {
+        onclick: async () => {
+          const ok = await conferma('Cancellare per sempre i risultati dei Giochi?', `Si cancellano tutti i tempi e i punteggi ${stato.anno.id} (${n} schede di classe). Lo storico degli anni passati resta.`, 'Cancella i risultati');
+          if (!ok) return;
+          await ctx.persistenza.aggiungiBackup(ctx.store.get(), 'prima di cancellare i risultati dei Giochi');
+          ctx.store.aggiorna((s) => G.azzeraRisultatiAnno(s, s.anno.id));
+          avviso('Risultati dei Giochi cancellati: si riparte dal 18/01');
+        }
+      }, 'Cancella i risultati dei Giochi')));
+}
+
+/** Programma delle sessioni dei Giochi, uguale per tutte le classi. */
+function programmaGiochi(stato) {
+  const prog = stato.giochi.programma ?? [];
+  if (!prog.length) return null;
+  return h('details.scheda', h('summary', h('strong', 'Programma delle sessioni'), h('span.tenue', ` · ${prog.length} lezioni, ${G.N_RILEVAZIONI} rilevazioni, uguale per tutte le classi`)),
+    h('table', h('thead', h('tr', ['Settimana dal', 'Rilevazione', 'Prove'].map((t) => h('th', t)))),
+      h('tbody', prog.map((x) => h('tr', h('td', formatta(x.lunedi, true)), h('td', `${x.rilevazione}ª`), h('td', G.nomiProve(stato.giochi, x.prove)))))));
 }
 
 function calcolatorePenalita(ctx, applica) {

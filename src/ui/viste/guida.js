@@ -6,7 +6,8 @@ const PASSI = [
   ['Dove trovo cosa', [
     'Oggi: si apre per prima. Orario del giorno (con la pausa pranzo), la classe in uso scelta da sola (quella in lezione adesso o la prossima), le lezioni passate da confermare e gli avvisi.',
     'Classe: Registro, Riepilogo e giudizi, Argo, Alunni. La classe resta la stessa passando da una linguetta all\'altra; si cambia in alto.',
-    'Prove in itinere: tutte le valutazioni programmate. Si creano, si modificano, si rinviano (scegli tu il giorno) e si annullano, per una classe o per tutte.',
+    'Prove in itinere → Piano delle prove: classi a sinistra, settimane in alto. Tocca una cella e scegli gli obiettivi della lezione: la prova nasce da sola (codice e descrizione) e compare nel registro su Mac e iPad. Puoi unirla alla prova delle altre classi o a una prova esistente; anche nelle settimane passate.',
+    'La tabella comanda le date: una lezione non svolta fa scivolare la prova alla lezione successiva. In «Elenco delle prove» modifichi descrizione, tipo e strumento, rinvii o annulli.',
     'Calendario: la settimana (esito e presenze di ogni lezione), le lezioni di una classe, chiusure e progetti. «Lezioni non svolte…» per più giorni insieme.',
     'Cerca (⌘K): scrivi una classe, un alunno, una prova, un\'attività o cosa vuoi fare. «← Oggi» in alto riporta sempre alla pagina di partenza.'
   ]],
@@ -25,6 +26,10 @@ const PASSI = [
     'Un solo voto per obiettivo per alunno nella stessa data: l\'app lo controlla quando fissi un recupero.',
     'Riepilogo e giudizi: compila la rubrica di processo, controlla gli avvisi; il giudizio definitivo è tuo e prevale. Argo → Fine quadrimestre: tabella da copiare.',
     'Tocca il nome di un alunno per la sua scheda: voti, giudizi spiegati, presenze, infortuni.'
+  ]],
+  ['Giochi della Gioventù', [
+    'Dal 18/01 tre giri di prove (gennaio-febbraio, marzo, maggio), uguali per tutte le classi: Super Gym in una lezione dedicata, poi Ostacoli + Staffetta infinita, poi Lancia, colpisci e corri + Spikeball. Le sessioni compaiono nel piano delle prove, in Oggi e sull\'iPad.',
+    'I tempi non sono voti. I risultati registrati prima di dicembre si cancellano con la conferma nella pagina Giochi (prima viene fatto un backup).'
   ]],
   ['Attività e giochi', [
     'Archivio di percorsi, circuiti, giochi ed esercizi, su Mac e iPad: scheda tecnica, disegno quotato e tag. Cerca per parola o tocca i tag per filtrare.',

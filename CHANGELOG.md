@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.15.0 — piano delle prove e calendario di dicembre (2026-12-01)
+- **Piano delle prove**: tabella classi × settimane in Prove in itinere. In ogni cella gli obiettivi della lezione;
+  la prova si crea da sola con il codice successivo e la descrizione dagli obiettivi e arriva nel registro (Mac e
+  iPad). Si può unire alla prova delle altre classi o a una prova esistente (es. Q1-G03 svolta in tempi diversi).
+  La tabella comanda le date; una lezione non svolta fa scivolare la prova.
+- **Dicembre**: palestra del Boncompagni agibile dal 30/11; basket al Boncompagni dal 01/12 (4 lezioni, senza 7–8/12)
+  con la Q1-G02 alla 3ª lezione; Q1-G04 nella settimana del 30/11 (3.1, quinte del Boncompagni 3.2); Q1-G03 si chiama
+  «Percorso motorio»; l'ultima lezione prima di Natale non è più libera.
+- **Giochi della Gioventù**: 3 rilevazioni con 9 sessioni dal 18/01 uguali per tutte le classi (Super Gym in una
+  lezione dedicata). Cancellazione dei risultati registrati finora con conferma (backup prima); l'iPad scarta i tempi
+  vecchi alla sincronizzazione.
+
 ## 0.14.0 — riorganizzazione e nuovo aspetto (2026-12-01)
 - **Menu più corto**: Oggi · Classe · Prove in itinere · Calendario · Giochi · Attività e giochi · Rubriche · Archivio e
   impostazioni. Le pagine della classe (Registro, Riepilogo e giudizi, Argo, Alunni) sono linguette della stessa classe.
