@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## 0.17.0 — appello, note, calendario a mese, impegni, Claude (2026-12-01)
+- **Appello**: anche «Infortunato» (→ INF nel giorno della prova) e «A riposo» (→ RIP: recupera alla lezione
+  successiva, ma il voto si può dare lo stesso), con nota facoltativa. Mac e iPad.
+- **Note della lezione** per classe e giorno, anche sull'iPad; pagina «Note delle lezioni».
+- **Calendario a mese** da settembre con weekend, festività e ponti; lezioni firmate, da firmare sul registro
+  elettronico, non svolte (con il motivo) e da confermare; «Segna firmate». Piano delle prove dal 1/09.
+- **Impegni**: attività funzionali (circolare n. 30 caricata), uscite e gite (con o senza di te, le lezioni si
+  aggiornano da sole), sostituzioni; plesso di appartenenza modificabile; «La tua settimana» il lunedì; calendario
+  .ics con avvisi il giorno prima alle 18:00 e un'ora prima.
+- **Progettazione con Claude**: collegamento al tuo Progetto su claude.ai, istruzioni da copiare, file da Claude
+  (schede, lezioni, impegni) importati da soli dalla cartella «da-claude» o con un clic.
+
 ## 0.16.0 — agenda, materiale, lezioni e formazione (2026-12-01)
 - **Trascrivi dall'agenda** (iPad e Mac): un tocco sul voto di ogni obiettivo per ogni alunno; il voto diretto («agenda»)
   vale al posto dei 4 indicatori ed è sincronizzato come gli altri voti.

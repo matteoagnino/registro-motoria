@@ -29,7 +29,9 @@ davvero e non è ricavabile da `SPEC.md`, dai seed o dai modelli Excel: in quel 
    (verificalo con un test: zero `fetch`/XHR verso domini esterni). **Unica eccezione** (decisa da Matteo
    il 2026-10-20): la sincronizzazione diretta Mac ↔ iPad sulla **rete locale** via WebRTC, solo in
    `src/sincro/connessione.js`, con `iceServers: []` (nessun server STUN/TURN, nessun dominio esterno);
-   i codici di collegamento passano solo dai QR. `privacy-check` lo verifica.
+   i codici di collegamento passano solo dai QR. `privacy-check` lo verifica. **Seconda eccezione** (Matteo,
+   2026-12-01): la voce «Progettazione con Claude» (`src/ui/viste/claude.js`) può contenere un collegamento a
+   claude.ai che apre il Progetto di Matteo in una nuova scheda; l'app non invia dati. Anche questa la verifica `privacy-check`.
 4. **Guardia anti-dati prima di ogni commit/push**: esegui `npm run privacy-check` (vedi PIANO M0). Se
    fallisce, non committare.
 5. **Correttezza dei calcoli prima di tutto.** Le regole di calcolo di `SPEC.md` §4 sono vincolanti e

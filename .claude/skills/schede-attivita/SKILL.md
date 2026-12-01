@@ -5,8 +5,11 @@ description: Trasforma in schede di Registro Motoria (scheda tecnica, tag, attre
 
 # Schede delle attività per Registro Motoria
 
-Produci un file JSON che Matteo importa in **Attività e giochi → «Importa schede…»** (il gestionale fa un backup
-prima e mostra quante schede sono nuove o aggiornate). Non toccare mai i suoi dati in altro modo.
+Produci un file JSON che Matteo importa in **Attività e giochi → «Importa schede…»** o in **Progettazione con
+Claude → «Importa da Claude»** (il gestionale fa un backup prima). Va bene il formato `registro-motoria-attivita`
+qui sotto oppure il formato completo `registro-motoria-claude` (schede, lezioni, impegni) descritto in
+`docs/progetto-claude.md`. Se puoi scrivere sul suo Google Drive, salvalo in «Il mio Drive › registro motoria ›
+backup › da-claude»: il gestionale sul Mac lo importa da solo. Non toccare mai i suoi dati in altro modo.
 
 ## 0. Privacy e diritti
 - Nei documenti possono comparire nomi di alunni o dati personali: **non trascriverli mai** (né nelle schede né in

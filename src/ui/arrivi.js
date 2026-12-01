@@ -1,6 +1,7 @@
 // Ricezione automatica dei voti dall'iPad: controlla la cartella «voti-ipad» dentro la cartella archivio.
 import { h, avviso } from './dom.js';
-import { statoCartella, riattivaCartella, fileVotiInArrivo, archiviaFileVoti } from '../dati/archivio.js';
+import { statoCartella, riattivaCartella, fileVotiInArrivo, archiviaFileVoti, fileInArrivo, archiviaFile, CARTELLA_CLAUDE } from '../dati/archivio.js';
+import { leggiFileClaude, applicaFileClaude, descriviFileClaude } from '../formativo/daClaude.js';
 import { leggiFileVoti, importaAutomatico } from '../dati/scambio.js';
 import { rivediFileVoti } from './viste/scambio.js';
 
@@ -39,6 +40,21 @@ async function controlla(ctx) {
       }
       if (esito.modifiche) daConfermare.push(f);
       else await archiviaFileVoti(ctx.persistenza, f.nome, f.testo);
+    }
+    // File preparati da Claude (schede, lezioni, impegni): si importano da soli, con un backup prima.
+    for (const f of await fileInArrivo(ctx.persistenza, CARTELLA_CLAUDE)) {
+      try {
+        const contenuto = leggiFileClaude(f.testo);
+        await ctx.persistenza.aggiungiBackup(ctx.store.get(), `prima di importare ${f.nome} (da Claude)`);
+        ctx.store.aggiorna((s) => applicaFileClaude(s, contenuto));
+        await archiviaFile(ctx.persistenza, CARTELLA_CLAUDE, f.nome, f.testo);
+        avviso(`Arrivati da Claude: ${descriviFileClaude(contenuto)}`);
+      } catch (e) {
+        // lo stesso file sbagliato si segnala una volta sola, non a ogni controllo
+        ctx.erroriClaude ??= new Set();
+        if (!ctx.erroriClaude.has(f.nome)) avviso(`Da Claude, «${f.nome}»: ${e.message} (file lasciato nella cartella)`, 'errore');
+        ctx.erroriClaude.add(f.nome);
+      }
     }
     banner('banner-arrivi', ...(daConfermare.length ? [
       h('span', h('b', 'Dall\'iPad: voti modificati da confermare'), ` (${daConfermare.length} file).`),

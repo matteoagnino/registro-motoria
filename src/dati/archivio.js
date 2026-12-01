@@ -78,10 +78,15 @@ export async function riattivaCartella(persistenza) {
   return Boolean(dir) && verificaPermesso(dir);
 }
 
+export const CARTELLA_CLAUDE = 'da-claude';
+
 /** File voti presenti nella cartella «voti-ipad» (esclusi quelli già importati). */
-export async function fileVotiInArrivo(persistenza) {
+export const fileVotiInArrivo = (persistenza) => fileInArrivo(persistenza, CARTELLA_VOTI);
+
+/** File .json presenti in una sottocartella della cartella archivio (esclusi quelli già importati). */
+export async function fileInArrivo(persistenza, cartella) {
   if ((await statoCartella(persistenza)) !== 'ok') return [];
-  const dir = await (await persistenza.leggi('cartella')).getDirectoryHandle(CARTELLA_VOTI, { create: true });
+  const dir = await (await persistenza.leggi('cartella')).getDirectoryHandle(cartella, { create: true });
   const out = [];
   for await (const [nome, handle] of dir.entries()) {
     if (handle.kind === 'file' && nome.endsWith('.json')) out.push({ nome, testo: await (await handle.getFile()).text() });
@@ -90,8 +95,11 @@ export async function fileVotiInArrivo(persistenza) {
 }
 
 /** Sposta un file voti già importato in «voti-ipad/importati». */
-export async function archiviaFileVoti(persistenza, nome, testo) {
-  const dir = await (await persistenza.leggi('cartella')).getDirectoryHandle(CARTELLA_VOTI, { create: true });
+export const archiviaFileVoti = (persistenza, nome, testo) => archiviaFile(persistenza, CARTELLA_VOTI, nome, testo);
+
+/** Sposta un file già importato nella sottocartella «importati». */
+export async function archiviaFile(persistenza, cartella, nome, testo) {
+  const dir = await (await persistenza.leggi('cartella')).getDirectoryHandle(cartella, { create: true });
   await scriviFile(await dir.getDirectoryHandle(CARTELLA_IMPORTATI, { create: true }), nome, testo);
   await dir.removeEntry(nome);
 }

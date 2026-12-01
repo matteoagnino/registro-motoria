@@ -18,6 +18,8 @@ const FAKE_NAME = /^(|Alunno Prova( \d+)?|Alunna Prova( \d+)?|.*\(esempio\)|Prov
 const NAME_FIELD = /["']?cognomeNome["']?\s*:\s*["']([^"']*)["']/g;
 
 const ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'www.w3.org'];
+// Eccezione autorizzata da Matteo il 2026-12-01: solo un collegamento al suo Progetto su claude.ai (nessun dato inviato).
+const ALLOWED_HOSTS_FILE = { 'src/ui/viste/claude.js': ['claude.ai'] };
 const URL_RE = /https?:\/\/([a-z0-9.-]+)/gi;
 const NETWORK_API = /\b(fetch\s*\(|XMLHttpRequest|sendBeacon|new\s+WebSocket|EventSource\s*\()/;
 // Unica eccezione: collegamento diretto Mac ↔ iPad sulla rete locale, senza server STUN/TURN.
@@ -46,7 +48,7 @@ export function checkContent(path, text) {
   if (path.startsWith('src/')) {
     for (const m of text.matchAll(URL_RE)) {
       const host = m[1].toLowerCase();
-      if (!ALLOWED_HOSTS.includes(host)) v.push(`${path}: URL esterno nel codice runtime (${host})`);
+      if (!ALLOWED_HOSTS.includes(host) && !(ALLOWED_HOSTS_FILE[path] ?? []).includes(host)) v.push(`${path}: URL esterno nel codice runtime (${host})`);
     }
     if (NETWORK_API.test(text)) v.push(`${path}: API di rete nel codice runtime`);
     if (SERVER_ICE.test(text)) v.push(`${path}: server STUN/TURN esterno nel codice runtime`);

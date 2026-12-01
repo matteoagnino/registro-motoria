@@ -11,8 +11,14 @@ const PASSI = [
     'Calendario: la settimana (esito e presenze di ogni lezione), le lezioni di una classe, chiusure e progetti. «Lezioni non svolte…» per più giorni insieme.',
     'Cerca (⌘K): scrivi una classe, un alunno, una prova, un\'attività o cosa vuoi fare. «← Oggi» in alto riporta sempre alla pagina di partenza.'
   ]],
+  ['Calendario e impegni', [
+    'Calendario → Mese (da settembre): weekend, festività e ponti evidenziati. Lezioni: ✓ firmata, ! svolta ma da firmare sul registro elettronico, ✕ non svolta (io, classe, entrambi, gita), ? da confermare. «Segna firmate tutte le svolte del mese» quando hai firmato.',
+    'Impegni: attività funzionali (la circolare n. 30 è già caricata), uscite e gite (con te: le tue lezioni di quel giorno non si svolgono; senza di te: solo quella della classe), sostituzioni. Il lunedì in Oggi trovi «La tua settimana».',
+    '«Esporta nel calendario (.ics)»: apri il file con Calendario o Google Calendar e avrai gli avvisi il giorno prima alle 18:00 e un\'ora prima. Dopo una modifica, esportalo di nuovo.'
+  ]],
   ['Ogni lezione', [
-    'Presenze: «Fai l\'appello» (iPad o Mac). Tutti presenti di partenza: tocca solo assenti, ritardi e uscite (con l\'orario). Salvare l\'appello segna la lezione come svolta; un assente nel giorno di una prova diventa AS, da recuperare.',
+    'Presenze: «Fai l\'appello» (iPad o Mac). Tutti presenti di partenza: tocca solo assenti, ritardi e uscite (con l\'orario), infortunati e a riposo (nota facoltativa, senza diagnosi). Salvare l\'appello segna la lezione come svolta. Nel giorno di una prova: assente → AS, infortunato → INF, a riposo → RIP (recupera alla lezione successiva, ma il voto puoi darlo lo stesso).',
+    'Note della lezione: «Note…» nella riga della lezione (anche sull\'iPad). Le ritrovi in «Note delle lezioni» e dalla pagina della classe.',
     'Esito: «Svolta» oppure «Non svolta» e poi il perché (Assente io, Classe assente, Entrambi). Una prova non svolta slitta da sola.',
     'Attività svolte: collega alla lezione i giochi e gli esercizi proposti. Li ritrovi nella scheda dell\'attività.'
   ]],
@@ -38,6 +44,9 @@ const PASSI = [
     'Lezioni: quattro momenti (tre attività + il gioco a squadre finale), uguali nei due plessi. «Proponi i momenti vuoti» sceglie per tag, materiale dei due plessi e attività usate meno di recente. «Usa in una settimana…» la collega alle lezioni delle classi; nella riga della lezione, «Lezione…».',
     'Materiale: gli attrezzi di ciascun plesso con le quantità. Nelle attività indichi cosa serve: vedi subito dove si possono fare e filtri «Fattibili in…».',
     'Materiale formativo: carica PDF, immagini e testi (restano sul dispositivo) e cerca anche nel testo dei PDF. Da un documento crei una scheda, oppure lo mandi a Claude che prepara schede e disegni da importare con «Importa schede…».'
+  ]],
+  ['Progettazione con Claude', [
+    'Apre il tuo Progetto su claude.ai (il gestionale non manda dati). Copia lì le istruzioni dalla pagina e carica il materiale formativo. I file che Claude salva in «da-claude» dentro la cartella archivio arrivano da soli; altrimenti «Importa da Claude».'
   ]],
   ['Attività e giochi', [
     'Archivio di percorsi, circuiti, giochi ed esercizi, su Mac e iPad: scheda tecnica, disegno quotato e tag. Cerca per parola o tocca i tag per filtrare.',

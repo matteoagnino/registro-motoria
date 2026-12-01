@@ -245,7 +245,7 @@ function archivioMac(ctx) {
     nomiAttrezzi: () => nomiAttrezzi(ctx.store.get()),
     fattibile: (a, dove) => fattibile(ctx.store.get(), a, dove),
     disponibilita: (att) => disponibilita(ctx.store.get(), att),
-    importa: () => import('./formativo.js').then((m) => m.importaSchede(ctx))
+    importa: () => import('./claude.js').then((m) => m.importaDaClaude(ctx))
   };
 }
 

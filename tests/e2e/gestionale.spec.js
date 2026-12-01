@@ -599,7 +599,7 @@ test('Materiale formativo: carico un PDF, cerco nel testo, ricavo una scheda; im
   const file = { formato: 'registro-motoria-attivita', versione: 1, attivita: [{ id: 'imp-1', nome: 'Staffetta con cerchi', tipo: 'gioco', gruppo: '', tag: ['giochi di squadra'], attrezzi: [{ nome: 'Cerchi', quantita: 6 }], proveGiochi: null, scheda: { svolgimento: 'Due squadre in fila.' }, disegno: { larghezza: 12, altezza: 6, elementi: [{ tipo: 'cerchio', x: 3, y: 3 }] } }] };
   const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Importa schede…' }).click()]);
   await fc.setFiles({ name: 'schede.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
-  await page.getByRole('dialog').getByRole('button', { name: 'Importa le schede' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Importa', exact: true }).click();
   await expect(page.locator('.tessera-attivita', { hasText: 'Staffetta con cerchi' })).toBeVisible();
   expect(esterne).toEqual([]);
 });
@@ -660,4 +660,23 @@ test('Calendario a mese: settembre dal 1/09, festività e weekend, svolte da fir
   await f.getByRole('button', { name: 'Chiudi' }).first().click();
   await expect(page.getByRole('button', { name: /^4BM 2026-11-02 firmata/ })).toBeVisible();
   await expect(page.locator('.conta-firme')).toContainText('Nessuna lezione da firmare');
+});
+
+test('Progettazione con Claude: istruzioni, collegamento al Progetto, import di un file', async ({ page }) => {
+  const esterne = sorvegliaRete(page);
+  await apri(page, '#/gestionale/claude');
+  await expect(page.getByRole('textbox', { name: 'Istruzioni del Progetto' })).toHaveValue(/registro-motoria-claude/);
+  await page.getByLabel('Indirizzo del Progetto su claude.ai').fill('https://esempio.it/x');
+  await page.getByRole('button', { name: 'Salva l\'indirizzo' }).click();
+  await expect(page.getByRole('link', { name: 'Apri il Progetto su claude.ai' })).toHaveCount(0);
+  await page.getByLabel('Indirizzo del Progetto su claude.ai').fill('https://claude.ai/project/prova');
+  await page.getByRole('button', { name: 'Salva l\'indirizzo' }).click();
+  await expect(page.getByRole('link', { name: 'Apri il Progetto su claude.ai' })).toHaveAttribute('href', 'https://claude.ai/project/prova');
+  const file = { formato: 'registro-motoria-claude', versione: 1, impegni: [{ id: 'i-1', tipo: 'altro', titolo: 'Corso di aggiornamento', data: '2027-01-20' }] };
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Importa da Claude…' }).click()]);
+  await fc.setFiles({ name: 'da-claude.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.getByRole('dialog').getByRole('button', { name: 'Importa', exact: true }).click();
+  await apri(page, '#/gestionale/impegni');
+  await expect(page.locator('li.impegno', { hasText: 'Corso di aggiornamento' })).toBeVisible();
+  expect(esterne).toEqual([]);
 });

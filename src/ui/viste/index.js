@@ -16,6 +16,7 @@ import { vistaLezioni } from './lezioni.js';
 import { vistaFormativo } from './formativo.js';
 import { vistaNote } from './note.js';
 import { vistaImpegni } from './impegni.js';
+import { vistaClaude } from './claude.js';
 
 export const viste = {
   oggi: vistaOggi,
@@ -32,6 +33,7 @@ export const viste = {
   formativo: vistaFormativo,
   note: vistaNote,
   impegni: vistaImpegni,
+  claude: vistaClaude,
   classe: vistaRegistro,
   rubriche: vistaRubriche,
   giochi: vistaGiochi,

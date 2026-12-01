@@ -295,3 +295,11 @@ STATO: MODIFICHE DI DICEMBRE COMPLETATE
   stato (src/dati/firme.js `statoLezione`: firmata, da firmare, non svolta con chi/gita, da confermare, futura);
   impegni del giorno; «Segna firmate tutte le svolte del mese». Bottone «Firmata sul RE» nelle righe lezione
   (`firmeRE`). Piano delle prove dalla settimana del 1/09.
+- E5 fatto: Progettazione con Claude (viste/claude.js, docs/progetto-claude.md importato con ?raw): link al Progetto
+  (impostazioni.linkProgettoClaude, solo https://claude.ai/…; eccezione in CLAUDE.md §2.3 e privacy-check
+  ALLOWED_HOSTS_FILE), istruzioni da copiare, «Importa da Claude» (src/formativo/daClaude.js, formato
+  registro-motoria-claude: schede, lezioni, impegni; tutto o niente) e arrivo automatico dalla cartella «da-claude»
+  dentro la cartella archivio (arrivi.js, backup prima, file spostato in importati). La skill schede-attivita lo cita.
+- E6: guida, changelog 0.17.0, pubblicazione.
+
+STATO: SECONDA PARTE DI DICEMBRE COMPLETATA
