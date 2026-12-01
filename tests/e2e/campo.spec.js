@@ -260,3 +260,35 @@ test('Attività sull\'iPad: creo un gioco con un tag, lo collego alla lezione e 
   await page.locator('.tessera-attivita', { hasText: 'Palla prigioniera di prova' }).click();
   await expect(page.locator('.proposta-in')).toContainText('02/11 4BM');
 });
+
+test('Trascrizione dall\'agenda sull\'iPad: un tocco per voto, si passa da soli al successivo, arriva nel registro', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T16:00:00'));
+  await aggiungiAlunni(page, '4AM');
+  await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
+  const pacchetto = await scarica(page, () => page.getByRole('button', { name: 'Crea pacchetto classe' }).click(), 'tr.rmpack.json');
+  await apri(page, '#/campo/home');
+  await scegliFile(page, () => page.getByRole('button', { name: 'Importa pacchetto classe' }).click(), pacchetto);
+  await expect(page.getByRole('heading', { name: 'Oggi in palestra' })).toBeVisible();
+  await apri(page, '#/campo/trascrivi/4AM/Q1-G04');
+  await expect(page.getByRole('heading', { name: '4AM · trascrivi dall\'agenda' })).toBeVisible();
+  await expect(page.locator('.riga-trascrizione.corrente')).toHaveAttribute('data-alunno', '1');
+  await page.getByRole('button', { name: '1 3.1 voto 8' }).click();
+  await expect(page.locator('.riga-trascrizione.corrente')).toHaveAttribute('data-alunno', '2');
+  await page.getByRole('button', { name: '2 3.1 voto 6' }).click();
+  await expect(page.getByRole('button', { name: '1 3.1 voto 8' })).toHaveAttribute('aria-pressed', 'true');
+  // sul Mac, dopo l'import, il voto c'è con l'indicazione «agenda»
+  await apri(page, '#/campo/esporta');
+  const voti = await scarica(page, () => page.getByRole('button', { name: 'Esporta e condividi (AirDrop)' }).click(), 'tr.rmvoti.json');
+  await apri(page, '#/gestionale/scambio');
+  await apriRiserva(page);
+  await scegliFile(page, () => page.getByRole('button', { name: 'Importa file voti a mano…' }).click(), voti);
+  await page.getByRole('button', { name: 'Importa', exact: true }).click();
+  await apri(page, '#/gestionale/registro?classe=4AM&g=Q1-G04');
+  await expect(page.locator('tbody tr').first().locator('td.voto')).toContainText('8 agenda');
+  // trascrizione anche dal Mac
+  await page.getByRole('button', { name: 'Trascrivi dall\'agenda' }).click();
+  await page.getByRole('button', { name: '3 3.1 voto 10' }).click();
+  await page.getByRole('button', { name: 'Torna al registro' }).click();
+  await expect(page.locator('tbody tr').nth(2).locator('td.voto')).toContainText('10');
+});

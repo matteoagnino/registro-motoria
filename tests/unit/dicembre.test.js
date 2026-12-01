@@ -151,3 +151,32 @@ describe('Giochi: ricominciare le rilevazioni', () => {
     expect(() => leggiFileVoti(JSON.stringify(f))).not.toThrow();
   });
 });
+
+describe('voto diretto dall\'agenda', () => {
+  const base = { classe: '4AM', alunnoId: 'a1', giornataId: 'Q1-G04', sottoObiettivo: '3.1' };
+  test('vale al posto degli indicatori, si toglie con null, va validato', async () => {
+    const { votoRegistrazione } = await import('../../src/calcolo/voti.js');
+    let s = A.impostaVotoDiretto(stato, { ...base, valore: 8 });
+    const r = () => s.registrazioni.find((x) => x.alunnoId === 'a1');
+    expect(votoRegistrazione(r())).toBe(8);
+    expect(r().fonteVoto).toBe('agenda');
+    s = A.impostaLivello(s, { ...base, indice: 0, valore: 6 });
+    expect(votoRegistrazione(r())).toBe(8);
+    s = A.impostaVotoDiretto(s, { ...base, valore: null });
+    expect(votoRegistrazione(r())).toBe(6);
+    expect(() => A.impostaVotoDiretto(stato, { ...base, valore: 11 })).toThrow('Livello non valido');
+  });
+
+  test('dall\'iPad al Mac: voto diretto nuovo importato, cambiato da confermare', async () => {
+    const { campoVotoDiretto, esportaVoti } = await import('../../src/dati/campo.js');
+    const { importaAutomatico } = await import('../../src/dati/scambio.js');
+    const conAlunno = { ...stato, alunni: [{ id: 'a1', classe: '4AM', numero: 1, cognomeNome: 'Alunno Prova 01', stato: 'Attivo' }] };
+    let campo = importaPacchetto(campoVuoto('ipad'), leggiPacchetto(JSON.stringify(creaPacchetto(conAlunno, ['4AM']))));
+    campo = campoVotoDiretto(campo, { ...base, valore: 9 });
+    const mac = importaAutomatico(conAlunno, leggiFileVoti(JSON.stringify(esportaVoti(campo).file)));
+    expect(mac.nuove).toBe(1);
+    expect(mac.stato.registrazioni[0].votoDiretto).toBe(9);
+    const campo2 = campoVotoDiretto(campo, { ...base, valore: 7 });
+    expect(importaAutomatico(mac.stato, leggiFileVoti(JSON.stringify(esportaVoti(campo2).file))).modifiche).toBe(1);
+  });
+});

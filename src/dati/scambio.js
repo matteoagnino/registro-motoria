@@ -8,7 +8,7 @@ import { unisciPerData, validaDisegno } from '../attivita/attivita.js';
 
 export const FORMATO_PACCHETTO = 'registro-motoria-pacchetto';
 export const FORMATO_VOTI = 'registro-motoria-voti';
-const CONTENUTO = ['livelli', 'stato', 'recuperataIl', 'infortunio'];
+const CONTENUTO = ['livelli', 'stato', 'recuperataIl', 'infortunio', 'votoDiretto'];
 
 /** Pacchetto per l'iPad: classi, alunni, giornate datate per classe, rubriche, codici stato, registrazioni esistenti. */
 export function creaPacchetto(stato, codiciClassi, ora = new Date()) {
@@ -89,6 +89,7 @@ export function leggiFileVoti(testo) {
   for (const r of f.registrazioni) {
     if (!r.id || !r.alunnoId || !r.giornataId || !r.sottoObiettivo || !Array.isArray(r.livelli)) throw new Error('File voti danneggiato: registrazione incompleta.');
     if (r.livelli.some((l) => l != null && !(Number.isInteger(l) && l >= 5 && l <= 10))) throw new Error('File voti danneggiato: livello non valido.');
+    if (r.votoDiretto != null && !(Number.isInteger(r.votoDiretto) && r.votoDiretto >= 5 && r.votoDiretto <= 10)) throw new Error('File voti danneggiato: voto non valido.');
     if (r.stato != null && !STATI_GIORNATA.includes(r.stato)) throw new Error('File voti danneggiato: stato non valido.');
     try { validaInfortunio(r.infortunio); } catch { throw new Error('File voti danneggiato: infortunio non valido.'); }
   }
@@ -107,7 +108,7 @@ export function leggiFileVoti(testo) {
 }
 
 const stessoContenuto = (a, b) => CONTENUTO.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
-const vuota = (r) => !r.stato && !r.recuperataIl && !r.infortunio && !(r.livelli || []).some((l) => l != null);
+const vuota = (r) => !r.stato && !r.recuperataIl && !r.infortunio && r.votoDiretto == null && !(r.livelli || []).some((l) => l != null);
 const chiave = (r) => `${r.alunnoId}|${r.giornataId}|${r.sottoObiettivo}`;
 
 /**

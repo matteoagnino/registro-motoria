@@ -1,4 +1,5 @@
 // Registro per classe e giornata: alunni × sotto-obiettivi × indicatori, voto e giudizio calcolati.
+import { grigliaTrascrizione } from '../trascrizione.js';
 import { nomeAlunno } from './schedaAlunno.js';
 import { h, select, modale, prova, avviso } from '../dom.js';
 import { conParametri } from '../app.js';
@@ -26,7 +27,8 @@ export function vistaRegistro(ctx, { params }) {
     select(giornate.map((x) => [x.id, `${x.id} · ${x.data ? formatta(x.data) : x.statoPiano}`]), g?.id, {
       'aria-label': 'Giornata', 'data-focus': 'sel-g', onchange: (e) => conParametri({ g: e.target.value })
     }),
-    h('button', { onclick: () => conParametri({ stampa: params.stampa ? '' : '1' }) }, icona('stampa'), params.stampa ? 'Torna al registro' : 'Griglia da stampare')
+    h('button', { onclick: () => conParametri({ stampa: params.stampa ? '' : '1', trascrivi: '' }) }, icona('stampa'), params.stampa ? 'Torna al registro' : 'Griglia da stampare'),
+    h('button', { onclick: () => conParametri({ trascrivi: params.trascrivi ? '' : '1', stampa: '' }) }, params.trascrivi ? 'Torna al registro' : 'Trascrivi dall\'agenda')
   ];
   if (!g) return h('div', testataClasse(stato, cl, 'registro'), intestazione({ titolo: 'Registro', sotto: true }, ...controlli), h('div.vuoto', 'Nessuna prova in programma: aggiungila da Prove in itinere.'));
   const alunni = A.alunniDi(stato, cl.codice);
@@ -39,6 +41,16 @@ export function vistaRegistro(ctx, { params }) {
   }, ...extra, ...controlli));
   if (!g.codici.length) return h('div', testa(), h('div.vuoto', `La giornata ${g.id} non ha sotto-obiettivi per le classi ${cl.livello}ª.`));
   if (params.stampa) return h('div', testa(), grigliaStampa(stato, cl, g, alunni, params.nomi !== '0'));
+  if (params.trascrivi) {
+    const sosT = g.codici.map((c) => sottoObiettivo(stato, cl.livello, c)).filter(Boolean);
+    const reg = (a, so) => A.trovaRegistrazione(ctx.store.get(), a.id, g.id, so.codice);
+    return h('div', testa(), h('div.scheda', grigliaTrascrizione({
+      alunni: alunni.filter((a) => a.stato !== 'Ritirato'), obiettivi: sosT,
+      valore: (a, so) => votoRegistrazione(reg(a, so)),
+      stato: (a) => (a.stato === 'ES' ? 'esonerato' : sosT.map((so) => reg(a, so)?.stato).find(Boolean) ?? null),
+      imposta: (a, so, v) => prova(() => ctx.store.aggiorna((s) => A.impostaVotoDiretto(s, { classe: cl.codice, alunnoId: a.id, giornataId: g.id, sottoObiettivo: so.codice, valore: v })))
+    })));
+  }
 
   const q = stato.anno.quadrimestri.find((x) => x.id === g.quadrimestre);
   const peso = pesoProva(g.data, q?.meta, stato.impostazioni.parametri);
@@ -128,8 +140,10 @@ function rigaAlunno(ctx, cl, g, sos, a) {
         }),
         h('td.calc.voto', { 'data-l': voto ?? null }, voto == null ? '' : h('span.cliccabile', {
           role: 'button', tabindex: 0, title: 'Come è calcolato',
-          onclick: () => modale(`Voto ${so.codice} · n. ${a.numero}`, h('p', spiegaVoto(r.livelli, stato.impostazioni.scala)))
-        }, voto)),
+          onclick: () => modale(`Voto ${so.codice} · n. ${a.numero}`, h('p', r.votoDiretto != null
+            ? `Voto ${r.votoDiretto} trascritto dall'agenda: è la media dei 4 indicatori che hai segnato, già arrotondata.`
+            : spiegaVoto(r.livelli, stato.impostazioni.scala)))
+        }, voto, r?.votoDiretto != null ? h('small.da-agenda', ' agenda') : null)),
         h('td.calc.giudizio.fine-so', giudizioDiVoto(stato, voto))
       ];
     }));

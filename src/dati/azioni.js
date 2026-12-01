@@ -112,6 +112,17 @@ export function impostaLivello(stato, { classe, alunnoId, giornataId, sottoObiet
   }, deviceId);
 }
 
+/**
+ * Voto diretto di un obiettivo (5–10 o null), senza indicatori: per la trascrizione dall'agenda, dove Matteo segna
+ * la media dei 4 indicatori già arrotondata. `fonte` dice da dove viene (es. «agenda»).
+ */
+export function impostaVotoDiretto(stato, { classe, alunnoId, giornataId, sottoObiettivo, valore, fonte = 'agenda', deviceId }) {
+  const v = validaLivello(valore);
+  return upsertRegistrazione(stato, { classe, alunnoId, giornataId, sottoObiettivo }, (r) => ({
+    ...r, votoDiretto: v, fonteVoto: v == null ? null : fonte, stato: v != null && r.stato === 'AS' && !r.recuperataIl ? null : r.stato
+  }), deviceId);
+}
+
 /** Stato dell'alunno nella giornata (AS/NV/INF/ES/null), applicato a tutti i sotto-obiettivi del giorno. */
 export function impostaStatoGiornata(stato, { classe, alunnoId, giornataId, sottoObiettivi, valore, deviceId }) {
   if (valore != null && !STATI_GIORNATA.includes(valore)) throw new Error('Stato non valido.');

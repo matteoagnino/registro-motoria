@@ -255,3 +255,8 @@ Matteo prova la 0.14.0 su Mac e iPad e scrive le osservazioni in FEEDBACK.md.
   backup). Pacchetto con programma e data di azzeramento; l'iPad toglie i tempi vecchi. Sessione in Oggi/Calendario,
   riga «★ Giochi» nel piano delle prove, bottone Giochi sull'iPad. Colore --giochi con contrasto verificato.
 - D3: guida e changelog 0.15.0, pubblicazione. Prossimo: D4 (trascrizione dall'agenda).
+- D4 fatto: trascrizione dall'agenda. Registrazione con `votoDiretto` (5–10) e `fonteVoto: 'agenda'`: vale al posto
+  degli indicatori (`votoRegistrazione`), entra nel confronto import (CONTENUTO) e nella validazione dei file.
+  `impostaVotoDiretto` / `campoVotoDiretto`. ui/trascrizione.js (griglia condivisa: un tocco per voto, si passa da
+  soli alla riga successiva). iPad `#/campo/trascrivi/<classe>/<prova>` (dalla classe); Mac: Registro → «Trascrivi
+  dall'agenda». Nel registro il voto mostra «agenda» e la spiegazione. Prossimo: D5 (materiale per plesso).

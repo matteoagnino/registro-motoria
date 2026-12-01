@@ -134,7 +134,7 @@ export function rivediFileVoti(ctx, nome, testo, dopo) {
   const accettate = new Set([...an.modifiche, ...an.tempi.modifiche].map((m) => m.dopo.id));
   const NOMI_PROVA = { supergym: 'Super Gym', ostacoli: 'Ostacoli' };
   const descTempo = (t) => `${String(t.tempo).replace('.', ',')} s${t.penalita ? ` + ${t.penalita} pen.` : ''}`;
-  const desc = (r) => `${r.stato ? `${r.stato} ` : ''}[${r.livelli.map((l) => l ?? '–').join(' ')}]${r.recuperataIl ? ` rec. ${r.recuperataIl}` : ''}`;
+  const desc = (r) => `${r.stato ? `${r.stato} ` : ''}${r.votoDiretto != null ? `voto ${r.votoDiretto} (agenda)` : `[${r.livelli.map((l) => l ?? '–').join(' ')}]`}${r.recuperataIl ? ` rec. ${r.recuperataIl}` : ''}`;
   modale(`Importa «${nome}»`, h('div',
     h('ul',
       h('li', `${an.nuove.length} registrazioni nuove`),

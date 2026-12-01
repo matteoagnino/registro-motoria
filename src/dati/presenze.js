@@ -37,7 +37,7 @@ export function riassuntoPresenze(eccezioni) {
   return parti.length ? parti.join(' · ') : 'tutti presenti';
 }
 
-const haVoti = (r) => (r?.livelli ?? []).some((l) => l != null);
+const haVoti = (r) => r?.votoDiretto != null || (r?.livelli ?? []).some((l) => l != null);
 
 /**
  * Registra l'appello di una lezione su `s` (deve avere `presenze` e `registrazioni`).

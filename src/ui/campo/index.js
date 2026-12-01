@@ -16,7 +16,8 @@ import { vistaCronometro } from './cronometro.js';
 import { vistaSincro, chiudiSincro } from './sincro.js';
 import { vistaAttivitaCampo, vistaAttivitaLezione } from './attivita.js';
 import { elencoAppello } from '../appello.js';
-import { campoAppello, appelloFattoCampo } from '../../dati/campo.js';
+import { campoAppello, appelloFattoCampo, campoVotoDiretto } from '../../dati/campo.js';
+import { grigliaTrascrizione } from '../trascrizione.js';
 import { presenzeLezione, riassuntoPresenze } from '../../dati/presenze.js';
 import { attivitaDellaLezione } from '../../attivita/attivita.js';
 import { sessioneGiochi, nomiProve } from '../../giochi/giochi.js';
@@ -45,6 +46,7 @@ export function vistaCampo(ctx, rotta) {
   else if (rotta.vista === 'registra') corpo = registra(ctx, classe, giornataId);
   else if (rotta.vista === 'esporta') corpo = esporta(ctx);
   else if (rotta.vista === 'presenze') corpo = presenze(ctx, classe, rotta.resto[1]);
+  else if (rotta.vista === 'trascrivi') corpo = trascrivi(ctx, classe, rotta.resto[1]);
   else if (rotta.vista === 'attivita') corpo = vistaAttivitaCampo(ctx, rotta, testa, indietro);
   else if (rotta.vista === 'lezione-attivita') corpo = vistaAttivitaLezione(ctx, classe, rotta.resto[1], testa, indietro);
   else if (rotta.vista === 'giochi') corpo = vistaCronometro(ctx, classe, rotta.resto[1], rotta.resto[2], testa, indietro) ?? home(ctx);
@@ -176,6 +178,30 @@ function bottoneGiochi(c, classe, oggi) {
     h('small', x ? nomiProve(c.pacchetto.giochi, x.prove) : 'Giochi della Gioventù'));
 }
 
+/** Trascrizione rapida dall'agenda: scegli la prova, poi un tocco sul voto di ogni obiettivo per ogni alunno. */
+function trascrivi(ctx, codice, giornataId) {
+  const c = ctx.campoStore.get();
+  const cl = c.pacchetto.classi.find((x) => x.codice === codice);
+  if (!cl) return home(ctx);
+  const g = cl.giornate.find((x) => x.id === giornataId) ?? cl.giornate[0];
+  const sceltaProva = h('nav.prove-trascrizione', { 'aria-label': 'Prova da trascrivere' }, cl.giornate.map((x) => h(`a.bottone${x.id === g?.id ? '.primario' : ''}`, {
+    href: `#/campo/trascrivi/${codice}/${x.id}`, 'aria-current': x.id === g?.id ? 'page' : null
+  }, `${x.id}${x.data ? ` · ${formatta(x.data).slice(0, 5)}` : ''}`)));
+  if (!g) return h('div', testa(`${codice} · trascrizione`, '', indietro(`#/campo/classe/${codice}`, 'Giornate')), h('div.campo-corpo', h('div.vuoto', 'Nessuna prova per questa classe.')));
+  const alunni = c.pacchetto.alunni.filter((a) => a.classe === codice && a.stato !== 'Ritirato').sort((a, b) => a.numero - b.numero);
+  const sos = g.sottoObiettivi.map((cod) => c.pacchetto.sottoObiettivi[String(cl.livello)].find((x) => x.codice === cod)).filter(Boolean);
+  const reg = (a, so) => trovaCampo(ctx.campoStore.get(), a.id, g.id, so.codice);
+  return h('div',
+    testa(`${codice} · trascrivi dall'agenda`, `${g.id} · ${g.descrizione}${g.data ? ` · ${formatta(g.data, true)}` : ''}`, indietro(`#/campo/classe/${codice}`, 'Giornate'),
+      h('a.bottone.grande', { href: `#/campo/registra/${codice}/${g.id}` }, 'Registro della prova')),
+    h('div.campo-corpo', sceltaProva, h('div.scheda', grigliaTrascrizione({
+      alunni, obiettivi: sos,
+      valore: (a, so) => votoRegistrazione(reg(a, so)),
+      stato: (a) => (a.stato === 'ES' ? 'esonerato' : sos.map((so) => reg(a, so)?.stato).find(Boolean) ?? null),
+      imposta: (a, so, v) => ctx.campoStore.aggiorna((s) => campoVotoDiretto(s, { classe: codice, alunnoId: a.id, giornataId: g.id, sottoObiettivo: so.codice, valore: v }))
+    }))));
+}
+
 /** Appello della lezione sull'iPad: tutti presenti, si toccano solo assenti, ritardi e uscite. */
 function presenze(ctx, codice, data) {
   const c = ctx.campoStore.get();
@@ -224,6 +250,7 @@ function sceltaGiornata(ctx, codice) {
   return h('div',
     testa(`${cl.codice} · scegli la giornata`, 'La giornata più vicina a oggi è evidenziata', indietro('#/campo/home', 'Classi'),
       h('a.bottone.grande', { href: `#/campo/presenze/${cl.codice}/${oggiISO()}` }, 'Presenze di oggi'),
+      h('a.bottone.grande', { href: `#/campo/trascrivi/${cl.codice}/${pre ?? ''}` }, 'Trascrivi dall\'agenda'),
       h('a.bottone.grande', { href: '#/campo/attivita' }, 'Attività e giochi'),
       h('a.bottone.grande', { href: `#/campo/giochi/${cl.codice}/supergym/1` }, 'Giochi: cronometro')),
     classiRapide(c, cl.codice),

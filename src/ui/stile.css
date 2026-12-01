@@ -806,3 +806,21 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .tab-piano tr.riga-giochi th { color: var(--giochi); }
 .sessione-giochi { display: block; margin-top: 4px; font-weight: 600; color: var(--giochi); }
 .bottone.passo.giochi-oggi b { color: var(--giochi); }
+
+/* Trascrizione dall'agenda */
+.lista-trascrizione { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.riga-trascrizione { display: grid; grid-template-columns: minmax(180px, 260px) 1fr; align-items: center; gap: 12px; padding: 8px; border-radius: 4px; }
+.riga-trascrizione.corrente { background: var(--accent-fill); }
+.riga-trascrizione.fatta .nome { color: var(--sec); }
+.riga-trascrizione .chi { display: flex; gap: 8px; align-items: baseline; }
+.riga-trascrizione .numero { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 24px; text-align: right; }
+.voti-trascrizione { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.obiettivo-trascrizione { display: flex; align-items: center; gap: 4px; }
+.obiettivo-trascrizione .obiettivo { min-width: 48px; }
+.obiettivo-trascrizione button.voto { min-width: 44px; min-height: 44px; padding: 0; font-size: 17px; font-weight: 700; background: var(--fill); }
+.obiettivo-trascrizione button.voto.attivo { background: var(--lv, var(--accent)); color: #000; }
+.obiettivo-trascrizione button.voto[data-l="10"] { --lv: var(--l10); } .obiettivo-trascrizione button.voto[data-l="9"] { --lv: var(--l9); }
+.obiettivo-trascrizione button.voto[data-l="8"] { --lv: var(--l8); } .obiettivo-trascrizione button.voto[data-l="7"] { --lv: var(--l7); }
+.obiettivo-trascrizione button.voto[data-l="6"] { --lv: var(--l6); } .obiettivo-trascrizione button.voto[data-l="5"] { --lv: var(--l5); }
+.prove-trascrizione { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.da-agenda { color: var(--sec); font-weight: 400; }

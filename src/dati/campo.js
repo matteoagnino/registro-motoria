@@ -62,6 +62,7 @@ export const campoLivello = (campo, p) => conAzione(campo, A.impostaLivello, p);
 export const campoStato = (campo, p) => conAzione(campo, A.impostaStatoGiornata, p);
 export const campoRecupero = (campo, p) => conAzione(campo, A.impostaRecupero, p);
 export const campoInfortunio = (campo, p) => conAzione(campo, A.impostaInfortunio, p);
+export const campoVotoDiretto = (campo, p) => conAzione(campo, A.impostaVotoDiretto, p);
 
 // ---------- Presenze (appello della lezione) ----------
 
@@ -195,7 +196,7 @@ const PROMEMORIA_EXPORT_ORE = 24;
 const minuti = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
 /** Registrazione di un assente o infortunato non ancora recuperata (nessuna data di recupero e nessun voto). */
-const inSospeso = (r) => ['AS', 'INF'].includes(r.stato) && !r.recuperataIl && !(r.livelli || []).some((l) => l != null);
+const inSospeso = (r) => ['AS', 'INF'].includes(r.stato) && !r.recuperataIl && r.votoDiretto == null && !(r.livelli || []).some((l) => l != null);
 
 /** Recuperi in sospeso di una classe: [{alunno, giornataId}] in ordine di numero e giornata. */
 export function recuperiInSospeso(campo, classe) {

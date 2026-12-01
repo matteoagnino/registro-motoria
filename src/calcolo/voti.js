@@ -62,8 +62,13 @@ export const STATI_CON_RECUPERO = ['AS', 'INF'];
 /** Restituisce il voto di una registrazione, o null (AS non recuperato, NV, infortunio non recuperato, vuota). */
 export function votoRegistrazione(reg) {
   if (!reg || reg.stato === 'NV' || (reg.stato === 'INF' && !reg.recuperataIl)) return null;
+  // voto diretto (es. trascritto dall'agenda: media dei 4 indicatori arrotondata da Matteo) vale al posto degli indicatori
+  if (Number.isInteger(reg.votoDiretto)) return reg.votoDiretto;
   return votoProva(reg.livelli);
 }
+
+/** La registrazione ha già un voto o dei livelli inseriti (anche parziali). */
+export const haValutazione = (r) => Number.isInteger(r?.votoDiretto) || (r?.livelli ?? []).some((l) => l != null);
 
 /** Registrazione assente o infortunata ancora da recuperare. */
 export function daRecuperare(reg) {
