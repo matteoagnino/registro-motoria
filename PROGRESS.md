@@ -270,3 +270,11 @@ Matteo prova la 0.14.0 su Mac e iPad e scrive le osservazioni in FEEDBACK.md.
   settimana…» (tutte le classi o alcune) collega modello e attività alle lezioni (`modelliUsati`, registro).
   Bottone «Lezione…» nelle righe di Oggi/Calendario; sull'iPad la lezione del giorno nella home. Schema 9 con
   `lezioniModelli` e `modelliUsati`. Prossimo: D7 (materiale formativo + skill).
+- D7 fatto: Materiale formativo (Risorse → Materiale formativo, viste/formativo.js; src/formativo/formativo.js):
+  documenti nel database dei documenti del dispositivo (contenitore «__formativo__»), testo estratto dai PDF con
+  pdfjs-dist caricato solo quando serve (nessuna rete; e2e con sorveglianza della rete), ricerca con brano, «Nuova
+  attività da questo documento» (`documentoId`), «Importa schede…» in Attività e giochi (formato
+  registro-motoria-attivita, backup prima). Skill .claude/skills/schede-attivita + scripts/valida-schede.mjs.
+  Versione 0.16.0 pubblicata. PIANO_DIC completato.
+
+STATO: MODIFICHE DI DICEMBRE COMPLETATE

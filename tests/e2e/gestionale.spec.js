@@ -555,3 +555,51 @@ test('Lezioni a 4 momenti: proposta automatica, uso nella settimana per tutte le
   await apri(page, '#/gestionale/calendario?vista=settimana');
   await expect(page.getByRole('button', { name: /^Lezione 4BB 2026-12-03$/ })).toHaveText('Lezione: Lezione di prova');
 });
+
+/** PDF minimo con una riga di testo (offset dello xref calcolati). */
+function pdfConTesto(testo) {
+  const ogg = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    null,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
+  ];
+  const flusso = `BT /F1 12 Tf 10 100 Td (${testo}) Tj ET`;
+  ogg[3] = `<< /Length ${flusso.length} >>\nstream\n${flusso}\nendstream`;
+  let out = '%PDF-1.4\n';
+  const offs = [];
+  ogg.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${ogg.length + 1}\n0000000000 65535 f \n${offs.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  out += `trailer\n<< /Size ${ogg.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return Buffer.from(out, 'latin1');
+}
+
+test('Materiale formativo: carico un PDF, cerco nel testo, ricavo una scheda; importo schede da file', async ({ page }) => {
+  const esterne = sorvegliaRete(page);
+  await apri(page, '#/gestionale/formativo');
+  await page.getByLabel('Carica un documento').setInputFiles({ name: 'regolamento-palla.pdf', mimeType: 'application/pdf', buffer: pdfConTesto('Palla prigioniera: si gioca in due squadre') });
+  await expect(page.getByRole('heading', { name: 'regolamento-palla' })).toBeVisible();
+  await expect(page.locator('.scheda').first()).toContainText('cercabile');
+  await page.getByRole('link', { name: 'Tutti i documenti' }).click();
+  await page.getByLabel('Cerca nel materiale formativo').fill('prigioniera squadre');
+  await page.getByLabel('Cerca nel materiale formativo').press('Enter');
+  await expect(page.locator('.brano')).toContainText('Palla prigioniera');
+  await page.getByRole('link', { name: 'regolamento-palla' }).click();
+  await page.getByRole('button', { name: 'Nuova attività da questo documento' }).click();
+  const d = page.getByRole('dialog');
+  await d.getByLabel('Nome').fill('Palla prigioniera');
+  await d.getByRole('button', { name: 'Salva la scheda' }).click();
+  await apri(page, '#/gestionale/formativo');
+  await page.getByRole('link', { name: 'regolamento-palla' }).click();
+  await expect(page.getByRole('link', { name: 'Palla prigioniera' })).toBeVisible();
+  // import di schede preparate fuori (formato registro-motoria-attivita)
+  await apri(page, '#/gestionale/attivita');
+  const file = { formato: 'registro-motoria-attivita', versione: 1, attivita: [{ id: 'imp-1', nome: 'Staffetta con cerchi', tipo: 'gioco', gruppo: '', tag: ['giochi di squadra'], attrezzi: [{ nome: 'Cerchi', quantita: 6 }], proveGiochi: null, scheda: { svolgimento: 'Due squadre in fila.' }, disegno: { larghezza: 12, altezza: 6, elementi: [{ tipo: 'cerchio', x: 3, y: 3 }] } }] };
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Importa schede…' }).click()]);
+  await fc.setFiles({ name: 'schede.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.getByRole('dialog').getByRole('button', { name: 'Importa le schede' }).click();
+  await expect(page.locator('.tessera-attivita', { hasText: 'Staffetta con cerchi' })).toBeVisible();
+  expect(esterne).toEqual([]);
+});

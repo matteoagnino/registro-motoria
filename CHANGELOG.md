@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 0.16.0 — agenda, materiale, lezioni e formazione (2026-12-01)
+- **Trascrivi dall'agenda** (iPad e Mac): un tocco sul voto di ogni obiettivo per ogni alunno; il voto diretto («agenda»)
+  vale al posto dei 4 indicatori ed è sincronizzato come gli altri voti.
+- **Materiale** per plesso (nome, categoria, quantità, note), con copia dell'elenco tra i plessi. Le attività indicano
+  gli attrezzi che servono: disponibilità per plesso e filtro «Fattibili in…».
+- **Lezioni** da 4 momenti (3 attività + gioco a squadre finale), uguali nei due plessi: proposta automatica a regole
+  fisse, modelli con tag, uso in una settimana per tutte le classi, registro delle lezioni svolte; sull'iPad la lezione
+  del giorno nella home.
+- **Materiale formativo**: documenti sul dispositivo con ricerca anche nel testo dei PDF, schede ricavate collegate al
+  documento, **Importa schede** per le schede con disegno preparate da Claude (skill di progetto «schede-attivita»).
+
 ## 0.15.0 — piano delle prove e calendario di dicembre (2026-12-01)
 - **Piano delle prove**: tabella classi × settimane in Prove in itinere. In ogni cella gli obiettivi della lezione;
   la prova si crea da sola con il codice successivo e la descrizione dagli obiettivi e arriva nel registro (Mac e

@@ -222,6 +222,7 @@ export function elencoAttivita(archivio, params, testa) {
       archivio.fattibile ? select([['', 'In qualunque plesso'], ['entrambi', 'Fattibili in tutti e due'], ['Manzoni', 'Fattibili al Manzoni'], ['Boncompagni', 'Fattibili al Boncompagni']], dove, {
         'aria-label': 'Fattibili con il materiale', onchange: (e) => { location.hash = `${archivio.base}${archivio.base.includes('?') ? '&' : '?'}dove=${e.target.value}`; }
       }) : null,
+      archivio.importa ? h('button', { onclick: archivio.importa }, 'Importa schede…') : null,
       h('button.primario', { onclick: () => editorScheda(archivio, nuovaAttivita({ nome: '' }), 'Nuova attività') }, 'Nuova attività')),
     h('div.ricerca-attivita',
       cerca,
@@ -243,7 +244,8 @@ function archivioMac(ctx) {
     elimina: (id) => prova(() => ctx.store.aggiorna((s) => eliminaAttivita(s, id)), 'Attività eliminata'),
     nomiAttrezzi: () => nomiAttrezzi(ctx.store.get()),
     fattibile: (a, dove) => fattibile(ctx.store.get(), a, dove),
-    disponibilita: (att) => disponibilita(ctx.store.get(), att)
+    disponibilita: (att) => disponibilita(ctx.store.get(), att),
+    importa: () => import('./formativo.js').then((m) => m.importaSchede(ctx))
   };
 }
 

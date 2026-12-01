@@ -846,3 +846,7 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .lezioni-settimana { list-style: none; padding: 0; display: grid; gap: 4px; max-height: 50vh; overflow: auto; }
 .lezione-del-giorno { margin: 0; }
 .lezione-del-giorno ol { margin: 4px 0 0; padding-left: 20px; }
+
+/* Materiale formativo */
+.lista-formativo { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.brano { color: var(--sec); font-size: 14px; margin: 6px 0 0; }

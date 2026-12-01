@@ -13,6 +13,7 @@ import { vistaProve } from './prove.js';
 import { vistaArgo } from './argo.js';
 import { vistaMateriale } from './materiale.js';
 import { vistaLezioni } from './lezioni.js';
+import { vistaFormativo } from './formativo.js';
 
 export const viste = {
   oggi: vistaOggi,
@@ -26,6 +27,7 @@ export const viste = {
   argo: vistaArgo,
   materiale: vistaMateriale,
   lezioni: vistaLezioni,
+  formativo: vistaFormativo,
   classe: vistaRegistro,
   rubriche: vistaRubriche,
   giochi: vistaGiochi,

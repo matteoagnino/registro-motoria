@@ -46,3 +46,11 @@ solo le sue penalità. Sul Mac la pagina Giochi ha anche il selettore della prov
 - Sfondo: «Cielo» predefinito, «Parquet» in alternativa (Impostazioni → Aspetto). Se preferisci altri colori, dimmelo.
 - Rinvio di una prova «per tutte»: ogni classe la fa alla sua prima lezione dal giorno scelto.
 - Annullare una prova non cancella i voti già registrati: restano e tornano validi se la ripristini.
+
+## D-DIC (2026-12-01) — scelte fatte nelle modifiche di dicembre
+- Lettura del testo dei PDF: libreria pdfjs-dist (gratuita, locale, caricata solo nella pagina Materiale formativo).
+  Non era nell'elenco delle dipendenze di CLAUDE.md §3: aggiunta perché senza rete.
+- Le prove dei Giochi non danno voti nel registro (opzione B): sono sessioni nel programma, uguali per tutte le classi.
+- Tempi dei Giochi: dopo la conferma sul Mac, l'iPad toglie da solo i tempi vecchi alla sincronizzazione (non serve una
+  seconda conferma sull'iPad).
+- Se la lezione di una sessione dei Giochi salta per una classe, la sessione non si sposta da sola: recuperala tu.

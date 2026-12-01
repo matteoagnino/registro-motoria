@@ -31,6 +31,14 @@ const PASSI = [
     'Dal 18/01 tre giri di prove (gennaio-febbraio, marzo, maggio), uguali per tutte le classi: Super Gym in una lezione dedicata, poi Ostacoli + Staffetta infinita, poi Lancia, colpisci e corri + Spikeball. Le sessioni compaiono nel piano delle prove, in Oggi e sull\'iPad.',
     'I tempi non sono voti. I risultati registrati prima di dicembre si cancellano con la conferma nella pagina Giochi (prima viene fatto un backup).'
   ]],
+  ['Dall\'agenda al registro', [
+    'Trascrivi dall\'agenda (iPad: dalla classe; Mac: Registro → «Trascrivi dall\'agenda»): per ogni alunno un tocco sul voto di ogni obiettivo, cioè la media dei 4 indicatori che hai segnato in agenda. Finita una riga si passa da soli alla successiva. Nel registro il voto è segnato «agenda».'
+  ]],
+  ['Lezioni, materiale e formazione', [
+    'Lezioni: quattro momenti (tre attività + il gioco a squadre finale), uguali nei due plessi. «Proponi i momenti vuoti» sceglie per tag, materiale dei due plessi e attività usate meno di recente. «Usa in una settimana…» la collega alle lezioni delle classi; nella riga della lezione, «Lezione…».',
+    'Materiale: gli attrezzi di ciascun plesso con le quantità. Nelle attività indichi cosa serve: vedi subito dove si possono fare e filtri «Fattibili in…».',
+    'Materiale formativo: carica PDF, immagini e testi (restano sul dispositivo) e cerca anche nel testo dei PDF. Da un documento crei una scheda, oppure lo mandi a Claude che prepara schede e disegni da importare con «Importa schede…».'
+  ]],
   ['Attività e giochi', [
     'Archivio di percorsi, circuiti, giochi ed esercizi, su Mac e iPad: scheda tecnica, disegno quotato e tag. Cerca per parola o tocca i tag per filtrare.',
     'I tag sono liberi: uno nuovo, una volta usato, compare nell\'elenco da cui scegliere.',
