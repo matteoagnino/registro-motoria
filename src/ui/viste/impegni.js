@@ -47,7 +47,7 @@ export function vistaImpegni(ctx, { params }) {
 function riga(ctx, stato, x, oggi) {
   const svolto = x.data && x.data < oggi;
   return h(`li.impegno.tipo-${x.tipo}${svolto ? '.svolto' : ''}`,
-    h('div.quando-impegno', x.data ? h('b', formatta(x.data, true)) : h('b', x.quando || 'Data da definire'),
+    h('div.quando-impegno', x.data ? h('b', x.al && x.al !== x.data ? `dal ${formatta(x.data)} al ${formatta(x.al)}` : formatta(x.data, true)) : h('b', x.quando || 'Data da definire'),
       x.inizio ? h('span', `${x.inizio}${x.fine ? `–${x.fine}` : ''}`) : x.data && x.quando ? h('span.tenue', x.quando) : null),
     h('div.cosa-impegno',
       h('span.tipo-impegno', TIPI_IMPEGNO[x.tipo]), ' ', h('b', x.titolo),
@@ -93,6 +93,7 @@ function editor(ctx, x) {
       campo('Cosa', h('input', { name: 'titolo', value: x.titolo ?? '', size: 40, placeholder: 'es. Collegio docenti, Gita al museo, Sostituzione in 3B' }))),
     h('div.riga',
       campo('Giorno', h('input', { type: 'date', name: 'data', value: x.data ?? '' })),
+      campo('Fino al (più giorni)', h('input', { type: 'date', name: 'al', value: x.al ?? '' })),
       campo('Dalle', h('input', { type: 'time', name: 'inizio', value: x.inizio ?? '' })),
       campo('Alle', h('input', { type: 'time', name: 'fine', value: x.fine ?? '' }))),
     campo('Se la data non c\'è ancora', h('input', { name: 'quando', value: x.quando ?? '', placeholder: 'es. entro il 31/05' })),
@@ -100,7 +101,7 @@ function editor(ctx, x) {
     h('fieldset.classi-impegno', h('legend', 'Classi (uscite e gite)'), ordinaClassi(stato.classi).map((c) => h('label', h('input', {
       type: 'checkbox', checked: classi.has(c.codice), onchange: (e) => (e.target.checked ? classi.add(c.codice) : classi.delete(c.codice))
     }), ` ${c.codice}`))),
-    h('label.spunta-giochi', h('input', { type: 'checkbox', name: 'conMe', checked: x.conMe !== false }), h('span', ' Ci sono anch\'io (per le uscite: accompagno le classi; le mie lezioni di quel giorno non si svolgono)')),
+    h('label.spunta-giochi', h('input', { type: 'checkbox', name: 'conMe', checked: x.conMe !== false }), h('span', ' Ci sono anch\'io (uscite: accompagno le classi). Con l\'orario saltano solo le lezioni coperte per intero')),
     h('label.spunta-giochi', h('input', { type: 'checkbox', name: 'facoltativo', checked: Boolean(x.facoltativo) }), h('span', ' Facoltativo')),
     campo('Note', h('textarea', { name: 'note', rows: 3, value: x.note ?? '' })));
   const errore = h('p.errore-campo', { 'aria-live': 'polite' });
@@ -109,7 +110,7 @@ function editor(ctx, x) {
     azione: () => {
       const e = f.elements;
       const nuovo = {
-        ...x, tipo: e.tipo.value, titolo: e.titolo.value, data: e.data.value || null, inizio: e.inizio.value, fine: e.fine.value,
+        ...x, tipo: e.tipo.value, titolo: e.titolo.value, data: e.data.value || null, al: e.al.value || null, inizio: e.inizio.value, fine: e.fine.value,
         quando: e.quando.value.trim(), luogo: e.luogo.value.trim() || (x.luogo === 'appartenenza' ? 'appartenenza' : ''),
         classi: [...classi], conMe: e.conMe.checked, facoltativo: e.facoltativo.checked, note: e.note.value.trim()
       };

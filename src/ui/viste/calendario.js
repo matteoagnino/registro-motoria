@@ -10,7 +10,7 @@ import { settimanaAgenda, rigaLezione } from './agenda.js';
 import { lezioniNelPeriodo } from '../../dati/selettori.js';
 import { statoLezione, firmaSvolte } from '../../dati/firme.js';
 import { impegniNelPeriodo } from '../../impegni/impegni.js';
-import { esitoLezione } from '../../dati/azioni.js';
+import { esitoEffettivo } from '../../dati/azioni.js';
 
 const VISTE = [['mese', 'Mese'], ['settimana', 'Settimana'], ['classe', 'Lezioni della classe'], ['altro', 'Chiusure e progetti']];
 
@@ -124,7 +124,7 @@ function meseCalendario(ctx, params) {
       }, 'Segna firmate tutte le svolte del mese') : null),
     h('p.legenda-mese',
       h('span.l-firmata', '✓ firmata'), h('span.l-da-firmare', '! svolta, da firmare'), h('span.l-non-svolta', '✕ non svolta (io / classe / entrambi)'),
-      h('span.l-da-confermare', '? da confermare'), h('span.l-festa', 'festività o ponte')),
+      h('span.l-festa', 'festività o ponte')),
     h('div.griglia-mese', { role: 'grid', 'aria-label': `Calendario di ${NOMI_MESI[Number(mese.slice(5, 7)) - 1]}` },
       GIORNI_BREVI.map((g) => h('div.testa-giorno-mese', { role: 'columnheader' }, g)),
       celle.map((d) => (d ? giornoMese(ctx, stato, d, lezioni.filter((l) => l.data === d), oggi) : h('div.giorno-mese.vuoto-mese')))));
@@ -160,7 +160,7 @@ function apriLezioneMese(ctx, l) {
     const agg = (fn, msg) => { prova(() => ctx.store.aggiorna(fn), msg); disegna(); };
     corpo.replaceChildren(
       h('ul.lezioni-agenda', rigaLezione(ctx, { ...l, ...(lezioniNelPeriodo(stato, l.data, l.data, { conSaltate: true }).find((x) => x.classe === l.classe) ?? {}) }, oggi, agg, { conRegistro: true })),
-      esitoLezione(stato, l.classe, l.data) === 'svolta' ? null : h('p.tenue', 'La firma sul registro elettronico si segna per le lezioni svolte.'));
+      esitoEffettivo(stato, l.classe, l.data, oggi) === 'svolta' ? null : h('p.tenue', 'La firma sul registro elettronico si segna per le lezioni svolte.'));
   };
   disegna();
   modale(`${l.classe} · ${formatta(l.data, true)}`, corpo, { largo: true });

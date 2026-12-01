@@ -195,6 +195,14 @@ const MOTIVI_ESITO = { docente: 'Assenza docente', classe: 'Classe impegnata in 
 
 const stessaLezione = (classe, data) => (x) => x.classe === classe && x.data === data;
 
+/**
+ * Esito che vale (dal 2026-12-01, richiesta di Matteo): ogni lezione passata è svolta, salvo che sia segnata come non
+ * svolta (assenza, uscita…). Le future restano senza esito finché non arrivano.
+ */
+export function esitoEffettivo(stato, classe, data, oggi) {
+  return esitoLezione(stato, classe, data) ?? (data <= oggi ? 'svolta' : null);
+}
+
 /** Esito registrato di una lezione: 'svolta', 'docente', 'classe', 'entrambi', 'saltata' (vecchi eventi senza chi) o null. */
 export function esitoLezione(stato, classe, data) {
   if ((stato.lezioniSvolte ?? []).some(stessaLezione(classe, data))) return 'svolta';

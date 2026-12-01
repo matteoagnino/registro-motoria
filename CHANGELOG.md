@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.18.0 — lezioni svolte di default, assenze (2026-12-01)
+- Le lezioni passate sono **svolte di default**: si segnano solo quelle non svolte, con il motivo. Niente più conferme.
+- Impegni: nuovo tipo **«Mia assenza»**, anche su più giorni (es. malattia): le tue lezioni di quei giorni non si
+  svolgono. Uscite e assenze con l'orario tolgono solo le lezioni coperte per intero (una lezione fatta in parte resta
+  svolta); la classe che accompagni risulta «entrambi».
+
 ## 0.17.2 — icona aggiornata anche sul Mac (2026-12-01)
 - I file dell'icona hanno un nome nuovo, così Chrome li riscarica; identità dell'app installata fissata (`id`).
 

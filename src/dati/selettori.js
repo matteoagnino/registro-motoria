@@ -3,7 +3,7 @@ import { pianificaTutte, quadrimestriConInizio, obiettiviProva } from '../pianif
 import { vociVoto, riepilogoAlunno } from '../calcolo/riepilogo.js';
 import { votoRegistrazione, daRecuperare, giudizioVoto } from '../calcolo/voti.js';
 import { violazioniRegola } from '../calcolo/regole.js';
-import { alunniDi, ordinaClassi, esitoLezione } from './azioni.js';
+import { alunniDi, ordinaClassi } from './azioni.js';
 import { descriviInfortunio } from './infortunio.js';
 import { giorniTra } from '../pianificazione/date.js';
 
@@ -133,8 +133,9 @@ export function allertaGiochi(stato, oggi) {
 }
 
 /** Lezioni passate (fino a oggi compreso) ancora senza esito nell'agenda. */
-export function lezioniDaConfermare(stato, oggi) {
-  return lezioniNelPeriodo(stato, stato.anno.inizio, oggi).filter((l) => esitoLezione(stato, l.classe, l.data) == null);
+/** Dal 2026-12-01 le lezioni passate sono svolte di default: non resta niente da confermare. */
+export function lezioniDaConfermare(_stato, _oggi) {
+  return [];
 }
 
 /** Lezioni delle classi tra due date, in ordine di data e orario (le già saltate solo con `conSaltate`). */

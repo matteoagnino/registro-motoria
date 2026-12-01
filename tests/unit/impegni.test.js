@@ -20,7 +20,8 @@ describe('impegni', () => {
   test('uscita con me: tutte le mie lezioni del giorno non svolte; senza di me: solo la classe che esce', () => {
     // lunedì 14/12: 5AM 8:30, 4BM 10:30, 4CM 14:30
     let s = salvaImpegno(stato, { tipo: 'uscita', titolo: 'Museo', data: '2026-12-14', classi: ['5AM'], conMe: true });
-    for (const c of ['5AM', '4BM', '4CM']) expect(A.esitoLezione(s, c, '2026-12-14')).toBe('docente');
+    expect(A.esitoLezione(s, '5AM', '2026-12-14')).toBe('entrambi'); // la classe che accompagno
+    for (const c of ['4BM', '4CM']) expect(A.esitoLezione(s, c, '2026-12-14')).toBe('docente');
     expect(s.eventi.find((e) => e.classe === '4BM').motivo).toMatch(/accompagno 5AM/);
     const id = s.impegni.at(-1).id;
     s = salvaImpegno(s, { ...s.impegni.at(-1), conMe: false });
@@ -53,5 +54,23 @@ describe('impegni', () => {
     // giorno prima alle 18: per un impegno alle 17:00 sono 23 ore prima
     expect(ics).toContain('TRIGGER:-PT1380M');
     expect(impegniNelPeriodo(s, '2026-12-01', '2026-12-31').map((i) => i.data)).toEqual(['2026-12-03', '2026-12-11', '2026-12-14']);
+  });
+});
+
+describe('assenze e orari', () => {
+  test('mia assenza su più giorni: tutte le mie lezioni non svolte', () => {
+    const s = salvaImpegno(stato, { tipo: 'assenza', titolo: 'Assenza', data: '2026-11-17', al: '2026-11-20' });
+    const saltate = s.eventi.filter((e) => e.impegnoId).map((e) => `${e.classe} ${e.data}`);
+    expect(saltate).toHaveLength(8);
+    expect(saltate).toContain('5BB 2026-11-20');
+    expect(s.eventi.every((e) => !e.impegnoId || e.chi === 'docente')).toBe(true);
+    expect(impegniNelPeriodo(s, '2026-11-19').map((i) => i.titolo)).toContain('Assenza');
+  });
+  test('uscita con orario: salta solo la lezione coperta tutta; la lezione fatta in parte resta svolta', () => {
+    const s = salvaImpegno(stato, { tipo: 'uscita', titolo: 'Uscita', data: '2026-11-23', inizio: '09:30', fine: '12:30', classi: ['4BM'], conMe: true });
+    expect(A.esitoLezione(s, '4BM', '2026-11-23')).toBe('entrambi');
+    expect(A.esitoLezione(s, '5AM', '2026-11-23')).toBeNull(); // 08:30–10:30: un'ora fatta
+    expect(A.esitoLezione(s, '4CM', '2026-11-23')).toBeNull();
+    expect(() => salvaImpegno(stato, { tipo: 'assenza', titolo: 'X', data: '2026-11-20', al: '2026-11-17' })).toThrow('prima di quello iniziale');
   });
 });

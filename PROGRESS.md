@@ -303,3 +303,10 @@ STATO: MODIFICHE DI DICEMBRE COMPLETATE
 - E6: guida, changelog 0.17.0, pubblicazione.
 
 STATO: SECONDA PARTE DI DICEMBRE COMPLETATA
+
+## Dopo la prova di Matteo (2026-12-01)
+- Lezioni passate svolte di default (`esitoEffettivo` in azioni.js; `lezioniDaConfermare` ora vuoto; tolti conferme,
+  contatore e «da confermare» dal calendario). Impegni: tipo «assenza» con `al` (più giorni); uscite e assenze con
+  orario tolgono solo le lezioni coperte per intero; classe accompagnata = «entrambi». Versione 0.18.0.
+- Assenze e uscite passate di Matteo consegnate come file «da Claude» (non nel repo): 29/10, 17–20/11, 13/11, 23/11,
+  27/11. Da chiarire: «giovedì 5 ottobre» (il 5/10/2026 è lunedì); 13/11 la lezione di 5BB è alle 14:30, dopo l'uscita.

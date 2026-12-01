@@ -341,10 +341,9 @@ test('Oggi: orario con pausa pranzo, classe in uso automatica, esito con due bot
   await expect(page.getByLabel('Motivo 4BM 2026-11-02')).toHaveValue('Assenti docente e classe');
   await esiti.getByRole('button', { name: 'Non svolta' }).click(); // un secondo tocco toglie
   await expect(perche).toHaveCount(0);
-  // le lezioni passate si confermano in un colpo
-  const daConfermare = page.getByRole('region', { name: 'Lezioni passate da confermare' });
-  await daConfermare.getByRole('button', { name: 'Conferma tutte come svolte' }).click();
-  await expect(daConfermare).toBeHidden();
+  // le lezioni passate sono svolte di default: niente da confermare
+  await expect(page.getByRole('region', { name: 'Lezioni passate da confermare' })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: 'Esito 5AM 2026-11-02' }).getByRole('button', { name: 'Svolta', exact: true })).toHaveAttribute('aria-pressed', 'true');
   // dalla classe in uso al registro e ritorno a Oggi
   await classe.getByRole('link', { name: 'Riepilogo e giudizi' }).click();
   await expect(page.getByRole('button', { name: '5AM', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -650,15 +649,15 @@ test('Calendario a mese: settembre dal 1/09, festività e weekend, svolte da fir
   await page.getByRole('button', { name: 'Mese successivo' }).click();
   await page.getByRole('button', { name: 'Mese successivo' }).click();
   await expect(page.getByRole('heading', { name: 'novembre 2026' })).toBeVisible();
-  await expect(page.locator('.giorno-mese[data-data="2026-11-02"] .lezione-mese').first()).toContainText('?');
-  // confermo una lezione: diventa da firmare, poi la firmo
+  // le lezioni passate sono svolte di default: da firmare finché non le segno
+  await expect(page.locator('.giorno-mese[data-data="2026-11-02"] .lezione-mese').first()).toContainText('!');
   await page.getByRole('button', { name: /^4BM 2026-11-02/ }).click();
   const f = page.getByRole('dialog', { name: /4BM/ });
-  await f.getByRole('group', { name: 'Esito 4BM 2026-11-02' }).getByRole('button', { name: 'Svolta', exact: true }).click();
   await f.getByRole('button', { name: 'Firmata sul registro elettronico 4BM 2026-11-02' }).click();
   await expect(f.getByRole('button', { name: 'Firmata sul registro elettronico 4BM 2026-11-02' })).toHaveAttribute('aria-pressed', 'true');
   await f.getByRole('button', { name: 'Chiudi' }).first().click();
   await expect(page.getByRole('button', { name: /^4BM 2026-11-02 firmata/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Segna firmate tutte le svolte del mese' }).click();
   await expect(page.locator('.conta-firme')).toContainText('Nessuna lezione da firmare');
 });
 

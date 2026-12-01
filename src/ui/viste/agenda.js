@@ -2,7 +2,7 @@
 import { h, prova, avviso } from '../dom.js';
 import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
-import { lezioniNelPeriodo, lezioniDaConfermare } from '../../dati/selettori.js';
+import { lezioniNelPeriodo } from '../../dati/selettori.js';
 import { lunediDi, aggiungiGiorni, oggiISO, formatta } from '../../pianificazione/date.js';
 import { etichettaTipo } from './comuni.js';
 import { settimanaIniziale } from './settimana.js';
@@ -32,8 +32,6 @@ export function settimanaAgenda(ctx, params) {
   const lun = params.settimana ? lunediDi(params.settimana) : settimanaIniziale(stato);
   const ven = aggiungiGiorni(lun, 4);
   const lezioni = lezioniNelPeriodo(stato, lun, ven, { conSaltate: true });
-  const daConfermareSettimana = lezioni.filter((l) => l.data <= oggi && A.esitoLezione(stato, l.classe, l.data) == null);
-  const arretrate = lezioniDaConfermare(stato, oggi).filter((l) => l.data < lun);
   const agg = (fn, msg) => prova(() => ctx.store.aggiorna(fn), msg);
 
   return h('div.settimana-agenda',
@@ -44,20 +42,7 @@ export function settimanaAgenda(ctx, params) {
         h('button', { onclick: () => conParametri({ settimana: settimanaIniziale(stato) }) }, 'Questa settimana'),
         h('button', { onclick: () => conParametri({ settimana: aggiungiGiorni(lun, 7) }), 'aria-label': 'Settimana successiva' }, 'Successiva ›'),
         h('input', { type: 'date', value: lun, 'aria-label': 'Vai alla settimana', onchange: (e) => e.target.value && conParametri({ settimana: e.target.value }) }))),
-    arretrate.length ? h('div.scheda.attenzione', { role: 'status' },
-      h('strong', `${arretrate.length} lezioni delle settimane passate da confermare`), ' · ',
-      h('a', { href: `#/gestionale/calendario?vista=settimana&settimana=${lunediDi(arretrate[0].data)}` }, `vai alla settimana del ${formatta(lunediDi(arretrate[0].data)).slice(0, 5)}`),
-      ' · ',
-      h('button', {
-        onclick: () => agg((s) => A.confermaLezioni(s, arretrate), `${arretrate.length} lezioni passate confermate come svolte`)
-      }, 'Conferma tutte come svolte')) : null,
-    h('div.barra-agenda',
-      h('button.primario', {
-        disabled: !daConfermareSettimana.length,
-        onclick: () => agg((s) => A.confermaLezioni(s, daConfermareSettimana),
-          `${daConfermareSettimana.length} lezioni confermate come svolte`)
-      }, daConfermareSettimana.length ? `Conferma le ${daConfermareSettimana.length} lezioni svolte fino a oggi` : 'Nessuna lezione da confermare'),
-      h('span.tenue', 'Le lezioni future si confermano dal giorno stesso; le assenze si possono segnare anche in anticipo.')),
+    h('p.tenue', 'Le lezioni passate sono svolte: segna solo quelle non svolte, con il motivo (anche in anticipo).'),
     [0, 1, 2, 3, 4].map((i) => giorno(ctx, aggiungiGiorni(lun, i), lezioni, oggi, agg)));
 }
 
@@ -80,7 +65,7 @@ function giorno(ctx, d, lezioni, oggi, agg) {
 
 export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
   const stato = ctx.store.get();
-  const esito = A.esitoLezione(stato, l.classe, l.data);
+  const esito = A.esitoEffettivo(stato, l.classe, l.data, oggi);
   const evento = stato.eventi.find((e) => e.classe === l.classe && e.data === l.data);
   const assente = ASSENZE.includes(esito) || esito === 'saltata';
   return h(`li.esito-${esito ?? 'da-confermare'}`,
@@ -118,7 +103,7 @@ export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
  */
 export function controlliEsito(ctx, l, oggi, agg) {
   const stato = ctx.store.get();
-  const esito = A.esitoLezione(stato, l.classe, l.data);
+  const esito = A.esitoEffettivo(stato, l.classe, l.data, oggi);
   const chiave = `${l.classe}|${l.data}`;
   const nonSvolta = ASSENZE.includes(esito) || esito === 'saltata';
   const aperta = nonSvolta || ctx.sceltaNonSvolta === chiave;
@@ -133,7 +118,8 @@ export function controlliEsito(ctx, l, oggi, agg) {
       h(`button.esito-svolta${esito === 'svolta' ? '.attivo' : ''}`, {
         type: 'button', 'aria-pressed': String(esito === 'svolta'), disabled: futura,
         title: futura ? 'Si conferma dal giorno della lezione' : 'Svolta',
-        onclick: () => imposta(esito === 'svolta' ? null : 'svolta')
+        // le lezioni passate sono svolte di default: «Svolta» toglie un'eventuale assenza segnata
+        onclick: () => imposta(null)
       }, 'Svolta'),
       h(`button.esito-non-svolta${nonSvolta ? '.attivo' : ''}`, {
         type: 'button', 'aria-pressed': String(nonSvolta), 'aria-expanded': String(aperta),

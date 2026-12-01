@@ -1,8 +1,6 @@
 // Shell dell'applicazione: router a hash, layout delle due modalità, ri-render sullo store.
 import { h } from './dom.js';
 import { icona } from './icone.js';
-import { lezioniDaConfermare } from '../dati/selettori.js';
-import { oggiISO } from '../pianificazione/date.js';
 
 export const VISTE_GESTIONALE = [
   ['oggi', 'Oggi'],
@@ -120,9 +118,8 @@ export function voceMadre(vista) {
 const NOMI_VISTE = Object.fromEntries(VISTE_GESTIONALE);
 
 /** Numero di lezioni passate ancora da confermare nell'agenda (nel menu). */
-function contaDaConfermare(stato) {
-  const n = lezioniDaConfermare(stato, oggiISO()).length;
-  return n ? h('span.conta.da-confermare', { title: `${n} lezioni da confermare` }, n) : null;
+function contaDaConfermare(_stato) {
+  return null; // dal 2026-12-01 le lezioni passate sono svolte di default
 }
 const LARGHEZZA_AMPIA = 1560;
 

@@ -2,10 +2,9 @@
 // scorciatoie sulla classe in uso, scelta da sola: quella in lezione adesso o la prossima.
 import { h, prova } from '../dom.js';
 import { conParametri } from '../app.js';
-import * as A from '../../dati/azioni.js';
-import { lezioniNelPeriodo, lezioniDaConfermare } from '../../dati/selettori.js';
+import { lezioniNelPeriodo } from '../../dati/selettori.js';
 import { fasceDelGiorno, lezioneInUso, adessoLocale, minuti } from '../../dati/oggi.js';
-import { formatta, lunediDi } from '../../pianificazione/date.js';
+import { formatta } from '../../pianificazione/date.js';
 import { icona } from '../icone.js';
 import { intestazione, selettoreClasse, ricordaClasse } from './comuni.js';
 import { rigaLezione } from './agenda.js';
@@ -31,33 +30,18 @@ export function vistaOggi(ctx, { params }) {
   const adesso = adessoLocale();
   const oggi = adesso.data;
   const agg = (fn, msg) => prova(() => ctx.store.aggiorna(fn), msg);
-  const passate = lezioniDaConfermare(stato, oggi).filter((l) => l.data < oggi);
 
   return h('div.vista-oggi',
     intestazione({ titolo: `Oggi, ${formatta(oggi, true)}` },
       h('a.bottone', { href: '#/gestionale/calendario' }, icona('calendario'), 'Calendario')),
     avvisoAzzeramento(ctx),
     bloccoClasse(stato, params, adesso),
-    bloccoDaConfermare(passate, agg),
     giornoDellaSettimana(adesso.data) === 1 ? riepilogo(stato, adesso.data) : null,
     bloccoImpegni(stato, adesso.data),
     bloccoOrario(ctx, stato, adesso, agg),
     pannelloGiochi(stato, oggi),
     pannelloPochiVoti(stato, oggi),
     pannelloRecuperi(stato));
-}
-
-function bloccoDaConfermare(passate, agg) {
-  if (!passate.length) return null;
-  const n = passate.length;
-  return h('section.scheda.attenzione.da-confermare-oggi', { 'aria-label': 'Lezioni passate da confermare' },
-    h('h2', n === 1 ? '1 lezione passata da confermare' : `${n} lezioni passate da confermare`),
-    h('p.tenue', `La più vecchia è del ${formatta(passate[0].data, true)}.`),
-    h('div.barra-agenda',
-      h('button.primario', {
-        onclick: () => agg((s) => A.confermaLezioni(s, passate), `${n} lezioni passate confermate come svolte`)
-      }, 'Conferma tutte come svolte'),
-      h('a.bottone', { href: `#/gestionale/calendario?vista=settimana&settimana=${lunediDi(passate[0].data)}` }, 'Rivedile una per una')));
 }
 
 /** Orario del giorno a fasce: ogni fascia con le sue lezioni; la pausa pranzo c'è sempre. */
