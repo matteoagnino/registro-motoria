@@ -75,4 +75,8 @@ Stazioni numerate in ordine, frecce tra le stazioni, almeno una `quota` per le m
 `tipo`: `funzionale`, `uscita` (con `classi` e `conMe`), `sostituzione`, `altro`. Senza data: `"data": null` e
 `"quando": "entro il 31/05"`. `"luogo": "appartenenza"` = plesso di appartenenza di Matteo.
 
+### Firme sul registro elettronico
+`"firme": { "fino": "2026-12-01" }` segna firmate tutte le lezioni svolte e le ore delle uscite con Matteo fino a quel
+giorno (le lezioni non svolte non si firmano). Solo su sua richiesta esplicita.
+
 Alla fine scrivi a Matteo un riepilogo: per ogni scheda nome, tipo, tag, attrezzi e ipotesi fatte.

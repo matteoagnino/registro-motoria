@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## 0.18.2 — firme da file (2026-12-01)
+- I file «da Claude» possono contenere `"firme": { "fino": "aaaa-mm-gg" }`: segna firmate sul RE tutte le lezioni
+  svolte e le ore delle uscite fino a quel giorno; le lezioni non svolte (assenze, conferenze, lezioni tolte dalle
+  uscite) restano senza firma.
+
 ## 0.18.1 — firme delle uscite (2026-12-01)
 - Nei giorni di **tua assenza** (malattia, conferenze) non si firma nulla sul RE.
 - Nelle **uscite con te** si firmano le ore passate fuori sulla **classe accompagnata**: nel calendario (mese e

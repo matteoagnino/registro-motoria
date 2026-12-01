@@ -25,6 +25,19 @@ describe('file preparati da Claude', () => {
     const rotto = { ...file, lezioni: [{ id: 'l-2', nome: 'Rotta', momenti: ['nessuna', null, null, null] }] };
     expect(() => applicaFileClaude(creaStatoIniziale(), leggiFileClaude(JSON.stringify(rotto)))).toThrow('Lezione «Rotta»');
   });
+  test('firme fino a un giorno: lezioni svolte e uscite firmate, giorni di assenza no', () => {
+    const c = leggiFileClaude(JSON.stringify({ formato: 'registro-motoria-claude', versione: 1, impegni: [
+      { id: 'u', tipo: 'uscita', titolo: 'Uscita', data: '2026-10-29', inizio: '08:30', fine: '16:30', classi: ['5AB'], conMe: true },
+      { id: 'a', tipo: 'assenza', titolo: 'Assenza', data: '2026-11-17', al: '2026-11-20' }], firme: { fino: '2026-11-30' } }));
+    expect(descriviFileClaude(c)).toBe('2 impegni, firme sul RE fino al 30/11/2026');
+    const s = applicaFileClaude(creaStatoIniziale(), c);
+    expect(s.firmeRE).toContain('U|u|5AB|2026-10-29');
+    expect(s.firmeRE).toContain('4BM|2026-11-02');
+    expect(s.firmeRE).not.toContain('5AB|2026-10-29'); // lezione tolta dall'uscita
+    expect(s.firmeRE).not.toContain('5BB|2026-11-20'); // malattia
+    expect(s.firmeRE.some((k) => k.endsWith('2026-12-01'))).toBe(false);
+    expect(() => leggiFileClaude('{"formato":"registro-motoria-claude","firme":{}}')).toThrow('fino');
+  });
   test('privacy-check: claude.ai ammesso solo nella pagina Progettazione con Claude', () => {
     expect(checkContent('src/ui/viste/claude.js', "const x = 'https://claude.ai/';")).toEqual([]);
     expect(checkContent('src/ui/viste/oggi.js', "const x = 'https://claude.ai/';")).toHaveLength(1);

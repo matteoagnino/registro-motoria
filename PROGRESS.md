@@ -314,3 +314,5 @@ STATO: SECONDA PARTE DI DICEMBRE COMPLETATA
   in firmeRE): voce «Uscita CLASSE hh:mm–hh:mm» nel calendario a mese e nella settimana; nei giorni di mia assenza
   nessuna firma. Chiariti: la conferenza è del 5/11 (giovedì: 4BB e 5AB, mattina); 13/11 orario giusto (cambio turno).
   File unico consegnato (non nel repo) con tutte le assenze e uscite di ottobre–novembre.
+- 0.18.2: `firme: { fino }` nei file da Claude (daClaude.js) per segnare firmate svolte e uscite fino a un giorno;
+  consegnato a Matteo il file «firme fino al 01/12» (non nel repo).
