@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.18.1 — firme delle uscite (2026-12-01)
+- Nei giorni di **tua assenza** (malattia, conferenze) non si firma nulla sul RE.
+- Nelle **uscite con te** si firmano le ore passate fuori sulla **classe accompagnata**: nel calendario (mese e
+  settimana) compare la voce «Uscita 5AB 08:30–16:30» da segnare firmata; conta tra le firme del mese e «Segna
+  firmate tutte» la include. Le lezioni delle altre classi di quel giorno restano non svolte, senza firma.
+
 ## 0.18.0 — lezioni svolte di default, assenze (2026-12-01)
 - Le lezioni passate sono **svolte di default**: si segnano solo quelle non svolte, con il motivo. Niente più conferme.
 - Impegni: nuovo tipo **«Mia assenza»**, anche su più giorni (es. malattia): le tue lezioni di quei giorni non si

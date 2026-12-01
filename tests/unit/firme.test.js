@@ -25,3 +25,24 @@ describe('firme sul registro elettronico', () => {
     expect(s.firmeRE).toEqual(['4BM|2026-11-02']);
   });
 });
+
+describe('firme delle uscite didattiche', () => {
+  test('uscita con me: firma sulla classe accompagnata per ogni giorno feriale; mia assenza: nessuna firma', async () => {
+    const { salvaImpegno } = await import('../../src/impegni/impegni.js');
+    const { firmeUscite, impostaFirmaUscita, firmaUscite } = await import('../../src/dati/firme.js');
+    let s = salvaImpegno(stato, { id: 'u1', tipo: 'uscita', titolo: 'Uscita di prova', data: '2026-10-29', inizio: '08:30', fine: '16:30', classi: ['5AB'], conMe: true });
+    s = salvaImpegno(s, { id: 'a1', tipo: 'assenza', titolo: 'Assenza', data: '2026-11-17', al: '2026-11-20' });
+    s = salvaImpegno(s, { id: 'u2', tipo: 'uscita', titolo: 'Senza di me', data: '2026-11-03', classi: ['4AM'], conMe: false });
+    const oggi = '2026-12-01';
+    let f = firmeUscite(s, '2026-09-01', '2027-06-30', oggi);
+    expect(f.map((x) => [x.classe, x.data, x.stato, x.inizio])).toEqual([['5AB', '2026-10-29', 'da-firmare', '08:30']]);
+    s = impostaFirmaUscita(s, f[0], true);
+    expect(firmeUscite(s, '2026-10-29', '2026-10-29', oggi)[0].stato).toBe('firmata');
+    expect(firmeUscite(s, '2026-10-29', '2026-10-29', '2026-10-01')[0].stato).toBe('futura');
+    s = impostaFirmaUscita(s, f[0], false);
+    f = firmeUscite(s, '2026-10-01', '2026-10-31', oggi);
+    expect(firmaUscite(s, f, oggi).firmeRE).toEqual(['U|u1|5AB|2026-10-29']);
+    // le lezioni dei giorni di assenza restano non svolte e non si firmano
+    expect(statoLezione(s, L('5BB', '2026-11-20'), oggi)).toBe('non-svolta');
+  });
+});

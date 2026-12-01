@@ -6,9 +6,9 @@ import { piano } from '../../dati/selettori.js';
 import { formatta, oggiISO } from '../../pianificazione/date.js';
 import { intestazione, selettoreClasse, classeScelta, etichettaTipo, chipSotto } from './comuni.js';
 import { apriLezioniNonSvolte } from './nonSvolte.js';
-import { settimanaAgenda, rigaLezione } from './agenda.js';
+import { settimanaAgenda, rigaLezione, bottoneFirmaUscita } from './agenda.js';
 import { lezioniNelPeriodo } from '../../dati/selettori.js';
-import { statoLezione, firmaSvolte } from '../../dati/firme.js';
+import { statoLezione, firmaSvolte, firmeUscite, firmaUscite } from '../../dati/firme.js';
 import { impegniNelPeriodo } from '../../impegni/impegni.js';
 import { esitoEffettivo } from '../../dati/azioni.js';
 
@@ -109,6 +109,9 @@ function meseCalendario(ctx, params) {
   const fine = `${mese}-${String(giorniNelMese).padStart(2, '0')}`;
   const lezioni = lezioniNelPeriodo(stato, inizio, fine, { conSaltate: true });
   const daFirmare = lezioni.filter((l) => statoLezione(stato, l, oggi) === 'da-firmare');
+  const uscite = firmeUscite(stato, inizio, fine, oggi);
+  const usciteDaFirmare = uscite.filter((f) => f.stato === 'da-firmare');
+  const totale = daFirmare.length + usciteDaFirmare.length;
   const vuoteIniziali = (new Date(`${inizio}T12:00:00`).getDay() + 6) % 7;
   const celle = [...Array(vuoteIniziali).fill(null), ...Array.from({ length: giorniNelMese }, (_, i) => `${mese}-${String(i + 1).padStart(2, '0')}`)];
   return h('div.mese',
@@ -118,19 +121,21 @@ function meseCalendario(ctx, params) {
       h('button', { type: 'button', disabled: mese >= ultimo, onclick: () => conParametri({ mese: spostaMese(mese, 1) }), 'aria-label': 'Mese successivo' }, '›'),
       h('button', { type: 'button', onclick: () => conParametri({ mese: meseDi(oggi) }) }, 'Questo mese'),
       h('span.spazio'),
-      h('span.conta-firme', daFirmare.length ? `${daFirmare.length} lezioni svolte da firmare` : 'Nessuna lezione da firmare'),
-      daFirmare.length ? h('button.primario', {
-        type: 'button', onclick: () => prova(() => ctx.store.aggiorna((s) => firmaSvolte(s, daFirmare)), `${daFirmare.length} lezioni segnate come firmate`)
+      h('span.conta-firme', !totale ? 'Nessuna lezione da firmare'
+        : [daFirmare.length ? `${daFirmare.length} lezioni svolte` : '', usciteDaFirmare.length ? `${usciteDaFirmare.length} uscite` : ''].filter(Boolean).join(' e ') + ' da firmare'),
+      totale ? h('button.primario', {
+        type: 'button', onclick: () => prova(() => ctx.store.aggiorna((s) => firmaUscite(firmaSvolte(s, daFirmare), usciteDaFirmare)), `${totale} firme segnate`)
       }, 'Segna firmate tutte le svolte del mese') : null),
     h('p.legenda-mese',
       h('span.l-firmata', '✓ firmata'), h('span.l-da-firmare', '! svolta, da firmare'), h('span.l-non-svolta', '✕ non svolta (io / classe / entrambi)'),
+      h('span.l-uscita', 'Uscita: ore fuori da firmare sulla classe accompagnata'),
       h('span.l-festa', 'festività o ponte')),
     h('div.griglia-mese', { role: 'grid', 'aria-label': `Calendario di ${NOMI_MESI[Number(mese.slice(5, 7)) - 1]}` },
       GIORNI_BREVI.map((g) => h('div.testa-giorno-mese', { role: 'columnheader' }, g)),
-      celle.map((d) => (d ? giornoMese(ctx, stato, d, lezioni.filter((l) => l.data === d), oggi) : h('div.giorno-mese.vuoto-mese')))));
+      celle.map((d) => (d ? giornoMese(ctx, stato, d, lezioni.filter((l) => l.data === d), oggi, uscite.filter((f) => f.data === d)) : h('div.giorno-mese.vuoto-mese')))));
 }
 
-function giornoMese(ctx, stato, d, lezioni, oggi) {
+function giornoMese(ctx, stato, d, lezioni, oggi, uscite = []) {
   const dow = new Date(`${d}T12:00:00`).getDay();
   const weekend = dow === 0 || dow === 6;
   const chiusura = stato.anno.chiusure.find((c) => d >= c.dal && d <= c.al);
@@ -149,6 +154,7 @@ function giornoMese(ctx, stato, d, lezioni, oggi) {
         onclick: () => apriLezioneMese(ctx, l)
       }, `${{ firmata: '✓ ', 'da-firmare': '! ', 'non-svolta': '✕ ', 'da-confermare': '? ', futura: '' }[st]}${l.classe}${chi ? ` · ${chi}` : ''}`);
     }),
+    uscite.map((f) => bottoneFirmaUscita(ctx, f, 'lezione-mese')),
     impegni.map((i) => h(`div.impegno-mese.tipo-${i.tipo}`, { title: i.titolo }, `${i.inizio ? `${i.inizio} ` : ''}${i.titolo}`)));
 }
 
@@ -160,7 +166,10 @@ function apriLezioneMese(ctx, l) {
     const agg = (fn, msg) => { prova(() => ctx.store.aggiorna(fn), msg); disegna(); };
     corpo.replaceChildren(
       h('ul.lezioni-agenda', rigaLezione(ctx, { ...l, ...(lezioniNelPeriodo(stato, l.data, l.data, { conSaltate: true }).find((x) => x.classe === l.classe) ?? {}) }, oggi, agg, { conRegistro: true })),
-      esitoEffettivo(stato, l.classe, l.data, oggi) === 'svolta' ? null : h('p.tenue', 'La firma sul registro elettronico si segna per le lezioni svolte.'));
+      esitoEffettivo(stato, l.classe, l.data, oggi) === 'svolta' ? null
+        : h('p.tenue', firmeUscite(stato, l.data, l.data, oggi).some((f) => f.classe === l.classe)
+          ? 'Lezione in uscita: firma sul RE le ore dell\'uscita con la voce «Uscita» del giorno.'
+          : 'La firma sul registro elettronico si segna per le lezioni svolte (non nei giorni di tua assenza).'));
   };
   disegna();
   modale(`${l.classe} · ${formatta(l.data, true)}`, corpo, { largo: true });

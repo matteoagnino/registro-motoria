@@ -635,6 +635,12 @@ test('Impegni: circolare caricata, gita con me che toglie le lezioni del giorno,
   await apri(page, '#/gestionale/calendario?vista=settimana&settimana=2026-12-14');
   await expect(page.getByRole('group', { name: 'Esito 5AB 2026-12-17' }).getByRole('button', { name: 'Non svolta' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Motivo 5AB 2026-12-17')).toHaveValue(/accompagno 4BB/);
+  // le ore dell'uscita si firmano sul RE della classe accompagnata (dal giorno dell'uscita)
+  await expect(page.getByRole('button', { name: 'Uscita 4BB 2026-12-17 in programma' })).toBeDisabled();
+  await page.clock.setFixedTime(new Date('2026-12-18T08:00:00'));
+  await apri(page, '#/gestionale/calendario?mese=2026-12');
+  await page.getByRole('button', { name: 'Uscita 4BB 2026-12-17 da firmare' }).click();
+  await expect(page.getByRole('button', { name: 'Uscita 4BB 2026-12-17 firmata' })).toHaveAttribute('aria-pressed', 'true');
   await apri(page, '#/gestionale/impegni');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Esporta nel calendario (.ics)' }).click()]);
   expect(dl.suggestedFilename()).toMatch(/\.ics$/);

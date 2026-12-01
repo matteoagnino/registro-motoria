@@ -310,3 +310,7 @@ STATO: SECONDA PARTE DI DICEMBRE COMPLETATA
   orario tolgono solo le lezioni coperte per intero; classe accompagnata = «entrambi». Versione 0.18.0.
 - Assenze e uscite passate di Matteo consegnate come file «da Claude» (non nel repo): 29/10, 17–20/11, 13/11, 23/11,
   27/11. Da chiarire: «giovedì 5 ottobre» (il 5/10/2026 è lunedì); 13/11 la lezione di 5BB è alle 14:30, dopo l'uscita.
+- 0.18.1: firme delle uscite con me (firme.js: firmeUscite/impostaFirmaUscita/firmaUscite, chiave `U|impegno|classe|data`
+  in firmeRE): voce «Uscita CLASSE hh:mm–hh:mm» nel calendario a mese e nella settimana; nei giorni di mia assenza
+  nessuna firma. Chiariti: la conferenza è del 5/11 (giovedì: 4BB e 5AB, mattina); 13/11 orario giusto (cambio turno).
+  File unico consegnato (non nel repo) con tutte le assenze e uscite di ottobre–novembre.

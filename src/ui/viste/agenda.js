@@ -11,7 +11,7 @@ import { bottonePresenze } from './presenze.js';
 import { apriAttivitaLezione } from './attivita.js';
 import { bottoneLezione } from './lezioni.js';
 import { bottoneNota } from './note.js';
-import { firmata, impostaFirma } from '../../dati/firme.js';
+import { firmata, impostaFirma, firmeUscite, impostaFirmaUscita } from '../../dati/firme.js';
 import { attivitaDellaLezione } from '../../attivita/attivita.js';
 import { sessioneGiochi, nomiProve } from '../../giochi/giochi.js';
 
@@ -60,8 +60,30 @@ function giorno(ctx, d, lezioni, oggi, agg) {
       }, 'Sono assente tutto il giorno') : null),
     chiusura ? h('p.tenue', `Scuola chiusa: ${chiusura.motivo}`) : null,
     !chiusura && !delGiorno.length ? h('p.tenue', 'Nessuna lezione.') : null,
-    delGiorno.length ? h('ul.lezioni-agenda', delGiorno.map((l) => rigaLezione(ctx, l, oggi, agg))) : null);
+    delGiorno.length ? h('ul.lezioni-agenda', delGiorno.map((l) => rigaLezione(ctx, l, oggi, agg))) : null,
+    firmeUsciteDelGiorno(ctx, d, oggi));
 }
+
+/** Uscite con me del giorno: le ore fuori si firmano sul RE della classe accompagnata. */
+export function firmeUsciteDelGiorno(ctx, d, oggi) {
+  const firme = firmeUscite(ctx.store.get(), d, d, oggi);
+  if (!firme.length) return null;
+  return h('div.firme-uscite', h('span.tenue', 'Firma sul RE le ore dell\'uscita:'), firme.map((f) => bottoneFirmaUscita(ctx, f)));
+}
+
+/** Firma sul RE delle ore d'uscita con la classe accompagnata (un tocco: firmata / da firmare). */
+export function bottoneFirmaUscita(ctx, f, classe = '') {
+  const ora = f.inizio ? ` ${f.inizio}${f.fine ? `–${f.fine}` : ''}` : '';
+  const segno = { firmata: '✓ ', 'da-firmare': '! ', futura: '' }[f.stato];
+  return h(`button.firma-uscita${classe ? `.${classe}` : ''}.s-${f.stato}`, {
+    type: 'button', disabled: f.stato === 'futura', title: `${f.titolo}: ore dell'uscita da firmare sul RE per ${f.classe}`,
+    'aria-pressed': String(f.stato === 'firmata'),
+    'aria-label': `Uscita ${f.classe} ${f.data} ${{ firmata: 'firmata', 'da-firmare': 'da firmare', futura: 'in programma' }[f.stato]}`,
+    onclick: () => prova(() => ctx.store.aggiorna((s) => impostaFirmaUscita(s, f, f.stato !== 'firmata')),
+      f.stato === 'firmata' ? 'Firma dell\'uscita tolta' : `Uscita con ${f.classe} firmata sul RE`)
+  }, `${segno}Uscita ${f.classe}${ora}`);
+}
+
 
 export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
   const stato = ctx.store.get();
