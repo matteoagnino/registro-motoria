@@ -876,3 +876,33 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .lezione-breve.non-svolta { color: var(--rosso); text-decoration: line-through; }
 .intestazione-riepilogo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
 .classi-impegno { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }
+
+/* Calendario a mese */
+.barra-mese { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.barra-mese h2 { margin: 0 8px; min-width: 180px; text-align: center; }
+.conta-firme { color: var(--sec); font-weight: 600; }
+.legenda-mese { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+.griglia-mese { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) repeat(2, minmax(0, .55fr)); gap: 4px; }
+.testa-giorno-mese { text-align: center; color: var(--sec); font-size: 13px; font-weight: 600; padding: 4px 0; }
+.giorno-mese { background: var(--content); border-radius: 4px; min-height: 96px; padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+.giorno-mese.vuoto-mese { background: transparent; }
+.giorno-mese.weekend { background: var(--fill2); }
+.giorno-mese.festa, .giorno-mese.ponte { background: var(--fill); }
+.giorno-mese.oggi { box-shadow: inset 0 0 0 2px var(--accent); }
+.numero-giorno { font-weight: 700; font-variant-numeric: tabular-nums; }
+.giorno-mese.weekend .numero-giorno, .giorno-mese.festa .numero-giorno, .giorno-mese.ponte .numero-giorno { color: var(--rosso); }
+.motivo-chiusura { font-size: 12px; color: var(--sec); }
+.lezione-mese { min-height: 28px; height: auto; padding: 2px 6px; font-size: 13px; font-weight: 600; text-align: left; justify-content: flex-start; background: var(--fill2); }
+.lezione-mese.s-firmata, .l-firmata { color: var(--t9); }
+.lezione-mese.s-da-firmare, .l-da-firmare { color: var(--t6); }
+.lezione-mese.s-da-firmare { box-shadow: inset 3px 0 0 var(--l6); }
+.lezione-mese.s-non-svolta, .l-non-svolta { color: var(--rosso); }
+.lezione-mese.s-non-svolta { box-shadow: inset 3px 0 0 var(--rosso); }
+.lezione-mese.s-da-confermare, .l-da-confermare { color: var(--sec); }
+.l-festa { color: var(--rosso); }
+.impegno-mese { font-size: 12px; color: var(--sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.impegno-mese.tipo-uscita { color: var(--giochi); }
+.spunta-firma { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; }
+.spunta-firma input { width: 22px; height: 22px; }
+button.firma-re { color: var(--t6); }
+button.firma-re.attivo { color: var(--t9); }

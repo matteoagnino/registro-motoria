@@ -11,6 +11,7 @@ import { bottonePresenze } from './presenze.js';
 import { apriAttivitaLezione } from './attivita.js';
 import { bottoneLezione } from './lezioni.js';
 import { bottoneNota } from './note.js';
+import { firmata, impostaFirma } from '../../dati/firme.js';
 import { attivitaDellaLezione } from '../../attivita/attivita.js';
 import { sessioneGiochi, nomiProve } from '../../giochi/giochi.js';
 
@@ -94,6 +95,10 @@ export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
             bottonePresenze(ctx, l, oggi),
             bottoneLezione(ctx, l),
             bottoneNota(ctx, l),
+            esito === 'svolta' ? h(`button.firma-re${firmata(stato, l.classe, l.data) ? '.attivo' : ''}`, {
+              type: 'button', 'aria-pressed': String(firmata(stato, l.classe, l.data)), 'aria-label': `Firmata sul registro elettronico ${l.classe} ${l.data}`,
+              onclick: () => agg((s) => impostaFirma(s, l.classe, l.data, !firmata(s, l.classe, l.data)))
+            }, firmata(stato, l.classe, l.data) ? '✓ Firmata sul RE' : 'Da firmare sul RE') : null,
             h('button', { type: 'button', onclick: () => apriAttivitaLezione(ctx, l), 'aria-label': `Attività ${l.classe} ${l.data}` },
               attivitaDellaLezione(stato, l.classe, l.data).length ? `Attività: ${attivitaDellaLezione(stato, l.classe, l.data).length}` : 'Attività svolte…'),
             conRegistro && l.giornataId ? h('a.bottone.apri-registro', {

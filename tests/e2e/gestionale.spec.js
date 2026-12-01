@@ -640,3 +640,24 @@ test('Impegni: circolare caricata, gita con me che toglie le lezioni del giorno,
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Esporta nel calendario (.ics)' }).click()]);
   expect(dl.suggestedFilename()).toMatch(/\.ics$/);
 });
+
+test('Calendario a mese: settembre dal 1/09, festività e weekend, svolte da firmare e firma', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-04T10:00:00'));
+  await apri(page, '#/gestionale/calendario?mese=2026-09');
+  await expect(page.getByRole('heading', { name: 'settembre 2026' })).toBeVisible();
+  await expect(page.locator('.giorno-mese[data-data="2026-09-01"]')).toBeVisible();
+  await expect(page.locator('.giorno-mese[data-data="2026-09-05"]')).toHaveClass(/weekend/);
+  await page.getByRole('button', { name: 'Mese successivo' }).click();
+  await page.getByRole('button', { name: 'Mese successivo' }).click();
+  await expect(page.getByRole('heading', { name: 'novembre 2026' })).toBeVisible();
+  await expect(page.locator('.giorno-mese[data-data="2026-11-02"] .lezione-mese').first()).toContainText('?');
+  // confermo una lezione: diventa da firmare, poi la firmo
+  await page.getByRole('button', { name: /^4BM 2026-11-02/ }).click();
+  const f = page.getByRole('dialog', { name: /4BM/ });
+  await f.getByRole('group', { name: 'Esito 4BM 2026-11-02' }).getByRole('button', { name: 'Svolta', exact: true }).click();
+  await f.getByRole('button', { name: 'Firmata sul registro elettronico 4BM 2026-11-02' }).click();
+  await expect(f.getByRole('button', { name: 'Firmata sul registro elettronico 4BM 2026-11-02' })).toHaveAttribute('aria-pressed', 'true');
+  await f.getByRole('button', { name: 'Chiudi' }).first().click();
+  await expect(page.getByRole('button', { name: /^4BM 2026-11-02 firmata/ })).toBeVisible();
+  await expect(page.locator('.conta-firme')).toContainText('Nessuna lezione da firmare');
+});

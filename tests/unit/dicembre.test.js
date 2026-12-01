@@ -81,7 +81,7 @@ describe('piano delle prove (tabella)', () => {
 
   test('settimane dell\'anno, con quelle chiuse segnate', () => {
     const sett = settimaneAnno(stato);
-    expect(sett[0].lunedi <= stato.anno.inizio).toBe(true);
+    expect(sett[0].lunedi).toBe('2026-08-31'); // dalla settimana del 1° settembre
     expect(sett.find((x) => x.lunedi === '2026-12-28').chiusa).toBe(true);
     expect(lezioneDellaSettimana(stato, '4AB', '2026-12-28')).toBeNull();
   });

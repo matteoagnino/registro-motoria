@@ -291,3 +291,7 @@ STATO: MODIFICHE DI DICEMBRE COMPLETATE
   sostituzione, altro. Circolare n. 30 caricata (40 voci), plesso di appartenenza modificabile. Riepilogo della
   settimana (pagina Impegni, e in Oggi il lunedì; copia testo/stampa), impegni di oggi in Oggi. Esporta .ics con due
   avvisi (giorno prima 18:00, 1 ora prima).
+- E3 fatto: Calendario → «Mese» (predefinito) da settembre 2026: weekend, festività e ponti evidenziati; lezioni con
+  stato (src/dati/firme.js `statoLezione`: firmata, da firmare, non svolta con chi/gita, da confermare, futura);
+  impegni del giorno; «Segna firmate tutte le svolte del mese». Bottone «Firmata sul RE» nelle righe lezione
+  (`firmeRE`). Piano delle prove dalla settimana del 1/09.

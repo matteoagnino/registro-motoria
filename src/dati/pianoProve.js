@@ -11,7 +11,8 @@ export const MAX_OBIETTIVI = 4;
 /** Lunedì delle settimane dell'anno scolastico, con l'indicazione di quelle del tutto chiuse. */
 export function settimaneAnno(stato) {
   const out = [];
-  for (let d = lunediDi(stato.anno.inizio); d <= stato.anno.fine; d = aggiungiGiorni(d, 7)) {
+  // dal 1° settembre (anche se le lezioni cominciano dopo), fino alla fine delle lezioni
+  for (let d = lunediDi(`${stato.anno.inizio.slice(0, 4)}-09-01`); d <= stato.anno.fine; d = aggiungiGiorni(d, 7)) {
     const ven = aggiungiGiorni(d, 4);
     const chiusa = [0, 1, 2, 3, 4].every((i) => stato.anno.chiusure.some((c) => aggiungiGiorni(d, i) >= c.dal && aggiungiGiorni(d, i) <= c.al));
     out.push({ lunedi: d, venerdi: ven, chiusa });
