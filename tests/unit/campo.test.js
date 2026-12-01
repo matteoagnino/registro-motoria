@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { creaStatoIniziale } from '../../src/dati/seed.js';
+import { statoDiPartenza as creaStatoIniziale } from '../../src/dati/seed.js';
 import * as A from '../../src/dati/azioni.js';
 import { creaPacchetto } from '../../src/dati/scambio.js';
 import {

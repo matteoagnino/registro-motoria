@@ -237,3 +237,15 @@ STATO: RIORGANIZZAZIONE UX COMPLETATA
 
 ## Prossimo passo
 Matteo prova la 0.14.0 su Mac e iPad e scrive le osservazioni in FEEDBACK.md.
+
+## Modifiche di dicembre (PIANO_DIC.md) — in corso
+- D1 fatto: Piano delle prove (Prove in itinere → «Piano delle prove», predefinito): tabella classi × settimane;
+  una cella = obiettivi della lezione (max 4); prova nuova con codice progressivo e descrizione dagli obiettivi,
+  oppure stessa prova delle altre classi della settimana, oppure prova esistente non ancora in calendario per la
+  classe (es. Q1-G03 al Boncompagni). src/dati/pianoProve.js. Obiettivi per classe `perClasse[c].sottoObiettivi`
+  (`obiettiviProva` nel planner, usato ovunque). Planner in modalità `pianificazione: 'tabella'`: solo date fissate,
+  una lezione non svolta fa scivolare la prova. Schema 8 (src/dati/migrazioneDicembre.js): palestra Boncompagni dal
+  30/11, basket Boncompagni dal 01/12 (4 lezioni), Q1-G03 «Percorso motorio», date attuali fissate in tabella,
+  Q1-G02 Boncompagni alla 3ª lezione di basket, Q1-G04 (3.1; 5AB/5BB/5CB 3.2) nella settimana del 30/11.
+  Natale non più libera. `creaStatoIniziale` = partenza + migrazione; `statoDiPartenza` per i test della sequenza.
+  Test: dicembre.test.js; 289 unitari, 22 E2E.

@@ -136,8 +136,9 @@ describe('archivio JSON e migrazioni', () => {
     const m = migra(v1);
     expect(m.schemaVersion).toBe(SCHEMA_VERSION);
     expect(m.anno.chiusure[0]).toMatchObject({ dal: '2026-09-14', al: '2026-09-18' });
-    expect(m.anno.vincoli[0]).toMatchObject({ al: '2027-06-10' });
-    expect(m.anno.vincoli[0].nota).toMatch(/nuova comunicazione/);
+    // 1 → 2 estende l'inagibilità a tutto l'anno; 7 → 8 la chiude al 29/11 (palestra agibile dal 30/11)
+    expect(m.anno.vincoli[0]).toMatchObject({ al: '2026-11-29' });
+    expect(m.anno.vincoli[0].nota).toMatch(/Agibile dal 30\/11/);
     expect(m.impostazioni.settimanaRifVenerdi1).toBe('2026-10-19');
     expect(m.giornate.find((g) => g.id === 'Q1-G02').ancora.Manzoni).toBe('2026-10-19');
     // valori già cambiati da Matteo: restano

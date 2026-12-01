@@ -19,6 +19,9 @@ export function quadrimestreDiData(iso, anno) {
 
 const libera = (l) => l.tipo == null;
 
+/** Obiettivi di una prova per una classe: quelli scelti per quella classe, altrimenti quelli del suo livello. */
+export const obiettiviProva = (g, classe) => g.perClasse?.[classe.codice]?.sottoObiettivi ?? g.sottoObiettivi?.[String(classe.livello)] ?? [];
+
 function marcaSaltate(lezioni, eventi) {
   return lezioni.map((l) => {
     const ev = eventi.find((e) => e.data === l.data);
@@ -37,14 +40,8 @@ function marcaProgetti(lezioni, classe, progetti) {
   }
 }
 
-function marcaLibere(lezioni, anno) {
-  const natale = anno.chiusure.find((c) => /natale/i.test(c.motivo));
-  const prima = natale ? lezioni.filter((l) => l.data < natale.dal && l.tipo !== 'saltata') : [];
-  const ultimaNatale = prima[prima.length - 1];
-  if (ultimaNatale && libera(ultimaNatale)) {
-    ultimaNatale.tipo = 'libera';
-    ultimaNatale.motivo = 'Attività scelta dai bambini (prima delle vacanze di Natale)';
-  }
+/** Ultima lezione dell'anno: attività scelta dai bambini. (Dal 2026-12-01 quella prima di Natale non è più libera.) */
+function marcaLibere(lezioni) {
   const valide = lezioni.filter((l) => l.tipo !== 'saltata');
   const ultima = valide[valide.length - 1];
   if (ultima && libera(ultima)) {
@@ -124,24 +121,24 @@ export function pianificaClasse({ classe, anno, giornate, progetti = [], eventi 
   const quadrimestri = quadrimestriConInizio(anno);
   const lezioni = marcaSaltate(generaLezioni(classe, anno, impostazioni), eventi.filter((e) => e.classe === classe.codice));
   marcaProgetti(lezioni, classe, progetti);
-  marcaLibere(lezioni, anno);
+  marcaLibere(lezioni);
   marcaCuscinetti(lezioni, quadrimestri, nCuscinetti);
 
   const esito = {};
   const avvisi = [];
   const piazzate = [];
-  const livello = String(classe.livello);
   const saltate = new Set(lezioni.filter((l) => l.tipo === 'saltata').map((l) => l.data));
   let riservate = new Set(Object.values(riferimento).filter((d) => d && !saltate.has(d)));
 
   // Eccezioni per classe decise da Matteo: prova annullata, oppure rinviata a un giorno scelto (la prova va alla
   // prima lezione della classe da quel giorno). Le date scelte si collocano per prime e restano riservate.
   const perClasse = (g) => g.perClasse?.[classe.codice] ?? {};
+  const tabella = impostazioni.pianificazione === 'tabella';
   for (const g of giornate) {
     if (perClasse(g).annullata) { esito[g.id] = { data: null, stato: 'annullata' }; continue; }
     const scelta = perClasse(g).data;
     if (!scelta) continue;
-    const idx = lezioni.findIndex((l) => l.data >= scelta && l.tipo !== 'saltata' && !l.giornataId && (disponibile(l) || l.tipo === 'recupero'));
+    const idx = lezioni.findIndex((l) => l.data >= scelta && l.tipo !== 'saltata' && !l.giornataId);
     if (idx < 0) {
       esito[g.id] = { data: null, stato: 'non collocabile' };
       avvisi.push(`${g.id}: nessuna lezione di ${classe.codice} dal ${formatta(scelta)}`);
@@ -149,20 +146,27 @@ export function pianificaClasse({ classe, anno, giornate, progetti = [], eventi 
     }
     if (lezioni[idx].data !== scelta) avvisi.push(`${g.id}: il ${formatta(scelta)} ${classe.codice} non ha lezione, la prova va al ${formatta(lezioni[idx].data)}`);
     if (lezioni[idx].tipo === 'recupero') { delete lezioni[idx].recuperoDi; lezioni[idx].tipo = null; }
-    const codici = g.sottoObiettivi?.[livello] ?? [];
+    const codici = obiettiviProva(g, classe);
     assegnaProva(lezioni, idx, g, codici, riservate);
-    lezioni[idx].rinviata = true;
+    if (!tabella || perClasse(g).rinviata) lezioni[idx].rinviata = true;
     riservate.add(lezioni[idx].data);
-    esito[g.id] = { data: lezioni[idx].data, stato: 'rinviata' };
+    const rinviata = !tabella || perClasse(g).rinviata;
+    esito[g.id] = { data: lezioni[idx].data, stato: rinviata ? 'rinviata' : lezioni[idx].data === scelta ? 'pianificata' : 'slittata' };
     piazzate.push({ giornataId: g.id, data: lezioni[idx].data, sottoObiettivi: codici });
   }
   const fissate = new Set(Object.keys(esito));
+  // Piano delle prove in tabella: ogni prova sta solo dove l'ha messa Matteo; le altre restano da pianificare.
+  if (tabella) {
+    for (const g of giornate) if (!fissate.has(g.id)) esito[g.id] = { data: null, stato: 'da pianificare' };
+    for (const l of lezioni) if (libera(l)) l.tipo = 'normale';
+    return { lezioni, giornate: esito, avvisi, violazioni: violazioniRegola(piazzate, minGiorni) };
+  }
 
   for (const q of quadrimestri) {
     let cursore = 0;
     for (const g of giornate.filter((x) => x.quadrimestre === q.id)) {
       if (fissate.has(g.id)) continue;
-      const codici = g.sottoObiettivi?.[livello] ?? [];
+      const codici = obiettiviProva(g, classe);
       if (g.progetto) {
         const delProgetto = lezioni.filter((l) => l.tipo === 'progetto' && progetti.find((p) => p.id === l.progettoId)?.codice === g.progetto);
         // Settimana indicata → prima lezione di progetto da quel lunedì (le successive servono da recupero); altrimenti l'ultima.
@@ -224,7 +228,8 @@ export function pianificaTutte(stato) {
       giorniMinimi: stato.impostazioni.parametri.giorni_minimi_ripetizione,
       cuscinetti: stato.impostazioni.cuscinetti,
       settimanaRifVenerdi1: stato.impostazioni.settimanaRifVenerdi1,
-      scenariVenerdi: stato.impostazioni.scenariVenerdi
+      scenariVenerdi: stato.impostazioni.scenariVenerdi,
+      pianificazione: stato.impostazioni.pianificazione
     }
   };
   for (const classe of stato.classi) {

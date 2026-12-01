@@ -3,6 +3,7 @@ import { h, modale, avviso } from '../dom.js';
 import { elencoAppello } from '../appello.js';
 import { alunniDi } from '../../dati/azioni.js';
 import { giornata } from '../../dati/selettori.js';
+import { obiettiviProva } from '../../pianificazione/planner.js';
 import { salvaAppello, presenzeLezione, riassuntoPresenze, appelloFatto } from '../../dati/presenze.js';
 import { formatta } from '../../pianificazione/date.js';
 
@@ -11,7 +12,7 @@ export function provaDellaLezione(stato, l) {
   if (!l.giornataId) return null;
   const g = giornata(stato, l.giornataId);
   const cl = stato.classi.find((c) => c.codice === l.classe);
-  const sottoObiettivi = g?.sottoObiettivi?.[String(cl?.livello)] ?? [];
+  const sottoObiettivi = g && cl ? obiettiviProva(g, cl) : [];
   return sottoObiettivi.length ? { id: g.id, sottoObiettivi } : null;
 }
 

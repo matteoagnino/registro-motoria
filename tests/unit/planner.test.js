@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { creaStatoIniziale } from '../../src/dati/seed.js';
+import { statoDiPartenza as creaStatoIniziale } from '../../src/dati/seed.js';
 import { pianificaTutte, quadrimestreDiData } from '../../src/pianificazione/planner.js';
 import * as A from '../../src/dati/azioni.js';
 import { lezioniNelPeriodo, allertaGiochi } from '../../src/dati/selettori.js';
@@ -37,15 +37,14 @@ describe('pianificazione 2026/27', () => {
     const g03 = l.findIndex((x) => x.data === '2026-11-02');
     expect(l[g03 + 1].tipo).toBe('recupero');
   });
-  test('2 cuscinetti per quadrimestre e lezioni libere', () => {
+  test('2 cuscinetti per quadrimestre; libera solo l\'ultima lezione dell\'anno (dal 2026-12-01 non quella prima di Natale)', () => {
     for (const p of Object.values(piano)) {
       for (const q of ['Q1', 'Q2']) {
         expect(p.lezioni.filter((l) => l.tipo === 'cuscinetto' && quadrimestreDiData(l.data, stato.anno) === q)).toHaveLength(2);
       }
       const libere = p.lezioni.filter((l) => l.tipo === 'libera');
-      expect(libere).toHaveLength(2);
-      expect(libere[0].data < '2026-12-23').toBe(true);
-      expect(libere[1]).toBe(p.lezioni[p.lezioni.length - 1]);
+      expect(libere).toHaveLength(1);
+      expect(libere[0]).toBe(p.lezioni[p.lezioni.length - 1]);
     }
   });
   test('la regola dei 9 giorni non è mai violata dal pianificatore', () => {

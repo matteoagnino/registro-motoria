@@ -4,7 +4,8 @@ import { h, select, campo, modale, prova, conferma } from '../dom.js';
 import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
 import { piano, avanzamentoGiornata, sottoObiettiviDi, sottoObiettivo } from '../../dati/selettori.js';
-import { formatta, oggiISO } from '../../pianificazione/date.js';
+import { settimaneAnno, lezioneDellaSettimana, provaInCella, proveDellaSettimana, assegnaCella, MAX_OBIETTIVI } from '../../dati/pianoProve.js';
+import { formatta, oggiISO, lunediDi } from '../../pianificazione/date.js';
 import { intestazione, classeNucleo } from './comuni.js';
 
 const NOMI_Q = { Q1: '1° quadrimestre', Q2: '2° quadrimestre' };
@@ -38,8 +39,14 @@ export function vistaProve(ctx, { params }) {
   const p = piano(stato);
   const oggi = oggiISO();
   if (params.nuova) queueMicrotask(() => { conParametri({ nuova: '' }); editorProva(ctx, nuovaProva(ctx.store.get(), q), true); });
+  const modo = params.modo === 'elenco' ? 'elenco' : 'piano';
+  const sceltaModo = h('div.segmenti', { role: 'group', 'aria-label': 'Vista delle prove' },
+    [['piano', 'Piano delle prove'], ['elenco', 'Elenco delle prove']].map(([k, t]) => h(`button${k === modo ? '.attivo' : ''}`, {
+      type: 'button', 'aria-pressed': String(k === modo), onclick: () => conParametri({ modo: k })
+    }, t)));
+  if (modo === 'piano') return h('div.vista-prove', intestazione({ titolo: 'Prove in itinere' }, sceltaModo), tabellaPiano(ctx, stato, oggi));
   return h('div.vista-prove',
-    intestazione({ titolo: 'Prove in itinere' },
+    intestazione({ titolo: 'Prove in itinere' }, sceltaModo,
       h('div.segmenti', { role: 'group', 'aria-label': 'Quadrimestre' },
         ['Q1', 'Q2'].map((k) => h(`button${k === q ? '.attivo' : ''}`, { type: 'button', 'aria-pressed': String(k === q), onclick: () => conParametri({ q: k, aperta: '' }) }, NOMI_Q[k]))),
       h('button.primario', { onclick: () => editorProva(ctx, nuovaProva(stato, q), true) }, 'Nuova prova')),
@@ -179,4 +186,91 @@ export function editorProva(ctx, g, nuova) {
     });
   }
   modale(nuova ? 'Nuova prova' : `Prova ${g.id}`, form, { azioni, largo: true });
+}
+
+// ---------- Piano delle prove: classi × settimane ----------
+
+const ddmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+function tabellaPiano(ctx, stato, oggi) {
+  const settimane = settimaneAnno(stato);
+  const classi = A.ordinaClassi(stato.classi);
+  const questa = lunediDi(oggi);
+  const tabella = h('div.tabella-scorri.alta.tabella-piano', { 'data-scroll': 'piano-prove' }, h('table.tab-piano',
+    h('thead', h('tr',
+      h('th.nome', { scope: 'col' }, 'Classe'),
+      settimane.map((w) => h(`th${w.lunedi === questa ? '.questa' : ''}${w.chiusa ? '.chiusa' : ''}`, { scope: 'col', 'data-settimana': w.lunedi },
+        ddmm(w.lunedi), h('br'), h('small', w.chiusa ? 'chiusa' : `– ${ddmm(w.venerdi)}`))))),
+    h('tbody', classi.map((c) => h('tr',
+      h('th.nome', { scope: 'row' }, c.codice, h('small.tenue', ` ${c.plesso}`)),
+      settimane.map((w) => cellaPiano(ctx, stato, c, w, questa)))))));
+  // all'apertura la settimana di oggi è in vista
+  requestAnimationFrame(() => {
+    const th = tabella.querySelector('th.questa');
+    if (th && !tabella.dataset.posizionata) { tabella.scrollLeft = th.offsetLeft - 160; tabella.dataset.posizionata = '1'; }
+  });
+  return h('div',
+    h('p.tenue', 'Tocca una cella per scegliere gli obiettivi della lezione di quella classe in quella settimana: la prova nasce da sola e compare nel registro (Mac e iPad).'),
+    tabella);
+}
+
+function cellaPiano(ctx, stato, c, w, questa) {
+  if (w.chiusa) return h('td.chiusa', { 'aria-label': `${c.codice} settimana chiusa` }, '');
+  const lezione = lezioneDellaSettimana(stato, c.codice, w.lunedi);
+  if (!lezione) return h('td.senza-lezione', '—');
+  const x = provaInCella(stato, c.codice, w.lunedi);
+  const passata = w.lunedi < questa;
+  return h(`td.cella-piano${x ? '.con-prova' : ''}${passata ? '.passata' : ''}`,
+    h('button.cella', {
+      type: 'button', 'aria-label': `${c.codice} settimana del ${ddmm(w.lunedi)}${x ? `: ${x.giornata.id} ${x.codici.join(', ')}` : ': nessuna prova'}`,
+      onclick: () => editorCella(ctx, c, w, lezione)
+    }, x ? [obiettivi(stato, c.livello, x.codici), h('small.id-prova', x.giornata.id)] : h('span.vuota', '+')));
+}
+
+function editorCella(ctx, c, w, lezione) {
+  const stato = ctx.store.get();
+  const x = provaInCella(stato, c.codice, w.lunedi);
+  const scelti = new Set(x?.codici ?? []);
+  const dellaSettimana = proveDellaSettimana(stato, w.lunedi).filter((g) => g.id !== x?.giornata.id);
+  const pianoClasse = piano(stato)[c.codice];
+  // prove che questa classe non ha ancora in calendario (es. svolte dalle altre classi in settimane diverse)
+  const daFare = stato.giornate.filter((g) => !dellaSettimana.includes(g) && g.id !== x?.giornata.id
+    && !pianoClasse?.giornate[g.id]?.data && pianoClasse?.giornate[g.id]?.stato !== 'annullata');
+  let unisci = '';
+  const caselle = sottoObiettiviDi(stato, c.livello).map((so) => h('label.spunta-obiettivo', h('input', {
+    type: 'checkbox', checked: scelti.has(so.codice), 'aria-label': `${so.codice} ${so.etichetta}`, value: so.codice,
+    onchange: (e) => (e.target.checked ? scelti.add(so.codice) : scelti.delete(so.codice))
+  }), h(`span.obiettivo.${classeNucleo(so)}`, h('i.segno-nucleo', { 'aria-hidden': 'true' }), so.codice), h('span', so.etichetta)));
+  const scegli = (g) => {
+    unisci = g?.id ?? '';
+    if (!g || scelti.size) return;
+    for (const k of g.sottoObiettivi?.[String(c.livello)] ?? []) scelti.add(k);
+    for (const l of caselle) l.querySelector('input').checked = scelti.has(l.querySelector('input').value);
+  };
+  const voce = (g, testo) => h('label', h('input', { type: 'radio', name: 'unisci', onchange: () => scegli(g) }), ` ${testo}`);
+  const errore = h('p.errore-campo', { 'aria-live': 'polite' });
+  const sceltaProva = (dellaSettimana.length || daFare.length) && !x ? h('fieldset.unisci-prova',
+    h('legend', 'Prova'),
+    h('label', h('input', { type: 'radio', name: 'unisci', checked: true, onchange: () => scegli(null) }), ' Nuova prova'),
+    dellaSettimana.map((g) => voce(g, `Stessa prova delle altre classi: ${g.id} · ${g.descrizione}`)),
+    daFare.map((g) => voce(g, `Prova esistente non ancora in calendario per ${c.codice}: ${g.id} · ${g.descrizione}`))) : null;
+  modale(`${c.codice} · settimana dal ${ddmm(w.lunedi)}`, h('div.editor-cella',
+    h('p.tenue', `Lezione di ${formatta(lezione.data, true)} ${lezione.inizio}–${lezione.fine}.`,
+      x ? [' Prova ', h('b', x.giornata.id), ` · ${x.giornata.descrizione}`] : ' Nessuna prova: scegli gli obiettivi da valutare.'),
+    sceltaProva,
+    h('fieldset.obiettivi-cella', h('legend', `Obiettivi da valutare (classi ${c.livello}ª, max ${MAX_OBIETTIVI})`), caselle),
+    x ? h('button', { type: 'button', onclick: () => editorProva(ctx, ctx.store.get().giornate.find((g) => g.id === x.giornata.id), false) }, 'Descrizione, tipo e strumento…') : null,
+    errore), {
+    largo: true,
+    azioni: [{
+      testo: 'Salva la cella', primario: true,
+      azione: () => {
+        const ordine = sottoObiettiviDi(stato, c.livello).map((so) => so.codice).filter((k) => scelti.has(k));
+        try {
+          ctx.store.aggiorna((s) => assegnaCella(s, { classe: c.codice, lunedi: w.lunedi, sottoObiettivi: ordine, giornataId: unisci || null }));
+          return true;
+        } catch (e) { errore.textContent = e.message; return false; }
+      }
+    }]
+  });
 }

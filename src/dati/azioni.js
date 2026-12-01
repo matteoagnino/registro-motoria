@@ -260,14 +260,17 @@ function aggiornaPerClasse(stato, id, classi, modifica) {
 export function rinviaProva(stato, id, classi, data) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) throw new Error('Scegli il giorno del rinvio.');
   if (data < stato.anno.inizio || data > stato.anno.fine) throw new Error('Il giorno è fuori dall\'anno scolastico.');
-  return aggiornaPerClasse(stato, id, classi, ({ annullata: _a, ...r }) => ({ ...r, data }));
+  return aggiornaPerClasse(stato, id, classi, ({ annullata: _a, ...r }) => ({ ...r, data, rinviata: true }));
 }
 
 /** Annulla la prova per le classi indicate (i voti già registrati restano, non si cancella nulla). */
-export const annullaProva = (stato, id, classi) => aggiornaPerClasse(stato, id, classi, ({ data: _d, ...r }) => ({ ...r, annullata: true }));
+export const annullaProva = (stato, id, classi) => aggiornaPerClasse(stato, id, classi, (r) => ({ ...r, annullata: true }));
 
 /** Toglie rinvio e annullamento: la prova torna nella sequenza automatica. */
-export const ripristinaProva = (stato, id, classi) => aggiornaPerClasse(stato, id, classi, ({ data: _d, annullata: _a, ...r }) => r);
+export const ripristinaProva = (stato, id, classi) => aggiornaPerClasse(stato, id, classi,
+  stato.impostazioni?.pianificazione === 'tabella'
+    ? ({ annullata: _a, rinviata: _r, ...r }) => r // con il piano in tabella la data resta: torna com'era
+    : ({ data: _d, annullata: _a, rinviata: _r, ...r }) => r);
 
 export function eliminaGiornata(stato, id) {
   if (stato.registrazioni.some((r) => r.giornataId === id)) throw new Error('La giornata ha già voti registrati: non si può eliminare.');

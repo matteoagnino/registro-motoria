@@ -1,5 +1,5 @@
 // Selettori: viste derivate dallo stato (piano, riepiloghi, verifica voti). Memo sul riferimento allo stato.
-import { pianificaTutte, quadrimestriConInizio } from '../pianificazione/planner.js';
+import { pianificaTutte, quadrimestriConInizio, obiettiviProva } from '../pianificazione/planner.js';
 import { vociVoto, riepilogoAlunno } from '../calcolo/riepilogo.js';
 import { votoRegistrazione, daRecuperare, giudizioVoto } from '../calcolo/voti.js';
 import { violazioniRegola } from '../calcolo/regole.js';
@@ -104,7 +104,7 @@ export function giornateClasse(stato, codiceClasse) {
   const p = piano(stato)[codiceClasse];
   return stato.giornate.map((g) => ({
     ...g,
-    codici: g.sottoObiettivi?.[String(cl.livello)] ?? [],
+    codici: obiettiviProva(g, cl),
     data: p?.giornate[g.id]?.data ?? null,
     statoPiano: p?.giornate[g.id]?.stato ?? 'da pianificare'
   }));
@@ -122,7 +122,7 @@ export function violazioniClasse(stato, codiceClasse) {
 export function allertaGiochi(stato, oggi) {
   const p = piano(stato);
   return stato.giornate.filter((g) => g.giochi).map((g) => {
-    const classi = ordinaClassi(stato.classi).filter((c) => (g.sottoObiettivi?.[String(c.livello)] ?? []).length || g.progetto);
+    const classi = ordinaClassi(stato.classi).filter((c) => obiettiviProva(g, c).length || g.progetto);
     const esiti = classi.map((c) => ({ classe: c.codice, data: p[c.codice]?.giornate[g.id]?.data ?? null, stato: p[c.codice]?.giornate[g.id]?.stato ?? 'da pianificare' }));
     return {
       giornata: g,
@@ -171,7 +171,8 @@ export function verificaVoti(stato, codiceClasse) {
 /** Alunni attivi registrati in una giornata (voto in tutti i sotto-obiettivi o uno stato AS/NV/INF/ES). */
 export function avanzamentoGiornata(stato, codiceClasse, giornataId) {
   const cl = classe(stato, codiceClasse);
-  const codici = giornata(stato, giornataId)?.sottoObiettivi?.[String(cl.livello)] ?? [];
+  const g = giornata(stato, giornataId);
+  const codici = g ? obiettiviProva(g, cl) : [];
   const attivi = alunniDi(stato, codiceClasse).filter((a) => a.stato === 'Attivo');
   const perAlunno = registrazioniPerAlunno(stato);
   const fatti = attivi.filter((a) => {

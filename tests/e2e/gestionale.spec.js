@@ -369,7 +369,7 @@ test('Oggi: in pausa pranzo la classe è quella delle 14:30; un\'altra classe sc
 
 test('Prove in itinere: creo una prova, la rinvio per una classe e la annullo per un\'altra', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-28T10:00:00'));
-  await apri(page, '#/gestionale/prove?q=Q1');
+  await apri(page, '#/gestionale/prove?q=Q1&modo=elenco');
   await expect(page.getByRole('heading', { name: 'Prove in itinere' })).toBeVisible();
   // tipo e strumento su una prova esistente
   const g03 = page.locator('details[data-prova="Q1-G03"]');
@@ -467,4 +467,36 @@ test('Menu a due livelli, percorso in alto e ricerca rapida ⌘K', async ({ page
   // vecchi indirizzi
   await apri(page, '#/gestionale/verifica?classe=4BM');
   await expect(page.getByRole('button', { name: 'Tutte le prove' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Piano delle prove: la tabella mostra Q1-G04 e una cella nuova crea la prova che arriva nel registro', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-01T10:00:00'));
+  await apri(page, '#/gestionale/prove');
+  await expect(page.getByRole('button', { name: 'Piano delle prove' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: '5AB settimana del 30/11: Q1-G04 3.2' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '4AM settimana del 30/11: Q1-G04 3.1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '4AB settimana del 21/12: Q1-G02 3.1, 3.2' })).toBeVisible();
+  await page.getByRole('button', { name: '4AM settimana del 11/01: nessuna prova' }).click();
+  const finestra = page.getByRole('dialog', { name: '4AM · settimana dal 11/01' });
+  await finestra.getByLabel(/^2\.1 /).check();
+  await finestra.getByLabel(/^4\.1 /).check();
+  await finestra.getByRole('button', { name: 'Salva la cella' }).click();
+  await expect(page.getByRole('button', { name: '4AM settimana del 11/01: Q1-G05 2.1, 4.1' })).toBeVisible();
+  // un'altra classe si unisce alla stessa prova
+  await page.getByRole('button', { name: '4BM settimana del 11/01: nessuna prova' }).click();
+  const f2 = page.getByRole('dialog', { name: '4BM · settimana dal 11/01' });
+  await f2.getByLabel(/Stessa prova delle altre classi: Q1-G05/).check();
+  await f2.getByLabel(/^2\.1 /).check();
+  await f2.getByRole('button', { name: 'Salva la cella' }).click();
+  await expect(page.getByRole('button', { name: '4BM settimana del 11/01: Q1-G05 2.1' })).toBeVisible();
+  // Q1-G03 (Percorso motorio) svolta al Boncompagni in settimane diverse: la collego a una settimana passata di 4AB
+  await page.getByRole('button', { name: '4AB settimana del 23/11: nessuna prova' }).click();
+  const f3 = page.getByRole('dialog', { name: '4AB · settimana dal 23/11' });
+  await f3.getByLabel(/non ancora in calendario per 4AB: Q1-G03 · Percorso motorio/).check();
+  await expect(f3.getByLabel(/^1\.1 /)).toBeChecked();
+  await f3.getByRole('button', { name: 'Salva la cella' }).click();
+  await expect(page.getByRole('button', { name: /^4AB settimana del 23\/11: Q1-G03/ })).toBeVisible();
+  // la prova è nel registro
+  await apri(page, '#/gestionale/registro?classe=4AM&g=Q1-G05');
+  await expect(page.getByRole('heading', { name: /Q1-G05 · Valutazione 2\.1/ })).toBeVisible();
 });

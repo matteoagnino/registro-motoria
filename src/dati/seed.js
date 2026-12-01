@@ -4,7 +4,7 @@ import calendario from '../../seed/calendario_2026-27.json';
 import orario from '../../seed/orario.json';
 import giochi from '../../seed/giochi_gioventu.json';
 import semeAttivita from '../../seed/attivita.json';
-import { SCHEMA_VERSION } from './schema.js';
+import { migra_7_to_8 } from './migrazioneDicembre.js';
 
 const mapIndicatore = (i) => ({
   nome: i.nome,
@@ -54,9 +54,15 @@ function progettiIniziali() {
     }));
 }
 
+/** Stato iniziale: i dati di partenza (schema 7) con le decisioni di dicembre applicate dalla migrazione 7 → 8. */
 export function creaStatoIniziale(deviceId = 'gestionale') {
+  return migra_7_to_8(statoDiPartenza(deviceId));
+}
+
+/** Dati di partenza prima delle decisioni di dicembre (sequenza automatica): servono ai test del pianificatore. */
+export function statoDiPartenza(deviceId = 'gestionale') {
   return {
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: 7,
     anno: {
       id: calendario.anno,
       inizio: calendario.inizio_lezioni,

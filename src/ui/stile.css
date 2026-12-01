@@ -776,3 +776,26 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .titolo-sezione-campo { margin: 24px 0 12px; }
 .da-recuperare-campo { margin: 0; color: var(--rosso); }
 .link-gestionale { margin-top: 24px; }
+
+/* Piano delle prove */
+.tab-piano { border-collapse: separate; border-spacing: 0; }
+.tab-piano th, .tab-piano td { padding: 0; text-align: center; white-space: nowrap; }
+.tab-piano thead th { padding: 6px 8px; font-variant-numeric: tabular-nums; min-width: 84px; }
+.tab-piano thead th.questa { color: var(--accent); }
+.tab-piano th.nome { text-align: left; padding: 6px 12px; position: sticky; left: 0; z-index: 2; background: var(--content); min-width: 120px; }
+.tab-piano thead th.nome { z-index: 3; }
+.tab-piano td.chiusa { background: var(--fill2); }
+.tab-piano td.senza-lezione { color: var(--ter); }
+.tab-piano td.passata button.cella { opacity: 1; }
+.tab-piano td.passata { background: var(--zebra); }
+.tab-piano button.cella { width: 100%; min-height: 52px; height: auto; background: none; border-radius: 0; display: grid; gap: 2px; justify-items: center; padding: 6px; font-weight: 500; }
+.tab-piano td.con-prova button.cella { background: var(--accent-fill); }
+.tab-piano .id-prova { color: var(--sec); font-size: 12px; }
+.tab-piano .vuota { color: var(--ter); font-size: 18px; }
+.tab-piano .obiettivi { gap: 6px; justify-content: center; }
+@media (hover: hover) and (pointer: fine) { .tab-piano button.cella:hover { background: var(--hover-riga); } }
+.obiettivi-cella { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; border: 0; padding: 0; margin: 12px 0; }
+.spunta-obiettivo { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.spunta-obiettivo input { width: 20px; height: 20px; }
+.unisci-prova { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 6px; }
+.unisci-prova label { display: flex; gap: 8px; align-items: center; min-height: 36px; }

@@ -1,5 +1,5 @@
 // Scambio file a senso unico (SPEC §2): pacchetto classe Mac→iPad, file voti iPad→Mac.
-import { pianificaTutte } from '../pianificazione/planner.js';
+import { pianificaTutte, obiettiviProva } from '../pianificazione/planner.js';
 import { STATI_GIORNATA, validaInfortunio } from './infortunio.js';
 import { aggiornaRisultato, impostaIndividuale, trovaRisultato, PROVE_TEMPO } from '../giochi/giochi.js';
 import { unisciPresenze, validaPresenzeFile, segnaAppello } from './presenze.js';
@@ -28,7 +28,7 @@ export function creaPacchetto(stato, codiciClassi, ora = new Date()) {
         .map(({ data, inizio, fine, tipo, giornataId, recuperoDi }) => ({ data, inizio, fine, tipo, giornataId: giornataId ?? null, recuperoDi: recuperoDi ?? null })),
       giornate: stato.giornate.map((g) => ({
         id: g.id, quadrimestre: g.quadrimestre, descrizione: g.descrizione,
-        sottoObiettivi: g.sottoObiettivi[String(c.livello)] ?? [],
+        sottoObiettivi: obiettiviProva(g, c),
         data: piano[c.codice]?.giornate[g.id]?.data ?? null
       })).filter((g) => g.sottoObiettivi.length && !stato.giornate.find((x) => x.id === g.id)?.perClasse?.[c.codice]?.annullata)
     })),
