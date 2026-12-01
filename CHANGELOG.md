@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## 0.17.1 — nuova icona (2026-12-01)
+- Icona dell'app per Dock del Mac e schermata Home dell'iPad: il campo visto dall'alto, con la traiettoria e il cono,
+  su blu notte. Versione «maskable» con margini per le icone ritagliate.
+
 ## 0.17.0 — appello, note, calendario a mese, impegni, Claude (2026-12-01)
 - **Appello**: anche «Infortunato» (→ INF nel giorno della prova) e «A riposo» (→ RIP: recupera alla lezione
   successiva, ma il voto si può dare lo stesso), con nota facoltativa. Mac e iPad.
