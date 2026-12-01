@@ -5,7 +5,7 @@ import { h, select, modale, prova, avviso } from '../dom.js';
 import { conParametri } from '../app.js';
 import * as A from '../../dati/azioni.js';
 import { giornateClasse, sottoObiettivo, giudizioDiVoto, avanzamentoGiornata } from '../../dati/selettori.js';
-import { votoRegistrazione, pesoProva, daRecuperare, STATI_CON_RECUPERO } from '../../calcolo/voti.js';
+import { votoRegistrazione, pesoProva, daRecuperare, STATI_CON_RECUPERO, STATI_BLOCCANTI } from '../../calcolo/voti.js';
 import { spiegaVoto } from '../../calcolo/riepilogo.js';
 import { formatta } from '../../pianificazione/date.js';
 import { icona } from '../icone.js';
@@ -14,8 +14,8 @@ import {
   intestazione, testataClasse, classeScelta, apriRubrica, LIVELLI, GIUDIZI, classeNucleo, contatore, legendaLivelli
 } from './comuni.js';
 
-const OPZIONI_STATO = [['', '—'], ['AS', 'AS'], ['NV', 'NV'], ['INF', 'INF'], ['ES', 'ES']];
-const LEGENDA_STATI = 'AS assente · NV non valutabile · INF infortunio · ES esonerato';
+const OPZIONI_STATO = [['', '—'], ['AS', 'AS'], ['NV', 'NV'], ['INF', 'INF'], ['RIP', 'RIP'], ['ES', 'ES']];
+const LEGENDA_STATI = 'AS assente · NV non valutabile · INF infortunio · RIP a riposo (recupera, ma il voto si può dare) · ES esonerato';
 const pesoTesto = (p) => String(p).replace('.', ',');
 
 export function vistaRegistro(ctx, { params }) {
@@ -93,7 +93,7 @@ function rigaAlunno(ctx, cl, g, sos, a) {
   const agg = (fn) => prova(() => ctx.store.aggiorna(fn));
   const escluso = a.stato === 'Ritirato' || a.stato === 'ES';
   // Assente o infortunato: niente voto finché non si indica il giorno in cui ha recuperato la prova.
-  const attesaRecupero = STATI_CON_RECUPERO.includes(statoGiorno) && !recuperata;
+  const attesaRecupero = STATI_BLOCCANTI.includes(statoGiorno) && !recuperata;
   return h(`tr${a.stato === 'Ritirato' ? '.ritirato' : a.stato === 'ES' ? '.es' : ''}`,
     h('td.num', a.numero),
     h('td.nome', nomeAlunno(ctx, a), a.op ? h('span.op', 'OP') : null, a.stato !== 'Attivo' ? h('span.op', a.stato) : null),

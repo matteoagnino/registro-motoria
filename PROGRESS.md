@@ -278,3 +278,7 @@ Matteo prova la 0.14.0 su Mac e iPad e scrive le osservazioni in FEEDBACK.md.
   Versione 0.16.0 pubblicata. PIANO_DIC completato.
 
 STATO: MODIFICHE DI DICEMBRE COMPLETATE
+
+## Seconda parte di dicembre (PIANO_DIC2.md) — in corso
+- E1 fatto: appello con «Infortunato» (I → INF nel giorno della prova) e «A riposo» (P → nuovo stato RIP, da recuperare
+  ma con voto inseribile: STATI_BLOCCANTI = AS, INF), nota facoltativa (max 200, senza diagnosi). Mac e iPad.

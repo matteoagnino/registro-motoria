@@ -1,7 +1,8 @@
 // Infortunio (stato INF della giornata): durata a scaglioni o periodo personalizzato. Nessun voto finché dura.
 
 /** Stati possibili di un alunno in una giornata (chi è senza voto). */
-export const STATI_GIORNATA = ['AS', 'NV', 'INF', 'ES'];
+export const STATI_GIORNATA = ['AS', 'NV', 'INF', 'ES', 'RIP'];
+/** RIP: presente ma a riposo (poco in forma). Recupera la prova alla lezione successiva; il voto si può dare lo stesso. */
 
 export const DURATE_INFORTUNIO = [
   ['fino7', '< 7 giorni (1 settimana)'],

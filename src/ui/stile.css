@@ -850,3 +850,5 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 /* Materiale formativo */
 .lista-formativo { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .brano { color: var(--sec); font-size: 14px; margin: 6px 0 0; }
+.scelte-appello { flex-wrap: wrap; }
+.scelte-appello button.attivo.p-I, .scelte-appello button.attivo.p-P { background: var(--l6); color: #000; }

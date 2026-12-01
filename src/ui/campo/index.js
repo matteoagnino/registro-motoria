@@ -7,7 +7,7 @@ import {
   importaPacchetto, campoLivello, campoStato, campoRecupero, campoInfortunio, esportaVoti, nDaEsportare, trovaCampo,
   recuperiInSospeso, lezioniDiOggi, giornataDellaLezione, promemoriaExport
 } from '../../dati/campo.js';
-import { votoRegistrazione, giudizioVoto, STATI_CON_RECUPERO } from '../../calcolo/voti.js';
+import { votoRegistrazione, giudizioVoto, STATI_CON_RECUPERO, STATI_BLOCCANTI } from '../../calcolo/voti.js';
 import { scegliFile, condividiOScarica, marcaTemporale } from '../../dati/archivio.js';
 import { oggiISO, formatta, giornoSettimana, giorniTra, lunediDi } from '../../pianificazione/date.js';
 import { icona } from '../icone.js';
@@ -27,7 +27,7 @@ const LIVELLI = [10, 9, 8, 7, 6, 5];
 const GIUDIZI = ['Ottimo', 'Distinto', 'Buono', 'Discreto', 'Sufficiente', 'Non sufficiente'];
 const PRESSIONE_LUNGA_MS = 450;
 const ETICHETTE_STATO = { completo: 'registrato', incompleto: 'da completare', assente: 'assente', es: 'esonerato', vuoto: 'da registrare' };
-const ETICHETTE_BOTTONE = { INF: 'Infortunio' };
+const ETICHETTE_BOTTONE = { INF: 'Infortunio', RIP: 'Riposo' };
 /** Classe CSS dello stato: «vuoto» si chiama «da-fare» per non ereditare lo stile generale `.vuoto` (riquadro vuoto). */
 const classeStato = (st) => (st === 'vuoto' ? 'da-fare' : st);
 const MODO = {
@@ -403,7 +403,7 @@ function schedaAlunno(ctx, cl, g, sos, a, st, attivo) {
       }, ETICHETTE_BOTTONE[v] ?? v)))),
     statoGiorno === 'INF' ? sceltaInfortunio(a, infortunio, setInfortunio) : null,
     STATI_CON_RECUPERO.includes(statoGiorno) ? recuperoProva(cl, a, g, statoGiorno, recuperata, setRecupero) : null,
-    (statoGiorno && !STATI_CON_RECUPERO.includes(statoGiorno)) || (statoGiorno && !recuperata) ? null : sos.map((so, k) => {
+    (statoGiorno && !STATI_CON_RECUPERO.includes(statoGiorno)) || (STATI_BLOCCANTI.includes(statoGiorno) && !recuperata) ? null : sos.map((so, k) => {
       const r = regs[k];
       const voto = votoRegistrazione(r);
       const parziale = r?.livelli?.some((l) => l != null);

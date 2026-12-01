@@ -57,7 +57,9 @@ export function valoreFinale(media, rubrica, parametri) {
 }
 
 /** Stati la cui prova si recupera in un altro giorno: assente e infortunato. */
-export const STATI_CON_RECUPERO = ['AS', 'INF'];
+export const STATI_CON_RECUPERO = ['AS', 'INF', 'RIP'];
+/** Stati che bloccano i livelli finché non si indica la data del recupero (RIP no: il voto si può dare comunque). */
+export const STATI_BLOCCANTI = ['AS', 'INF'];
 
 /** Restituisce il voto di una registrazione, o null (AS non recuperato, NV, infortunio non recuperato, vuota). */
 export function votoRegistrazione(reg) {

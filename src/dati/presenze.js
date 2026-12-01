@@ -1,16 +1,20 @@
 // Presenze della lezione: tutti presenti di partenza, si registrano solo le eccezioni
-// (assente, ritardo con orario d'ingresso, uscita anticipata con orario d'uscita).
+// (assente, ritardo con orario d'ingresso, uscita anticipata con orario d'uscita, presente ma infortunato o a riposo).
 // Un assente nel giorno di una prova diventa AS su tutti gli obiettivi della prova (da recuperare);
 // ritardi e uscite non cambiano i voti. Funzioni pure: valgono sul Mac (stato) e sull'iPad (campo).
 import { impostaStatoGiornata } from './azioni.js';
 
-export const STATI_PRESENZA = { A: 'Assente', R: 'Ritardo', U: 'Uscita anticipata' };
-export const SIGLE_PRESENZA = { A: 'A', R: 'R', U: 'U' };
+export const STATI_PRESENZA = { A: 'Assente', R: 'Ritardo', U: 'Uscita anticipata', I: 'Infortunato', P: 'A riposo' };
+export const SIGLE_PRESENZA = { A: 'A', R: 'R', U: 'U', I: 'I', P: 'P' };
+/** Nel giorno di una prova: assente → AS, infortunato → INF, a riposo → RIP (tutti da recuperare). */
+const STATO_DI_GIORNATA = { A: 'AS', I: 'INF', P: 'RIP' };
+const MAX_NOTA = 200;
 
 export const idPresenza = (classe, data, alunnoId) => `p|${classe}|${data}|${alunnoId}`;
 
-function validaVoce({ alunnoId, stato, ora }) {
+function validaVoce({ alunnoId, stato, ora, nota }) {
   if (!alunnoId) throw new Error('Alunno mancante nelle presenze.');
+  if (nota != null && String(nota).length > MAX_NOTA) throw new Error(`Nota troppo lunga (al massimo ${MAX_NOTA} caratteri).`);
   if (stato != null && !STATI_PRESENZA[stato]) throw new Error('Stato di presenza non valido.');
   if (ora != null && ora !== '' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(ora)) throw new Error('Orario non valido (hh:mm).');
 }
@@ -27,10 +31,12 @@ export const presenzeAlunno = (s, alunnoId) => (s.presenze ?? []).filter((p) => 
 
 /** Riassunto leggibile: «2 assenti · 1 ritardo» oppure «tutti presenti». */
 export function riassuntoPresenze(eccezioni) {
-  const n = { A: 0, R: 0, U: 0 };
+  const n = { A: 0, R: 0, U: 0, I: 0, P: 0 };
   for (const p of eccezioni.values()) n[p.stato] += 1;
   const parti = [
     n.A ? `${n.A} ${n.A === 1 ? 'assente' : 'assenti'}` : null,
+    n.I ? `${n.I} ${n.I === 1 ? 'infortunato' : 'infortunati'}` : null,
+    n.P ? `${n.P} a riposo` : null,
     n.R ? `${n.R} ${n.R === 1 ? 'ritardo' : 'ritardi'}` : null,
     n.U ? `${n.U} ${n.U === 1 ? 'uscita anticipata' : 'uscite anticipate'}` : null
   ].filter(Boolean);
@@ -58,20 +64,24 @@ export function applicaAppello(s, { classe, data, voci, giornata = null, deviceI
     const id = idPresenza(classe, data, v.alunnoId);
     const prima = perId.get(id);
     const statoNuovo = v.stato || null;
-    const oraNuova = statoNuovo && statoNuovo !== 'A' ? (v.ora || null) : null;
-    if ((prima?.stato ?? null) === statoNuovo && (prima?.ora ?? null) === oraNuova) continue;
+    const oraNuova = ['R', 'U'].includes(statoNuovo) ? (v.ora || null) : null;
+    const notaNuova = statoNuovo && v.nota ? String(v.nota).trim() || null : null;
+    if ((prima?.stato ?? null) === statoNuovo && (prima?.ora ?? null) === oraNuova && (prima?.nota ?? null) === notaNuova) continue;
     // senza un'eccezione precedente, «presente» non serve salvarlo
     if (!prima && !statoNuovo) continue;
-    const rec = { id, classe, data, alunnoId: v.alunnoId, stato: statoNuovo, ora: oraNuova, updatedAt: quando, deviceId };
+    const rec = { id, classe, data, alunnoId: v.alunnoId, stato: statoNuovo, ora: oraNuova, nota: notaNuova, updatedAt: quando, deviceId };
     out.presenze = prima ? out.presenze.map((p) => (p.id === id ? rec : p)) : [...out.presenze, rec];
     cambiate.push(id);
 
     if (!giornata?.sottoObiettivi?.length) continue;
     const regs = giornata.sottoObiettivi.map((so) => out.registrazioni.find((r) => r.alunnoId === v.alunnoId && r.giornataId === giornata.id && r.sottoObiettivo === so));
     const conVoti = regs.some(haVoti);
-    if (statoNuovo === 'A' && !conVoti && !regs.some((r) => r?.stato)) {
-      out = impostaStatoGiornata(out, { classe, alunnoId: v.alunnoId, giornataId: giornata.id, sottoObiettivi: giornata.sottoObiettivi, valore: 'AS', deviceId });
-    } else if (prima?.stato === 'A' && statoNuovo !== 'A' && !conVoti && regs.every((r) => !r || (r.stato === 'AS' && !r.recuperataIl))) {
+    const nuovoGiorno = STATO_DI_GIORNATA[statoNuovo] ?? null;
+    const primaGiorno = STATO_DI_GIORNATA[prima?.stato] ?? null;
+    const soloAutomatico = regs.every((r) => !r || !r.stato || (r.stato === primaGiorno && !r.recuperataIl));
+    if (nuovoGiorno && !conVoti && (!regs.some((r) => r?.stato) || (primaGiorno && soloAutomatico))) {
+      out = impostaStatoGiornata(out, { classe, alunnoId: v.alunnoId, giornataId: giornata.id, sottoObiettivi: giornata.sottoObiettivi, valore: nuovoGiorno, deviceId });
+    } else if (primaGiorno && !nuovoGiorno && !conVoti && regs.every((r) => !r || (r.stato === primaGiorno && !r.recuperataIl))) {
       // l'assenza era sbagliata: tolgo l'AS messo dall'appello
       out = impostaStatoGiornata(out, { classe, alunnoId: v.alunnoId, giornataId: giornata.id, sottoObiettivi: giornata.sottoObiettivi, valore: null, deviceId });
     }

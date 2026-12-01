@@ -141,3 +141,30 @@ describe('un solo voto per obiettivo nella stessa data', () => {
     expect(A.conflittoStessaData({ giornate, registrazioni: regs, giornataId: 'G1', sottoObiettivi: ['1.1'], data: '2026-11-30' })).not.toBeNull();
   });
 });
+
+describe('presenti ma infortunati o a riposo', () => {
+  test('nel giorno della prova: infortunato → INF, a riposo → RIP (da recuperare); nota facoltativa', async () => {
+    const { daRecuperare, votoRegistrazione } = await import('../../src/calcolo/voti.js');
+    const s = salvaAppello(stato, {
+      ...LEZ, giornata: PROVA,
+      voci: [{ alunnoId: a1.id, stato: 'I', nota: 'caviglia' }, { alunnoId: a2.id, stato: 'P' }]
+    });
+    expect(regDi(s, a1).map((r) => r.stato)).toEqual(['INF', 'INF']);
+    expect(regDi(s, a2).map((r) => r.stato)).toEqual(['RIP', 'RIP']);
+    expect(regDi(s, a2).every(daRecuperare)).toBe(true);
+    expect(presenzeLezione(s, LEZ.classe, LEZ.data).get(a1.id)).toMatchObject({ stato: 'I', nota: 'caviglia' });
+    expect(riassuntoPresenze(presenzeLezione(s, LEZ.classe, LEZ.data))).toBe('1 infortunato · 1 a riposo');
+    // a riposo: il voto si può dare lo stesso e allora non è più da recuperare
+    const r = A.impostaLivello(s, { classe: '4BM', alunnoId: a2.id, giornataId: PROVA.id, sottoObiettivo: '1.1', indice: 0, valore: 7 });
+    const reg = r.registrazioni.find((x) => x.alunnoId === a2.id && x.sottoObiettivo === '1.1');
+    expect(votoRegistrazione(reg)).toBe(7);
+    expect(daRecuperare(reg)).toBe(false);
+  });
+
+  test('da a riposo a presente: il RIP messo dall\'appello si toglie; nota troppo lunga rifiutata', () => {
+    let s = salvaAppello(stato, { ...LEZ, giornata: PROVA, voci: [{ alunnoId: a2.id, stato: 'P' }] });
+    s = salvaAppello(s, { ...LEZ, giornata: PROVA, voci: [{ alunnoId: a2.id, stato: null }] });
+    expect(regDi(s, a2).every((r) => r.stato == null)).toBe(true);
+    expect(() => applicaAppello(stato, { ...LEZ, voci: [{ alunnoId: a1.id, stato: 'I', nota: 'x'.repeat(201) }] })).toThrow('Nota troppo lunga');
+  });
+});
