@@ -852,3 +852,10 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .brano { color: var(--sec); font-size: 14px; margin: 6px 0 0; }
 .scelte-appello { flex-wrap: wrap; }
 .scelte-appello button.attivo.p-I, .scelte-appello button.attivo.p-P { background: var(--l6); color: #000; }
+
+/* Note delle lezioni */
+.testo-nota { width: 100%; font-size: 16px; line-height: 1.5; }
+.lista-note { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.testa-nota { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lista-note .testo { white-space: pre-wrap; margin: 8px 0 0; }
+.titolo-classe-pagina a { margin-left: auto; }

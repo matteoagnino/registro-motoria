@@ -16,7 +16,9 @@ import { vistaCronometro } from './cronometro.js';
 import { vistaSincro, chiudiSincro } from './sincro.js';
 import { vistaAttivitaCampo, vistaAttivitaLezione } from './attivita.js';
 import { elencoAppello } from '../appello.js';
-import { campoAppello, appelloFattoCampo, campoVotoDiretto, attivitaCampo } from '../../dati/campo.js';
+import { campoAppello, appelloFattoCampo, campoVotoDiretto, attivitaCampo, campoNota as campoNotaSalva } from '../../dati/campo.js';
+import { notaLezione } from '../../dati/note.js';
+import { campoNota as campoNotaTesto } from '../viste/note.js';
 import { grigliaTrascrizione } from '../trascrizione.js';
 import { presenzeLezione, riassuntoPresenze } from '../../dati/presenze.js';
 import { attivitaDellaLezione } from '../../attivita/attivita.js';
@@ -47,6 +49,7 @@ export function vistaCampo(ctx, rotta) {
   else if (rotta.vista === 'esporta') corpo = esporta(ctx);
   else if (rotta.vista === 'presenze') corpo = presenze(ctx, classe, rotta.resto[1]);
   else if (rotta.vista === 'trascrivi') corpo = trascrivi(ctx, classe, rotta.resto[1]);
+  else if (rotta.vista === 'note') corpo = noteCampo(ctx, classe, rotta.resto[1]);
   else if (rotta.vista === 'attivita') corpo = vistaAttivitaCampo(ctx, rotta, testa, indietro);
   else if (rotta.vista === 'lezione-attivita') corpo = vistaAttivitaLezione(ctx, classe, rotta.resto[1], testa, indietro);
   else if (rotta.vista === 'giochi') corpo = vistaCronometro(ctx, classe, rotta.resto[1], rotta.resto[2], testa, indietro) ?? home(ctx);
@@ -156,6 +159,7 @@ function lezioneInCorso(c, oggi) {
       h(`a.bottone.passo${appello ? '.fatto' : '.primario'}`, { href: `#/campo/presenze/${l.classe}/${oggi}` },
         h('b', appello ? '✓ Presenze' : 'Fai l\'appello'), appello ? h('small', riassuntoPresenze(presenzeLezione(c, l.classe, oggi))) : null),
       gId ? h(`a.bottone.passo${appello ? '.primario' : ''}`, { href: `#/campo/registra/${l.classe}/${gId}` }, h('b', 'Registra i voti'), h('small', gId)) : null,
+      h('a.bottone.passo', { href: `#/campo/note/${l.classe}/${oggi}` }, h('b', notaLezione(c, l.classe, oggi) ? '✓ Note' : 'Note della lezione'), h('small', 'appunti per te')),
       h('a.bottone.passo', { href: `#/campo/lezione-attivita/${l.classe}/${oggi}` }, h('b', nAtt ? `✓ Attività svolte: ${nAtt}` : 'Attività svolte'), h('small', 'giochi ed esercizi proposti')),
       bottoneGiochi(c, l.classe, oggi),
       h('a.bottone.passo', { href: `#/campo/classe/${l.classe}` }, h('b', 'Tutte le prove'), h('small', `di ${l.classe}`))));
@@ -190,6 +194,21 @@ function bottoneGiochi(c, classe, oggi) {
   return h(`a.bottone.passo${x ? '.giochi-oggi' : ''}`, { href },
     h('b', x ? `★ Giochi · ${x.rilevazione}ª ril.` : 'Cronometro'),
     h('small', x ? nomiProve(c.pacchetto.giochi, x.prove) : 'Giochi della Gioventù'));
+}
+
+/** Note della lezione sull'iPad. */
+function noteCampo(ctx, codice, data) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || '')) return home(ctx);
+  const area = campoNotaTesto(notaLezione(ctx.campoStore.get(), codice, data));
+  return h('div',
+    testa(`${codice} · note della lezione`, formatta(data, true), indietro('#/campo/home', 'Classi')),
+    h('div.campo-corpo', h('div.scheda', area, h('div.barra-appello', h('button.primario.grande', {
+      onclick: () => {
+        ctx.campoStore.aggiorna((s) => campoNotaSalva(s, { classe: codice, data, testo: area.value }));
+        avviso('Nota salvata');
+        vai('campo', 'home');
+      }
+    }, 'Salva la nota')))));
 }
 
 /** Trascrizione rapida dall'agenda: scegli la prova, poi un tocco sul voto di ogni obiettivo per ogni alunno. */
@@ -486,7 +505,7 @@ function esporta(ctx) {
   const tutte = nDaEsportare(c, true);
   const fai = async (tutteLeModifiche) => {
     const { file, campo } = esportaVoti(c, { tutte: tutteLeModifiche });
-    const altro = file.presenze.length + file.appelli.length + file.attivita.length + file.attivitaSvolte.length;
+    const altro = file.presenze.length + file.appelli.length + file.attivita.length + file.attivitaSvolte.length + file.noteLezioni.length;
     const n = file.registrazioni.length + file.tempi.length + altro;
     if (!n) return avviso('Niente da esportare', 'errore');
     const esito = await condividiOScarica(`voti_${c.deviceId}_${marcaTemporale()}.rmvoti.json`, JSON.stringify(file));

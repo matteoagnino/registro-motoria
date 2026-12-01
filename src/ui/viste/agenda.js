@@ -10,6 +10,7 @@ import { effettoSalto } from './nonSvolte.js';
 import { bottonePresenze } from './presenze.js';
 import { apriAttivitaLezione } from './attivita.js';
 import { bottoneLezione } from './lezioni.js';
+import { bottoneNota } from './note.js';
 import { attivitaDellaLezione } from '../../attivita/attivita.js';
 import { sessioneGiochi, nomiProve } from '../../giochi/giochi.js';
 
@@ -92,6 +93,7 @@ export function rigaLezione(ctx, l, oggi, agg, { conRegistro = false } = {}) {
           h('div.azioni-lezione',
             bottonePresenze(ctx, l, oggi),
             bottoneLezione(ctx, l),
+            bottoneNota(ctx, l),
             h('button', { type: 'button', onclick: () => apriAttivitaLezione(ctx, l), 'aria-label': `Attività ${l.classe} ${l.data}` },
               attivitaDellaLezione(stato, l.classe, l.data).length ? `Attività: ${attivitaDellaLezione(stato, l.classe, l.data).length}` : 'Attività svolte…'),
             conRegistro && l.giornataId ? h('a.bottone.apri-registro', {

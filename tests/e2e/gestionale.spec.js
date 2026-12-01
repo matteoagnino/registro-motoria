@@ -603,3 +603,18 @@ test('Materiale formativo: carico un PDF, cerco nel testo, ricavo una scheda; im
   await expect(page.locator('.tessera-attivita', { hasText: 'Staffetta con cerchi' })).toBeVisible();
   expect(esterne).toEqual([]);
 });
+
+test('Note della lezione: scritte da Oggi, ritrovate nella pagina Note e dalla classe', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-30T09:15:00'));
+  await apri(page, '#/gestionale/oggi');
+  await page.getByRole('button', { name: 'Note 5AM 2026-11-30' }).click();
+  await page.getByLabel('Note della lezione').fill('Riprendere il passaggio a due mani');
+  await page.getByRole('button', { name: 'Salva la nota' }).click();
+  await expect(page.getByRole('button', { name: 'Note 5AM 2026-11-30' })).toHaveText('✓ Note');
+  await apri(page, '#/gestionale/registro?classe=5AM');
+  await page.getByRole('link', { name: 'Note delle lezioni' }).first().click();
+  await expect(page.locator('.lista-note')).toContainText('Riprendere il passaggio a due mani');
+  await page.getByLabel('Cerca nelle note').fill('pallavolo');
+  await page.getByLabel('Cerca nelle note').press('Enter');
+  await expect(page.locator('.lista-note')).toHaveCount(0);
+});

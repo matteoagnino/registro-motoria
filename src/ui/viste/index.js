@@ -14,6 +14,7 @@ import { vistaArgo } from './argo.js';
 import { vistaMateriale } from './materiale.js';
 import { vistaLezioni } from './lezioni.js';
 import { vistaFormativo } from './formativo.js';
+import { vistaNote } from './note.js';
 
 export const viste = {
   oggi: vistaOggi,
@@ -28,6 +29,7 @@ export const viste = {
   materiale: vistaMateriale,
   lezioni: vistaLezioni,
   formativo: vistaFormativo,
+  note: vistaNote,
   classe: vistaRegistro,
   rubriche: vistaRubriche,
   giochi: vistaGiochi,

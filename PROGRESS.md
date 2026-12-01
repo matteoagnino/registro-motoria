@@ -282,3 +282,7 @@ STATO: MODIFICHE DI DICEMBRE COMPLETATE
 ## Seconda parte di dicembre (PIANO_DIC2.md) — in corso
 - E1 fatto: appello con «Infortunato» (I → INF nel giorno della prova) e «A riposo» (P → nuovo stato RIP, da recuperare
   ma con voto inseribile: STATI_BLOCCANTI = AS, INF), nota facoltativa (max 200, senza diagnosi). Mac e iPad.
+- E2 fatto: note della lezione (src/dati/note.js, viste/note.js): bottone «Note…» nelle righe lezione, pagina «Note
+  delle lezioni» (Ogni giorno), link dalla testata della classe; iPad `#/campo/note/<classe>/<data>` dalla home;
+  sincronizzate (file voti v5, pacchetto). Schema 10 (migrazioneDicembre2.js): noteLezioni, firmeRE, impegni (circolare
+  n. 30 in impegniCircolare.js), impostazioni.plessoAppartenenza = Manzoni.

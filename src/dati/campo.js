@@ -2,10 +2,11 @@
 import * as A from './azioni.js';
 import { creaFileVoti } from './scambio.js';
 import { applicaAppello, unisciPresenze } from './presenze.js';
+import { salvaNota } from './note.js';
 import { salvaAttivita, eliminaAttivita, collegaAttivita, unisciPerData, attivitaVisibili } from '../attivita/attivita.js';
 
 export function campoVuoto(deviceId) {
-  return { pacchetto: null, registrazioni: [], tempi: [], presenze: [], appelli: [], attivitaLocali: [], attivitaSvolte: [], modificate: [], nonEsportate: [], ultimoExport: null, importatoIl: null, deviceId };
+  return { pacchetto: null, registrazioni: [], tempi: [], presenze: [], appelli: [], attivitaLocali: [], attivitaSvolte: [], noteLezioni: [], modificate: [], nonEsportate: [], ultimoExport: null, importatoIl: null, deviceId };
 }
 
 /** Elementi locali da tenere al cambio di pacchetto: modificati qui e più recenti della copia nel pacchetto. */
@@ -30,16 +31,17 @@ export function importaPacchetto(campo, pacchetto, ora = new Date()) {
   const appelli = new Map([...(pacchetto.appelli ?? []), ...(campo.appelli ?? [])].map((x) => [`${x.classe}|${x.data}`, x]));
   return {
     ...campo,
-    pacchetto: { ...pacchetto, registrazioni: undefined, presenze: undefined, appelli: undefined, attivitaSvolte: undefined, giochi: pacchetto.giochi ? { ...pacchetto.giochi, tempi: undefined } : undefined },
+    pacchetto: { ...pacchetto, registrazioni: undefined, presenze: undefined, appelli: undefined, attivitaSvolte: undefined, noteLezioni: undefined, giochi: pacchetto.giochi ? { ...pacchetto.giochi, tempi: undefined } : undefined },
     presenze: unisciPresenze(pacchetto.presenze ?? [], campo.presenze ?? []).presenze,
     // attività: restano le versioni fatte qui solo se più recenti di quelle del Mac
     attivitaLocali: (campo.attivitaLocali ?? []).filter((a) => !((pacchetto.attivita ?? []).find((x) => x.id === a.id)?.updatedAt >= a.updatedAt)),
     attivitaSvolte: unisciPerData(campo.attivitaSvolte ?? [], pacchetto.attivitaSvolte ?? []).lista,
+    noteLezioni: unisciPerData(campo.noteLezioni ?? [], pacchetto.noteLezioni ?? []).lista,
     appelli: [...appelli.values()],
     registrazioni: reg.lista,
     tempi: tempi.lista,
     modificate: campo.modificate,
-    nonEsportate: (campo.nonEsportate ?? []).filter((id) => reg.idTenuti.has(id) || tempi.idTenuti.has(id) || id.startsWith('p|') || id.startsWith('a|') || id.startsWith('att|') || id.startsWith('al|')),
+    nonEsportate: (campo.nonEsportate ?? []).filter((id) => reg.idTenuti.has(id) || tempi.idTenuti.has(id) || id.startsWith('p|') || id.startsWith('a|') || id.startsWith('att|') || id.startsWith('al|') || id.startsWith('nl|')),
     importatoIl: ora.toISOString()
   };
 }
@@ -134,6 +136,19 @@ function daEsportareCon(campo, tutte, lista, chiave) {
   const ids = new Set(tutte ? campo.modificate : (campo.nonEsportate ?? []));
   return (lista ?? []).filter((x) => ids.has(chiave(x)));
 }
+/** Nota della lezione scritta sull'iPad. */
+export function campoNota(campo, { classe, data, testo }, adesso = new Date()) {
+  const { s, cambiata } = salvaNota({ noteLezioni: campo.noteLezioni ?? [] }, { classe, data, testo, deviceId: campo.deviceId, adesso });
+  if (!cambiata) return campo;
+  return {
+    ...campo,
+    noteLezioni: s.noteLezioni,
+    modificate: [...new Set([...campo.modificate, cambiata])],
+    nonEsportate: [...new Set([...(campo.nonEsportate ?? []), cambiata])]
+  };
+}
+export const noteDaEsportare = (campo, tutte = false) => daEsportareCon(campo, tutte, campo.noteLezioni, (x) => x.id);
+
 export const attivitaDaEsportare = (campo, tutte = false) => daEsportareCon(campo, tutte, campo.attivitaLocali, (a) => idAtt(a.id));
 export const svolteDaEsportare = (campo, tutte = false) => daEsportareCon(campo, tutte, campo.attivitaSvolte, (x) => x.id);
 
@@ -172,14 +187,15 @@ export function tempiDaEsportare(campo, tutte = false) {
 /** Numero totale di elementi da esportare (voti e tempi). */
 export const nDaEsportare = (campo, tutte = false) => daEsportare(campo, tutte).length + tempiDaEsportare(campo, tutte).length
   + presenzeDaEsportare(campo, tutte).length + appelliDaEsportare(campo, tutte).length
-  + attivitaDaEsportare(campo, tutte).length + svolteDaEsportare(campo, tutte).length;
+  + attivitaDaEsportare(campo, tutte).length + svolteDaEsportare(campo, tutte).length + noteDaEsportare(campo, tutte).length;
 
 export function esportaVoti(campo, { tutte = false, ora = new Date() } = {}) {
   return {
     file: creaFileVoti({
       registrazioni: daEsportare(campo, tutte), tempi: tempiDaEsportare(campo, tutte),
       presenze: presenzeDaEsportare(campo, tutte), appelli: appelliDaEsportare(campo, tutte),
-      attivita: attivitaDaEsportare(campo, tutte), attivitaSvolte: svolteDaEsportare(campo, tutte), deviceId: campo.deviceId, ora
+      attivita: attivitaDaEsportare(campo, tutte), attivitaSvolte: svolteDaEsportare(campo, tutte),
+      noteLezioni: noteDaEsportare(campo, tutte), deviceId: campo.deviceId, ora
     }),
     campo: { ...campo, ultimoExport: ora.toISOString(), nonEsportate: [] }
   };
@@ -231,7 +247,7 @@ export const giornataDellaLezione = (l) => l.giornataId ?? l.recuperoDi ?? null;
 /** Promemoria: registrazioni non esportate modificate da più di 24 ore. */
 export function promemoriaExport(campo, ora = new Date()) {
   const nonEsportate = [...daEsportare(campo), ...tempiDaEsportare(campo), ...presenzeDaEsportare(campo), ...appelliDaEsportare(campo),
-    ...attivitaDaEsportare(campo), ...svolteDaEsportare(campo)];
+    ...attivitaDaEsportare(campo), ...svolteDaEsportare(campo), ...noteDaEsportare(campo)];
   if (!nonEsportate.length) return null;
   const piuVecchia = nonEsportate.map((r) => r.updatedAt).filter(Boolean).sort()[0];
   if (!piuVecchia || ora - new Date(piuVecchia) < PROMEMORIA_EXPORT_ORE * 3600000) return null;

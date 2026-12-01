@@ -121,7 +121,8 @@ export function testataClasse(stato, cl, attiva) {
   return h('div.testata-classe',
     h('div.titolo-classe-pagina',
       h('h1', `Classe ${cl.codice}`),
-      h('span.tenue', `${cl.livello}ª · plesso ${cl.plesso}`)),
+      h('span.tenue', `${cl.livello}ª · plesso ${cl.plesso}`),
+      h('a', { href: `#/gestionale/note?classe=${cl.codice}` }, 'Note delle lezioni')),
     selettoreClasse(stato, cl.codice),
     h('nav.linguette', { 'aria-label': 'Pagine della classe' },
       LINGUETTE_CLASSE.map(([id, testo]) => h(`a${id === attiva ? '.attiva' : ''}`, {

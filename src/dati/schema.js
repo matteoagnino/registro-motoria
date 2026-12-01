@@ -1,11 +1,12 @@
 // Versionamento dello schema dati e migrazioni (migrate_n_to_n+1).
 import semeAttivita from '../../seed/attivita.json';
 import { migra_7_to_8 } from './migrazioneDicembre.js';
+import { migra_9_to_10 } from './migrazioneDicembre2.js';
 
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 export const FORMATO_ARCHIVIO = 'registro-motoria-archivio';
 
-const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze', 'attivitaSvolte', 'materiale', 'lezioniModelli', 'modelliUsati'];
+const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze', 'attivitaSvolte', 'materiale', 'lezioniModelli', 'modelliUsati', 'noteLezioni', 'firmeRE', 'impegni'];
 
 /** v0 → v1: archivi precedenti senza schemaVersion; aggiunge le raccolte mancanti. */
 function migrate_0_to_1(s) {
@@ -85,7 +86,7 @@ function migrate_8_to_9(s) {
   return { ...s, schemaVersion: 9, materiale: lista('materiale'), lezioniModelli: lista('lezioniModelli'), modelliUsati: lista('modelliUsati') };
 }
 
-export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5, 5: migrate_5_to_6, 6: migrate_6_to_7, 7: migra_7_to_8, 8: migrate_8_to_9 };
+export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5, 5: migrate_5_to_6, 6: migrate_6_to_7, 7: migra_7_to_8, 8: migrate_8_to_9, 9: migra_9_to_10 };
 
 export function migra(stato) {
   let s = { ...stato };

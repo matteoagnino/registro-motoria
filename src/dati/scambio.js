@@ -42,6 +42,7 @@ export function creaPacchetto(stato, codiciClassi, ora = new Date()) {
     attivita: stato.attivita,
     attivitaSvolte: (stato.attivitaSvolte ?? []).filter((x) => codiciClassi.includes(x.classe)),
     lezioniModelli: stato.lezioniModelli ?? [],
+    noteLezioni: (stato.noteLezioni ?? []).filter((x) => codiciClassi.includes(x.classe)),
     modelliUsati: (stato.modelliUsati ?? []).filter((x) => codiciClassi.includes(x.classe)),
     giochi: {
       anno: stato.anno.id,
@@ -76,8 +77,8 @@ export function leggiPacchetto(testo) {
   return p;
 }
 
-export function creaFileVoti({ registrazioni, tempi = [], presenze = [], appelli = [], attivita = [], attivitaSvolte = [], deviceId, ora = new Date() }) {
-  return { formato: FORMATO_VOTI, versione: 4, creatoIl: ora.toISOString(), deviceId, registrazioni, tempi, presenze, appelli, attivita, attivitaSvolte };
+export function creaFileVoti({ registrazioni, tempi = [], presenze = [], appelli = [], attivita = [], attivitaSvolte = [], noteLezioni = [], deviceId, ora = new Date() }) {
+  return { formato: FORMATO_VOTI, versione: 5, creatoIl: ora.toISOString(), deviceId, registrazioni, tempi, presenze, appelli, attivita, attivitaSvolte, noteLezioni };
 }
 
 export function leggiFileVoti(testo) {
@@ -106,7 +107,8 @@ export function leggiFileVoti(testo) {
     try { validaDisegno(a.disegno); } catch { throw new Error('File voti danneggiato: disegno di un\'attività non valido.'); }
   }
   for (const x of f.attivitaSvolte ?? []) if (!x.id || !x.classe || !x.attivitaId) throw new Error('File voti danneggiato: attività della lezione incompleta.');
-  return { ...f, tempi: f.tempi ?? [], presenze: f.presenze ?? [], appelli: f.appelli ?? [], attivita: f.attivita ?? [], attivitaSvolte: f.attivitaSvolte ?? [] };
+  for (const x of f.noteLezioni ?? []) if (!x.id || !x.classe || typeof x.testo !== 'string') throw new Error('File voti danneggiato: nota della lezione incompleta.');
+  return { ...f, tempi: f.tempi ?? [], presenze: f.presenze ?? [], appelli: f.appelli ?? [], attivita: f.attivita ?? [], attivitaSvolte: f.attivitaSvolte ?? [], noteLezioni: f.noteLezioni ?? [] };
 }
 
 const stessoContenuto = (a, b) => CONTENUTO.every((k) => JSON.stringify(a[k] ?? null) === JSON.stringify(b[k] ?? null));
@@ -126,7 +128,8 @@ export function analizzaImport(stato, fileVoti) {
     presenze: (fileVoti.presenze ?? []).filter((p) => alunni.has(p.alunnoId)),
     appelli: (fileVoti.appelli ?? []).filter((x) => stato.classi.some((c) => c.codice === x.classe)),
     attivita: fileVoti.attivita ?? [],
-    attivitaSvolte: fileVoti.attivitaSvolte ?? []
+    attivitaSvolte: fileVoti.attivitaSvolte ?? [],
+    noteLezioni: fileVoti.noteLezioni ?? []
   };
   for (const r of fileVoti.registrazioni) {
     if (!alunni.has(r.alunnoId)) {
@@ -186,7 +189,8 @@ function applicaPresenze(stato, analisi) {
   stato = {
     ...stato,
     attivita: unisciPerData(stato.attivita, analisi.attivita ?? []).lista,
-    attivitaSvolte: unisciPerData(stato.attivitaSvolte, analisi.attivitaSvolte ?? []).lista
+    attivitaSvolte: unisciPerData(stato.attivitaSvolte, analisi.attivitaSvolte ?? []).lista,
+    noteLezioni: unisciPerData(stato.noteLezioni, analisi.noteLezioni ?? []).lista
   };
   return (analisi.appelli ?? []).reduce((s, x) => (['svolta', null].includes(esitoLezione(s, x.classe, x.data)) ? segnaAppello(s, x.classe, x.data) : s),
     { ...stato, presenze });
@@ -196,6 +200,7 @@ function applicaPresenze(stato, analisi) {
 function contaPresenze(stato, analisi) {
   return unisciPresenze(stato.presenze, analisi.presenze ?? []).nuove
     + unisciPerData(stato.attivita, analisi.attivita ?? []).nuove + unisciPerData(stato.attivitaSvolte, analisi.attivitaSvolte ?? []).nuove
+    + unisciPerData(stato.noteLezioni, analisi.noteLezioni ?? []).nuove
     + (analisi.appelli ?? []).filter((x) => !(stato.lezioniSvolte ?? []).some((l) => l.classe === x.classe && l.data === x.data && l.appello)).length;
 }
 
