@@ -11,6 +11,8 @@ import { intestazione, selettoreClasse, ricordaClasse } from './comuni.js';
 import { rigaLezione } from './agenda.js';
 import { pannelloGiochi, pannelloPochiVoti, pannelloRecuperi } from './settimana.js';
 import { avvisoAzzeramento } from './giochi.js';
+import { riepilogo } from './impegni.js';
+import { impegniNelPeriodo } from '../../impegni/impegni.js';
 
 /**
  * Classe della pagina Oggi: quella toccata qui (?classe=), altrimenti quella in lezione adesso o la prossima.
@@ -37,6 +39,8 @@ export function vistaOggi(ctx, { params }) {
     avvisoAzzeramento(ctx),
     bloccoClasse(stato, params, adesso),
     bloccoDaConfermare(passate, agg),
+    giornoDellaSettimana(adesso.data) === 1 ? riepilogo(stato, adesso.data) : null,
+    bloccoImpegni(stato, adesso.data),
     bloccoOrario(ctx, stato, adesso, agg),
     pannelloGiochi(stato, oggi),
     pannelloPochiVoti(stato, oggi),
@@ -111,4 +115,15 @@ function bloccoClasse(stato, params, adesso) {
       h('summary', 'Un\'altra classe'),
       selettoreClasse(stato, cl?.codice),
       params.classe ? h('button', { type: 'button', onclick: () => conParametri({ classe: '' }) }, 'Torna alla classe dell\'orario') : null));
+}
+
+const giornoDellaSettimana = (iso) => new Date(`${iso}T12:00:00`).getDay();
+
+/** Impegni di oggi (oltre le lezioni). */
+function bloccoImpegni(stato, oggi) {
+  const lista = impegniNelPeriodo(stato, oggi);
+  if (!lista.length) return null;
+  return h('section.scheda', { 'aria-label': 'Impegni di oggi' }, h('h2', 'Impegni di oggi'),
+    h('ul.lista-impegni', lista.map((i) => h('li', h('b', i.inizio ? `${i.inizio}${i.fine ? `–${i.fine}` : ''} ` : ''), i.titolo))),
+    h('a', { href: '#/gestionale/impegni' }, 'Tutti gli impegni'));
 }

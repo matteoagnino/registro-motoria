@@ -859,3 +859,20 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .testa-nota { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .lista-note .testo { white-space: pre-wrap; margin: 8px 0 0; }
 .titolo-classe-pagina a { margin-left: auto; }
+
+/* Impegni */
+.lista-impegni { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.impegno { display: grid; grid-template-columns: 180px 1fr auto; gap: 12px; align-items: start; padding: 8px 0; }
+.impegno.svolto { color: var(--sec); }
+.quando-impegno { display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.tipo-impegno { color: var(--sec); font-size: 14px; }
+.impegno.tipo-uscita .tipo-impegno, .impegno-breve.tipo-uscita { color: var(--giochi); }
+.impegno.tipo-sostituzione .tipo-impegno { color: var(--accent); }
+.campo-in-linea { display: inline-flex; gap: 8px; align-items: center; }
+.giorni-riepilogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.giorno-riepilogo h3 { margin: 0 0 4px; text-transform: capitalize; }
+.giorno-riepilogo p { margin: 2px 0; font-size: 14px; }
+.lezione-breve { margin-right: 8px; }
+.lezione-breve.non-svolta { color: var(--rosso); text-decoration: line-through; }
+.intestazione-riepilogo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
+.classi-impegno { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0; }

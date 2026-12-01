@@ -618,3 +618,25 @@ test('Note della lezione: scritte da Oggi, ritrovate nella pagina Note e dalla c
   await page.getByLabel('Cerca nelle note').press('Enter');
   await expect(page.locator('.lista-note')).toHaveCount(0);
 });
+
+test('Impegni: circolare caricata, gita con me che toglie le lezioni del giorno, riepilogo del lunedì, calendario .ics', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T08:00:00')); // lunedì
+  await apri(page, '#/gestionale/oggi');
+  await expect(page.getByRole('region', { name: 'La tua settimana' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Impegni di oggi' })).toContainText('Open Day Manzoni');
+  await apri(page, '#/gestionale/impegni');
+  await expect(page.locator('li.impegno', { hasText: 'Colloqui individuali' }).first()).toContainText('Manzoni');
+  await page.getByRole('button', { name: 'Nuovo impegno' }).click();
+  const d = page.getByRole('dialog', { name: 'Nuovo impegno' });
+  await d.locator('select[name=tipo]').selectOption('uscita');
+  await d.locator('input[name=titolo]').fill('Museo del cinema');
+  await d.locator('input[name=data]').fill('2026-12-17');
+  await d.getByLabel('4BB').check();
+  await d.getByRole('button', { name: 'Salva l\'impegno' }).click();
+  await apri(page, '#/gestionale/calendario?vista=settimana&settimana=2026-12-14');
+  await expect(page.getByRole('group', { name: 'Esito 5AB 2026-12-17' }).getByRole('button', { name: 'Non svolta' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Motivo 5AB 2026-12-17')).toHaveValue(/accompagno 4BB/);
+  await apri(page, '#/gestionale/impegni');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Esporta nel calendario (.ics)' }).click()]);
+  expect(dl.suggestedFilename()).toMatch(/\.ics$/);
+});

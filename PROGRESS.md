@@ -286,3 +286,8 @@ STATO: MODIFICHE DI DICEMBRE COMPLETATE
   delle lezioni» (Ogni giorno), link dalla testata della classe; iPad `#/campo/note/<classe>/<data>` dalla home;
   sincronizzate (file voti v5, pacchetto). Schema 10 (migrazioneDicembre2.js): noteLezioni, firmeRE, impegni (circolare
   n. 30 in impegniCircolare.js), impostazioni.plessoAppartenenza = Manzoni.
+- E4 fatto: Impegni (Ogni giorno → Impegni; src/impegni/impegni.js, viste/impegni.js). Tipi: attività funzionale,
+  uscita/gita (classi, con me o senza: `eventiDaUscite` rigenera le lezioni non svolte, quelle a mano restano),
+  sostituzione, altro. Circolare n. 30 caricata (40 voci), plesso di appartenenza modificabile. Riepilogo della
+  settimana (pagina Impegni, e in Oggi il lunedì; copia testo/stampa), impegni di oggi in Oggi. Esporta .ics con due
+  avvisi (giorno prima 18:00, 1 ora prima).
