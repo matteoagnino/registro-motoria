@@ -41,6 +41,8 @@ export function creaPacchetto(stato, codiciClassi, ora = new Date()) {
     appelli: (stato.lezioniSvolte ?? []).filter((x) => x.appello && codiciClassi.includes(x.classe)).map(({ classe, data }) => ({ classe, data })),
     attivita: stato.attivita,
     attivitaSvolte: (stato.attivitaSvolte ?? []).filter((x) => codiciClassi.includes(x.classe)),
+    lezioniModelli: stato.lezioniModelli ?? [],
+    modelliUsati: (stato.modelliUsati ?? []).filter((x) => codiciClassi.includes(x.classe)),
     giochi: {
       anno: stato.anno.id,
       penalita: stato.giochi.penalitaSupergym,

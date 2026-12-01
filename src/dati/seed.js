@@ -56,7 +56,7 @@ function progettiIniziali() {
 
 /** Stato iniziale: i dati di partenza (schema 7) con le decisioni di dicembre applicate dalla migrazione 7 → 8. */
 export function creaStatoIniziale(deviceId = 'gestionale') {
-  return { ...migra_7_to_8(statoDiPartenza(deviceId)), schemaVersion: 9, materiale: [] };
+  return { ...migra_7_to_8(statoDiPartenza(deviceId)), schemaVersion: 9, materiale: [], lezioniModelli: [], modelliUsati: [] };
 }
 
 /** Dati di partenza prima delle decisioni di dicembre (sequenza automatica): servono ai test del pianificatore. */

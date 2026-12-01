@@ -537,3 +537,21 @@ test('Materiale per plesso e attività fattibili con il materiale', async ({ pag
   await apri(page, '#/gestionale/attivita?dove=Manzoni');
   await expect(page.locator('.tessera-attivita', { hasText: 'Slalom tra i coni' })).toHaveCount(1);
 });
+
+test('Lezioni a 4 momenti: proposta automatica, uso nella settimana per tutte le classi, registro', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-02T10:00:00'));
+  await apri(page, '#/gestionale/lezioni');
+  await page.getByRole('button', { name: 'Nuova lezione' }).click();
+  const d = page.getByRole('dialog', { name: 'Nuova lezione' });
+  await d.getByLabel('Nome della lezione').fill('Lezione di prova');
+  await d.getByRole('button', { name: 'Proponi i momenti vuoti' }).click();
+  await expect(d.getByLabel('Gioco a squadre finale')).not.toHaveValue('');
+  await d.getByRole('button', { name: 'Salva la lezione' }).click();
+  await expect(page.getByRole('heading', { name: 'Lezione di prova' })).toBeVisible();
+  await expect(page.locator('section.momento')).toHaveCount(4);
+  await page.getByRole('button', { name: 'Usa in una settimana…' }).click();
+  await page.getByRole('button', { name: 'Usa nelle lezioni scelte' }).click();
+  await expect(page.locator('.scheda', { hasText: 'Svolta nelle lezioni' })).toContainText('4AB');
+  await apri(page, '#/gestionale/calendario?vista=settimana');
+  await expect(page.getByRole('button', { name: /^Lezione 4BB 2026-12-03$/ })).toHaveText('Lezione: Lezione di prova');
+});

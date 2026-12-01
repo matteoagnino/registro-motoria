@@ -264,3 +264,9 @@ Matteo prova la 0.14.0 su Mac e iPad e scrive le osservazioni in FEEDBACK.md.
   [{plesso, nome, categoria, quantita, note}]. Copia dell'elenco tra plessi (quantità da contare). Attività con
   `attrezzi` [{nome, quantita}] (editor con nomi dal materiale), disponibilità per plesso nella scheda, filtro
   «Fattibili in…» nell'archivio. Prossimo: D6 (lezioni).
+- D6 fatto: Lezioni (Risorse → Lezioni, viste/lezioni.js; src/lezioni/lezioni.js). Modelli da 4 momenti (3 attività
+  + gioco a squadre finale) con tag e note; `proponiLezione` a regole fisse (tag, fattibile in tutti e due i plessi,
+  usate meno di recente; il gioco finale si sceglie per primo, tag «giochi di squadra» o tipo gioco). «Usa in una
+  settimana…» (tutte le classi o alcune) collega modello e attività alle lezioni (`modelliUsati`, registro).
+  Bottone «Lezione…» nelle righe di Oggi/Calendario; sull'iPad la lezione del giorno nella home. Schema 9 con
+  `lezioniModelli` e `modelliUsati`. Prossimo: D7 (materiale formativo + skill).

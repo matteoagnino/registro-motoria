@@ -79,7 +79,7 @@ export function documentiAttivita(ctx, attivitaId) {
 }
 
 /** Scelta dei tag: quelli già usati (e quelli iniziali) a un tocco, più un tag nuovo scritto a mano. */
-function sceltaTag(tutti, scelti) {
+export function sceltaTag(tutti, scelti) {
   const scelta = new Set(scelti.map((t) => t.toLowerCase()));
   const voci = [...tutti];
   const elenco = h('div.tag-scelta', { role: 'group', 'aria-label': 'Tag' });

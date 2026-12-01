@@ -16,7 +16,7 @@ import { vistaCronometro } from './cronometro.js';
 import { vistaSincro, chiudiSincro } from './sincro.js';
 import { vistaAttivitaCampo, vistaAttivitaLezione } from './attivita.js';
 import { elencoAppello } from '../appello.js';
-import { campoAppello, appelloFattoCampo, campoVotoDiretto } from '../../dati/campo.js';
+import { campoAppello, appelloFattoCampo, campoVotoDiretto, attivitaCampo } from '../../dati/campo.js';
 import { grigliaTrascrizione } from '../trascrizione.js';
 import { presenzeLezione, riassuntoPresenze } from '../../dati/presenze.js';
 import { attivitaDellaLezione } from '../../attivita/attivita.js';
@@ -150,6 +150,7 @@ function lezioneInCorso(c, oggi) {
       h('span.tenue', l.adesso ? 'Adesso' : 'Prossima lezione'),
       h('h2', l.classe),
       h('span', `${l.inizio}–${l.fine} · ${tipo}`)),
+    lezioneDelGiorno(c, l.classe, oggi),
     rec.length ? h('p.da-recuperare-campo', h('b', 'Da recuperare: '), rec.map((x) => `n. ${x.alunno.numero} (${x.giornataId})`).join(', ')) : null,
     h('div.passi-lezione',
       h(`a.bottone.passo${appello ? '.fatto' : '.primario'}`, { href: `#/campo/presenze/${l.classe}/${oggi}` },
@@ -166,6 +167,19 @@ function bannerPromemoria(c) {
   return h('div.banner-campo.attenzione', { role: 'status' },
     h('span', h('b', `${p.n} registrazioni non ancora esportate`), ` (la prima del ${new Date(p.dal).toLocaleString('it-IT')}). Esportale per averle sul Mac.`),
     h('span.spazio'), h('a.bottone.grande.primario', { href: '#/campo/esporta' }, 'Esporta ora'));
+}
+
+/** Lezione preparata sul Mac per questa classe oggi: nome e i 4 momenti, con le schede. */
+function lezioneDelGiorno(c, classe, oggi) {
+  const p = c.pacchetto;
+  const u = (p.modelliUsati ?? []).find((x) => x.classe === classe && x.data === oggi && !x.rimosso);
+  const m = u ? (p.lezioniModelli ?? []).find((x) => x.id === u.modelloId) : null;
+  if (!m) return null;
+  const att = attivitaCampo(c);
+  return h('div.lezione-del-giorno', h('b', `Lezione: ${m.nome}`), h('ol', m.momenti.map((id) => {
+    const a = att.find((x) => x.id === id);
+    return h('li', a ? h('a', { href: `#/campo/attivita?id=${a.id}` }, a.nome) : '—');
+  })));
 }
 
 /** Cronometro dei Giochi: se questa settimana c'è una sessione, apre la sua prova a tempo e la sua rilevazione. */

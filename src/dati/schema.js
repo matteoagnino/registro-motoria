@@ -5,7 +5,7 @@ import { migra_7_to_8 } from './migrazioneDicembre.js';
 export const SCHEMA_VERSION = 9;
 export const FORMATO_ARCHIVIO = 'registro-motoria-archivio';
 
-const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze', 'attivitaSvolte', 'materiale'];
+const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze', 'attivitaSvolte', 'materiale', 'lezioniModelli', 'modelliUsati'];
 
 /** v0 → v1: archivi precedenti senza schemaVersion; aggiunge le raccolte mancanti. */
 function migrate_0_to_1(s) {
@@ -79,9 +79,10 @@ function migrate_6_to_7(s) {
   };
 }
 
-/** v8 → v9: materiale della palestra per plesso. */
+/** v8 → v9: materiale della palestra per plesso; modelli di lezione e lezioni in cui sono stati usati. */
 function migrate_8_to_9(s) {
-  return { ...s, schemaVersion: 9, materiale: Array.isArray(s.materiale) ? s.materiale : [] };
+  const lista = (k) => (Array.isArray(s[k]) ? s[k] : []);
+  return { ...s, schemaVersion: 9, materiale: lista('materiale'), lezioniModelli: lista('lezioniModelli'), modelliUsati: lista('modelliUsati') };
 }
 
 export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5, 5: migrate_5_to_6, 6: migrate_6_to_7, 7: migra_7_to_8, 8: migrate_8_to_9 };

@@ -835,3 +835,14 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .disponibilita li.manca { color: var(--rosso); }
 .disponibilita li.ok { color: var(--t9); }
 .disponibilita ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+
+/* Lezioni a 4 momenti */
+.elenco-lezioni { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.lezione-modello { color: var(--label); text-decoration: none !important; display: grid; gap: 8px; }
+.momenti-breve { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 4px; }
+.momenti { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.momento .tavola { margin-top: 8px; }
+.momenti-editor { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; }
+.lezioni-settimana { list-style: none; padding: 0; display: grid; gap: 4px; max-height: 50vh; overflow: auto; }
+.lezione-del-giorno { margin: 0; }
+.lezione-del-giorno ol { margin: 4px 0 0; padding-left: 20px; }

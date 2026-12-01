@@ -19,6 +19,7 @@ export const VISTE_GESTIONALE = [
   ['giochi', 'Giochi'],
   ['attivita', 'Attività e giochi'],
   ['materiale', 'Materiale'],
+  ['lezioni', 'Lezioni'],
   ['scambio', 'Archivio e backup'],
   ['impostazioni', 'Impostazioni'],
   ['guida', 'Guida']
@@ -102,7 +103,7 @@ const VISTE_DENSE = ['registro', 'riepilogo', 'verifica', 'argo'];
 const MENU = [
   ['Ogni giorno', [{ id: 'oggi' }, { id: 'classe', nome: 'Classe', icona: 'classi', figli: ['registro', 'riepilogo', 'argo', 'classi'] },
     { id: 'prove' }, { id: 'calendario' }]],
-  ['Risorse', [{ id: 'giochi' }, { id: 'attivita' }, { id: 'materiale' }, { id: 'rubriche' }]],
+  ['Risorse', [{ id: 'lezioni' }, { id: 'attivita' }, { id: 'materiale' }, { id: 'giochi' }, { id: 'rubriche' }]],
   ['', [{ id: 'archivio', nome: 'Archivio e impostazioni', icona: 'impostazioni', figli: ['scambio', 'impostazioni', 'guida'] }]]
 ];
 /** Pagina «madre» di una vista (per voce attiva, percorso in alto e vecchi indirizzi). */
