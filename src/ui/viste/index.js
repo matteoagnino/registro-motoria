@@ -11,6 +11,7 @@ import { vistaImpostazioni } from './impostazioni.js';
 import { vistaGuida } from './guida.js';
 import { vistaProve } from './prove.js';
 import { vistaArgo } from './argo.js';
+import { vistaMateriale } from './materiale.js';
 
 export const viste = {
   oggi: vistaOggi,
@@ -22,6 +23,7 @@ export const viste = {
   riepilogo: vistaRiepilogo,
   verifica: (ctx, r) => vistaArgo(ctx, { ...r, params: { modo: 'tutte', ...r.params } }),
   argo: vistaArgo,
+  materiale: vistaMateriale,
   classe: vistaRegistro,
   rubriche: vistaRubriche,
   giochi: vistaGiochi,

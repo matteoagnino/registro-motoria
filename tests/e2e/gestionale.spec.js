@@ -510,3 +510,30 @@ test('Giochi dal 18/01: sessione in Oggi, riga nel piano delle prove, 3 rilevazi
   await apri(page, '#/gestionale/giochi?classe=4AM');
   await expect(page.getByLabel('Rilevazione').locator('option')).toHaveCount(3);
 });
+
+test('Materiale per plesso e attività fattibili con il materiale', async ({ page }) => {
+  await apri(page, '#/gestionale/materiale?plesso=Manzoni');
+  await page.getByLabel('Nome dell\'attrezzo').fill('Coni');
+  await page.getByLabel('Categoria', { exact: true }).selectOption('Coni e delimitatori');
+  await page.getByLabel('Quantità', { exact: true }).fill('20');
+  await page.getByRole('button', { name: 'Aggiungi attrezzo' }).click();
+  await expect(page.getByLabel('Quantità Coni')).toHaveValue('20');
+  await page.getByRole('button', { name: 'Boncompagni' }).click();
+  await page.getByRole('button', { name: 'Copia l\'elenco dal Manzoni' }).click();
+  await expect(page.getByLabel('Quantità Coni')).toHaveValue('0');
+  // un'attività che chiede 10 coni: fattibile solo al Manzoni
+  await apri(page, '#/gestionale/attivita');
+  await page.getByRole('button', { name: 'Nuova attività' }).click();
+  const d = page.getByRole('dialog');
+  await d.getByLabel('Nome').fill('Slalom tra i coni');
+  await d.getByRole('button', { name: 'Aggiungi un attrezzo' }).click();
+  await d.getByLabel('Attrezzo che serve').fill('Coni');
+  await d.getByLabel('Quanti ne servono').fill('10');
+  await d.getByRole('button', { name: 'Salva la scheda' }).click();
+  await expect(page.locator('.disponibilita')).toContainText('Manzoni: ✓ c\'è tutto');
+  await expect(page.locator('.disponibilita')).toContainText('Boncompagni: mancano 10 Coni');
+  await apri(page, '#/gestionale/attivita?dove=entrambi');
+  await expect(page.locator('.tessera-attivita', { hasText: 'Slalom tra i coni' })).toHaveCount(0);
+  await apri(page, '#/gestionale/attivita?dove=Manzoni');
+  await expect(page.locator('.tessera-attivita', { hasText: 'Slalom tra i coni' })).toHaveCount(1);
+});

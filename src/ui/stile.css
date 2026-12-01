@@ -824,3 +824,14 @@ button.nome-alunno:focus-visible { outline: 2px solid var(--accent-ring, var(--a
 .obiettivo-trascrizione button.voto[data-l="6"] { --lv: var(--l6); } .obiettivo-trascrizione button.voto[data-l="5"] { --lv: var(--l5); }
 .prove-trascrizione { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .da-agenda { color: var(--sec); font-weight: 400; }
+
+/* Materiale */
+.nuovo-attrezzo { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nuovo-attrezzo input[name="nome"] { min-width: 260px; }
+.tab-materiale input, .tab-materiale select { min-height: 40px; }
+.righe-attrezzi { display: grid; gap: 6px; margin-bottom: 8px; }
+.riga-attrezzo { display: flex; gap: 8px; align-items: center; }
+.riga-attrezzo .nome-attrezzo { min-width: 240px; }
+.disponibilita li.manca { color: var(--rosso); }
+.disponibilita li.ok { color: var(--t9); }
+.disponibilita ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }

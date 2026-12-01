@@ -1,6 +1,7 @@
 // Archivio delle attività (percorsi, circuiti, giochi, esercizi): scheda tecnica e disegno.
 import { nuovoId } from '../dati/id.js';
 import { TIPI_ELEMENTO } from './disegno.js';
+import { pulisciAttrezzi } from '../materiale/materiale.js';
 
 export const TIPI_ATTIVITA = [['circuito', 'Circuito'], ['percorso', 'Percorso'], ['gioco', 'Gioco'], ['esercizio', 'Esercizio']];
 export const CAMPI_SCHEDA = [
@@ -125,7 +126,7 @@ export function salvaAttivita(stato, att) {
   if (!nome) throw new Error('Dai un nome all\'attività.');
   if (!tipiValidi.has(att.tipo)) throw new Error('Tipo di attività non valido.');
   validaDisegno(att.disegno);
-  const pulita = { ...att, nome, tag: senzaDoppioni(att.tag ?? []), updatedAt: new Date().toISOString() };
+  const pulita = { ...att, nome, tag: senzaDoppioni(att.tag ?? []), attrezzi: pulisciAttrezzi(att.attrezzi), updatedAt: new Date().toISOString() };
   const esiste = stato.attivita.some((a) => a.id === att.id);
   return { ...stato, attivita: esiste ? stato.attivita.map((a) => (a.id === att.id ? pulita : a)) : [...stato.attivita, pulita] };
 }

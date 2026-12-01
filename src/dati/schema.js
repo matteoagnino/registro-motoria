@@ -2,10 +2,10 @@
 import semeAttivita from '../../seed/attivita.json';
 import { migra_7_to_8 } from './migrazioneDicembre.js';
 
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 export const FORMATO_ARCHIVIO = 'registro-motoria-archivio';
 
-const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze', 'attivitaSvolte'];
+const RACCOLTE = ['alunni', 'giornate', 'progetti', 'eventi', 'registrazioni', 'rubricheProcesso', 'giudiziDefinitivi', 'lezioniSvolte', 'attivita', 'presenze', 'attivitaSvolte', 'materiale'];
 
 /** v0 → v1: archivi precedenti senza schemaVersion; aggiunge le raccolte mancanti. */
 function migrate_0_to_1(s) {
@@ -79,7 +79,12 @@ function migrate_6_to_7(s) {
   };
 }
 
-export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5, 5: migrate_5_to_6, 6: migrate_6_to_7, 7: migra_7_to_8 };
+/** v8 → v9: materiale della palestra per plesso. */
+function migrate_8_to_9(s) {
+  return { ...s, schemaVersion: 9, materiale: Array.isArray(s.materiale) ? s.materiale : [] };
+}
+
+export const MIGRAZIONI = { 0: migrate_0_to_1, 1: migrate_1_to_2, 2: migrate_2_to_3, 3: migrate_3_to_4, 4: migrate_4_to_5, 5: migrate_5_to_6, 6: migrate_6_to_7, 7: migra_7_to_8, 8: migrate_8_to_9 };
 
 export function migra(stato) {
   let s = { ...stato };

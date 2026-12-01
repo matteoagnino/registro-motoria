@@ -7,6 +7,7 @@ import {
   normalizzaTag, lezioniDellAttivita, attivitaDellaLezione, collegaAttivita
 } from '../../attivita/attivita.js';
 import { formatta } from '../../pianificazione/date.js';
+import { PLESSI, mancanze, fattibile, nomiAttrezzi } from '../../materiale/materiale.js';
 import { nuovoId } from '../../dati/id.js';
 import { intestazione } from './comuni.js';
 import { apriEditorDisegno } from './editorDisegno.js';
@@ -106,8 +107,30 @@ function sceltaTag(tutti, scelti) {
 /**
  * Editor della scheda (Mac e iPad). `archivio`: { lista, salva(att) → bool, base } con `base` l'indirizzo dell'archivio.
  */
+/** Attrezzi che servono: righe nome + quantità; i nomi si scelgono tra quelli del materiale dei plessi. */
+function sceltaAttrezzi(nomi, iniziali) {
+  const idLista = `attrezzi-${Math.random().toString(36).slice(2, 8)}`;
+  const righe = h('div.righe-attrezzi');
+  const riga = (x = { nome: '', quantita: 1 }) => {
+    const r = h('div.riga-attrezzo',
+      h('input.nome-attrezzo', { value: x.nome, list: idLista, placeholder: 'Attrezzo', 'aria-label': 'Attrezzo che serve' }),
+      h('input.quantita-attrezzo', { type: 'number', min: 1, max: 999, value: x.quantita, 'aria-label': 'Quanti ne servono', style: { width: '5.5rem' } }),
+      h('button', { type: 'button', 'aria-label': 'Togli questo attrezzo', onclick: () => r.remove() }, 'Togli'));
+    righe.append(r);
+  };
+  (iniziali?.length ? iniziali : []).forEach(riga);
+  return {
+    el: h('div.campo-attrezzi', h('datalist', { id: idLista }, nomi.map((n) => h('option', { value: n }))), righe,
+      h('button', { type: 'button', onclick: () => riga() }, 'Aggiungi un attrezzo')),
+    valore: () => [...righe.querySelectorAll('.riga-attrezzo')].map((r) => ({
+      nome: r.querySelector('.nome-attrezzo').value, quantita: Number(r.querySelector('.quantita-attrezzo').value)
+    }))
+  };
+}
+
 export function editorScheda(archivio, att, titolo) {
   const tag = sceltaTag(tuttiITag(archivio.lista()), att.tag ?? []);
+  const attrezzi = sceltaAttrezzi(archivio.nomiAttrezzi?.() ?? [], att.attrezzi);
   const form = h('form',
     campoForm('Nome', h('input', { name: 'nome', value: att.nome, size: 40 })),
     h('div.riga',
@@ -116,6 +139,7 @@ export function editorScheda(archivio, att, titolo) {
       campoForm('Larghezza campo (m)', h('input', { name: 'larghezza', type: 'number', min: 1, step: 0.5, value: att.disegno.larghezza })),
       campoForm('Altezza campo (m)', h('input', { name: 'altezza', type: 'number', min: 1, step: 0.5, value: att.disegno.altezza }))),
     h('div.campo', h('span.etichetta', 'Tag (per ritrovarla per argomento)'), tag.el),
+    h('div.campo', h('span.etichetta', 'Attrezzi che servono'), attrezzi.el),
     CAMPI_SCHEDA.map(([k, nome]) => campoForm(nome, h('textarea', { name: k, rows: 3, style: { width: '100%' }, value: att.scheda?.[k] ?? '' }))));
   modale(titolo, form, {
     largo: true,
@@ -125,7 +149,7 @@ export function editorScheda(archivio, att, titolo) {
         const f = form.elements;
         const scheda = Object.fromEntries(CAMPI_SCHEDA.map(([k]) => [k, f[k].value.trim()]).filter(([, v]) => v));
         const nuova = {
-          ...att, nome: f.nome.value, tipo: f.tipo.value, gruppo: f.gruppo.value.trim(), scheda, tag: tag.valore(),
+          ...att, nome: f.nome.value, tipo: f.tipo.value, gruppo: f.gruppo.value.trim(), scheda, tag: tag.valore(), attrezzi: attrezzi.valore(),
           disegno: { ...att.disegno, larghezza: Number(f.larghezza.value), altezza: Number(f.altezza.value) }
         };
         if (!archivio.salva(nuova)) return false;
@@ -162,6 +186,7 @@ export function dettaglioAttivita(ctx, archivio, att, testa) {
         }
       }, 'Elimina')),
     att.tag?.length ? h('p.tag-attivita', att.tag.map((t) => h('span.tag', `# ${t}`))) : null,
+    archivio.disponibilita ? archivio.disponibilita(att) : null,
     h('div.scheda', tavola(att)),
     h('div.scheda', schedaTecnica(att, archivio.penalita), proposta(archivio, att), documentiAttivita(ctx, att.id)));
 }
@@ -171,7 +196,8 @@ export function elencoAttivita(archivio, params, testa) {
   const lista = archivio.lista();
   const tipo = params.tipo || '';
   const tagScelti = (params.tag || '').split('|').filter(Boolean);
-  const filtrate = cercaAttivita(lista.filter((a) => !tipo || a.tipo === tipo), { tag: tagScelti });
+  const dove = params.dove || '';
+  const filtrate = cercaAttivita(lista.filter((a) => (!tipo || a.tipo === tipo) && (!dove || !archivio.fattibile || archivio.fattibile(a, dove))), { tag: tagScelti });
   const conTag = (t) => {
     const k = t.toLowerCase();
     const nuovi = tagScelti.some((x) => x.toLowerCase() === k) ? tagScelti.filter((x) => x.toLowerCase() !== k) : [...tagScelti, t];
@@ -193,6 +219,9 @@ export function elencoAttivita(archivio, params, testa) {
   return h('div.archivio-attivita',
     testa('Attività e giochi',
       select([['', 'Tutti i tipi'], ...TIPI_ATTIVITA], tipo, { 'aria-label': 'Tipo di attività', onchange: (e) => { location.hash = `${archivio.base}${archivio.base.includes('?') ? '&' : '?'}tipo=${e.target.value}`; } }),
+      archivio.fattibile ? select([['', 'In qualunque plesso'], ['entrambi', 'Fattibili in tutti e due'], ['Manzoni', 'Fattibili al Manzoni'], ['Boncompagni', 'Fattibili al Boncompagni']], dove, {
+        'aria-label': 'Fattibili con il materiale', onchange: (e) => { location.hash = `${archivio.base}${archivio.base.includes('?') ? '&' : '?'}dove=${e.target.value}`; }
+      }) : null,
       h('button.primario', { onclick: () => editorScheda(archivio, nuovaAttivita({ nome: '' }), 'Nuova attività') }, 'Nuova attività')),
     h('div.ricerca-attivita',
       cerca,
@@ -211,8 +240,24 @@ function archivioMac(ctx) {
     lezioni: (id) => lezioniDellAttivita(ctx.store.get(), id),
     penalita: ctx.store.get().giochi.penalitaSupergym,
     salva: (att) => prova(() => ctx.store.aggiorna((s) => salvaAttivita(s, att)), 'Scheda salvata') !== undefined,
-    elimina: (id) => prova(() => ctx.store.aggiorna((s) => eliminaAttivita(s, id)), 'Attività eliminata')
+    elimina: (id) => prova(() => ctx.store.aggiorna((s) => eliminaAttivita(s, id)), 'Attività eliminata'),
+    nomiAttrezzi: () => nomiAttrezzi(ctx.store.get()),
+    fattibile: (a, dove) => fattibile(ctx.store.get(), a, dove),
+    disponibilita: (att) => disponibilita(ctx.store.get(), att)
   };
+}
+
+/** Attrezzi che servono e se ci sono in ciascun plesso. */
+function disponibilita(stato, att) {
+  if (!att.attrezzi?.length) return null;
+  return h('div.scheda.disponibilita',
+    h('h3', 'Attrezzi'),
+    h('p', att.attrezzi.map((x) => `${x.quantita} ${x.nome}`).join(' · ')),
+    h('ul', PLESSI.map((p) => {
+      const manca = mancanze(stato, att, p);
+      return h(`li${manca.length ? '.manca' : '.ok'}`, h('b', `${p}: `),
+        manca.length ? `mancano ${manca.map((m) => `${m.serve - m.ci} ${m.nome}`).join(', ')}` : '✓ c\'è tutto');
+    })));
 }
 
 export function vistaAttivita(ctx, { params }) {

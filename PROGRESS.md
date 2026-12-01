@@ -260,3 +260,7 @@ Matteo prova la 0.14.0 su Mac e iPad e scrive le osservazioni in FEEDBACK.md.
   `impostaVotoDiretto` / `campoVotoDiretto`. ui/trascrizione.js (griglia condivisa: un tocco per voto, si passa da
   soli alla riga successiva). iPad `#/campo/trascrivi/<classe>/<prova>` (dalla classe); Mac: Registro → «Trascrivi
   dall'agenda». Nel registro il voto mostra «agenda» e la spiegazione. Prossimo: D5 (materiale per plesso).
+- D5 fatto: Materiale (Risorse → Materiale, viste/materiale.js; src/materiale/materiale.js). Schema 9: `materiale`
+  [{plesso, nome, categoria, quantita, note}]. Copia dell'elenco tra plessi (quantità da contare). Attività con
+  `attrezzi` [{nome, quantita}] (editor con nomi dal materiale), disponibilità per plesso nella scheda, filtro
+  «Fattibili in…» nell'archivio. Prossimo: D6 (lezioni).
